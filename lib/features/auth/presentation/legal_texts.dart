@@ -1,0 +1,23 @@
+/// Static legal texts shown from the sign-up screen.
+abstract final class LegalTexts {
+  static const termsOfUse = '''
+CrewUp, arkadaş grupları için etkinlik planlama amacıyla geliştirilmiş bir ders projesidir.
+
+1. Uygulamayı yalnızca kişisel ve yasal amaçlarla kullanabilirsin.
+2. Hesabının güvenliğinden ve şifrenin gizliliğinden sen sorumlusun.
+3. Paylaştığın içeriklerin (etkinlik bilgileri, masraflar, fotoğraflar) sana ait olduğunu ya da paylaşma hakkına sahip olduğunu kabul edersin.
+4. Başkalarını rahatsız eden, yanıltıcı veya hukuka aykırı içerik paylaşmamalısın.
+5. Masraf paylaşımı yalnızca bilgilendirme amaçlıdır; ödemeler uygulama üzerinden yapılmaz.
+6. Uygulama "olduğu gibi" sunulur; kesintisiz çalışacağı garanti edilmez.
+''';
+
+  static const privacyPolicy = '''
+Gizliliğine önem veriyoruz.
+
+1. Topladığımız bilgiler: ad soyad, e-posta adresi ve uygulamada oluşturduğun içerikler (etkinlikler, görevler, masraflar, fotoğraflar).
+2. Bu bilgiler yalnızca uygulamanın çalışması için kullanılır ve yalnızca aynı etkinliğin üyeleriyle paylaşılır.
+3. Reklam, analiz veya izleme aracı kullanmıyoruz; verilerin üçüncü taraflara satılmaz.
+4. Verilerin uygulamanın veritabanı sağlayıcısında saklanır.
+5. Hesabını ve verilerini silmek istersen bizimle iletişime geçebilirsin.
+''';
+}
