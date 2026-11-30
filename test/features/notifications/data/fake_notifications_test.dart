@@ -20,7 +20,7 @@ import 'package:etkinlik_organizatoru/features/tasks/data/fake_task_repository.d
 import 'package:etkinlik_organizatoru/features/tasks/domain/task.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const ece = 'user-1'; // owner
+const ece = 'user-1';
 const mert = 'user-2';
 const selin = 'user-3';
 const berk = 'user-4';
@@ -63,8 +63,8 @@ void main() {
   test('join and rsvp notify the owner only', () async {
     await events.joinByCode(event.inviteCode, userId: mert);
     await events.setRsvp(event.id, Rsvp.yes, userId: mert);
-    await events.setRsvp(event.id, Rsvp.yes, userId: mert); // unchanged
-    await events.setRsvp(event.id, Rsvp.maybe, userId: ece); // owner
+    await events.setRsvp(event.id, Rsvp.yes, userId: mert);
+    await events.setRsvp(event.id, Rsvp.maybe, userId: ece);
     expect(all(), [
       (ece, NotificationType.memberJoined),
       (ece, NotificationType.rsvpChanged),
@@ -96,7 +96,7 @@ void main() {
       );
       await poll.chooseOption(event.id, option.id, userId: ece);
       await poll.clearChoice(event.id, userId: ece);
-      await poll.clearChoice(event.id, userId: ece); // nothing chosen
+      await poll.clearChoice(event.id, userId: ece);
       await events.setFinished(event.id, finished: true, userId: ece);
       await events.setFinished(event.id, finished: false, userId: ece);
       expect(all(), [
@@ -215,7 +215,7 @@ void main() {
         await events.leaveEvent(event.id, userId: mert);
         expect(await mine(mert), isEmpty);
         expect(await mine(selin), hasLength(1));
-        expect(await mine(ece), hasLength(1)); // berk joined
+        expect(await mine(ece), hasLength(1));
 
         await events.deleteEvent(event.id, userId: ece);
         expect(store.rows, isEmpty);

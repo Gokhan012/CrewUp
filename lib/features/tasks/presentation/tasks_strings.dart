@@ -1,7 +1,6 @@
 import '../domain/task.dart';
 import '../domain/task_failure.dart';
 
-/// All user-visible strings of the tasks feature.
 abstract final class TasksStrings {
   static String category(TaskCategory category) => switch (category) {
     TaskCategory.food => 'Yiyecek',
@@ -57,8 +56,6 @@ abstract final class TasksStrings {
   static String unclaimed(TaskCategory category) =>
       '${TasksStrings.category(category)} kategorisinde kimse görev almamış.';
 
-  /// 'İki kişi "Mangal kömürü" getiriyor: Ece ve Mert.' (the title stays
-  /// in quotes, so no case suffix has to be guessed).
   static String duplicate(String title, List<String> names) =>
       '${_capitalizedCount(names.length)} kişi "$title" getiriyor: '
       '${_joinNames(names)}.';

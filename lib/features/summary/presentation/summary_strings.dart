@@ -1,4 +1,3 @@
-/// All user-visible strings of the summary screen.
 abstract final class SummaryStrings {
   static const title = 'Özet';
   static const planned = 'Planlandı';

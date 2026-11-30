@@ -10,15 +10,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
 
-// The story timer of the memory stories, with fake time only (tester.pump(Duration)).
-// Ev Partisi (event-5) has 7 cards. Never pumpAndSettle while the viewer
-// is open: the timer keeps scheduling frames until the last card.
-
 const _slide = MemoryStoriesScreen.slideDuration;
 
 Finder _card(int i) => find.byKey(ValueKey('story-card-$i'));
 
-/// The card on screen once the transition is over.
 int _current(WidgetTester tester) {
   for (var i = 0; i < 7; i++) {
     if (_card(i).evaluate().isNotEmpty) return i;
@@ -26,14 +21,12 @@ int _current(WidgetTester tester) {
   return -1;
 }
 
-/// Moves fake time forward by [d] in 100 ms frames, like a real device.
 Future<void> _advance(WidgetTester tester, Duration d) => pumpFrames(
   tester,
   frames: d.inMilliseconds ~/ 100,
   step: const Duration(milliseconds: 100),
 );
 
-/// Finishes the card transition (it is shorter than this).
 Future<void> _transition(WidgetTester tester) =>
     pumpFrames(tester, frames: 6, step: const Duration(milliseconds: 100));
 
@@ -43,7 +36,6 @@ Future<void> _openMemoryStories(WidgetTester tester) async {
   ProviderScope.containerOf(tester.element(find.byType(Navigator).first))
       .read(routerProvider)
       .push(AppRoutes.eventMemoryStories('event-5'));
-  // Route transition, then the first frame with the cards starts the timer.
   await _transition(tester);
   expect(_current(tester), 0);
 }
@@ -58,7 +50,6 @@ Offset _left(WidgetTester tester) {
   return Offset(rect.left + rect.width * 0.1, rect.center.dy);
 }
 
-/// The value of the current story's progress bar.
 double _progress(WidgetTester tester, int index) => tester
     .widgetList<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
     .elementAt(index)
@@ -74,7 +65,6 @@ void main() {
     await _advance(tester, const Duration(milliseconds: 300));
     await _transition(tester);
     expect(_current(tester), 1);
-    // Finished bars are full, the next ones empty, the current one fills.
     expect(_progress(tester, 0), 1);
     expect(_progress(tester, 2), 0);
     expect(_progress(tester, 1), inExclusiveRange(0, 0.3));
@@ -105,7 +95,6 @@ void main() {
   testWidgets('press and hold pauses, release resumes', (tester) async {
     await _openMemoryStories(tester);
     final gesture = await tester.startGesture(_right(tester));
-    // Long-press recognized.
     await _advance(tester, const Duration(milliseconds: 600));
     final held = _progress(tester, 0);
     await _advance(tester, _slide * 3);
@@ -151,7 +140,6 @@ void main() {
     expect(find.byType(MemoryStoriesScreen), findsNothing);
     expect(find.byType(EventDetailScreen), findsOneWidget);
 
-    // Nothing keeps ticking once the viewer is gone.
     await pumpFrames(tester);
     expect(SchedulerBinding.instance.transientCallbackCount, 0);
     expect(tester.binding.hasScheduledFrame, isFalse);

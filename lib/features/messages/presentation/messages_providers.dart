@@ -6,9 +6,6 @@ import '../data/fake_message_repository.dart';
 import '../data/message_repository.dart';
 import '../domain/message.dart';
 
-/// The messages backend: the fake only (hidden in Supabase mode with
-/// `Capabilities.friends`). One instance for the whole app run, whoever
-/// is signed in, so switching users shows the other side of a chat.
 final messageRepositoryProvider = Provider<MessageRepository>((ref) {
   final repository = FakeMessageRepository(
     social: ref.watch(fakeSocialStoreProvider),

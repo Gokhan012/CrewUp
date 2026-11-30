@@ -39,7 +39,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (_submitting || !_formKey.currentState!.validate()) return;
     setState(() => _submitting = true);
     try {
-      // On success the router redirects to the home screen.
       await ref
           .read(authRepositoryProvider)
           .signIn(email: _email.text.trim(), password: _password.text);
@@ -56,7 +55,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          // Hidden debug log (debug builds only).
           child: GestureDetector(
             onLongPress: kDebugMode
                 ? () => context.push(AppRoutes.debugLog)
@@ -69,8 +67,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const Expanded(child: _Headline()),
-            // On narrow phones the headline needs the whole width, or
-            // "Organize" would break in the middle of the word.
             if (MediaQuery.sizeOf(context).width >= 360) ...const [
               SizedBox(width: 8),
               _HeroCollage(),
@@ -135,8 +131,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-/// "Oturumun sona erdi": the session ended on its own (expired, user
-/// deleted). Gone after the next sign-in.
 class _SessionExpiredNotice extends StatelessWidget {
   const _SessionExpiredNotice();
 
@@ -185,8 +179,6 @@ class _Headline extends StatelessWidget {
   }
 }
 
-/// Three tilted cards with event icons (picnic, concert, hiking) inside a
-/// soft circle. An original stand-in for the photos of the mockup.
 class _HeroCollage extends StatelessWidget {
   const _HeroCollage();
 

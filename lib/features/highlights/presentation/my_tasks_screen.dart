@@ -20,8 +20,6 @@ import 'highlight_page.dart';
 import 'highlights_providers.dart';
 import 'highlights_strings.dart';
 
-/// "Görevlerim": the tasks assigned to me in all my events, by event, with
-/// done/open toggles.
 class MyTasksScreen extends ConsumerStatefulWidget {
   const MyTasksScreen({super.key});
 
@@ -30,7 +28,6 @@ class MyTasksScreen extends ConsumerStatefulWidget {
 }
 
 class _MyTasksScreenState extends ConsumerState<MyTasksScreen> {
-  /// Tasks with a toggle in flight; prevents double taps.
   final _busy = <String>{};
 
   Future<void> _toggle(Task task) async {
@@ -75,7 +72,6 @@ class _MyTasksScreenState extends ConsumerState<MyTasksScreen> {
           AppCard(
             key: ValueKey('my-tasks-${group.event.id}'),
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            // The list tiles' ink draws on this, above the card color.
             child: Material(
               type: MaterialType.transparency,
               child: Column(

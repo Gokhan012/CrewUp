@@ -31,7 +31,6 @@ import 'widgets/profile_hero.dart';
 import 'widgets/profile_stats_row.dart';
 import 'widgets/profile_tiles.dart';
 
-/// The signed-in user's own profile, opened from the header avatar.
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -53,7 +52,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
     if (!ok || !mounted) return;
     setState(() => _signingOut = true);
-    // The router then replaces everything with the login screen.
     await ref.read(currentUserProvider.notifier).signOut();
     if (mounted) setState(() => _signingOut = false);
   }
@@ -61,7 +59,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
-    // Signed out: the router is leaving this page.
     if (user == null) return const Scaffold();
     final can = ref.watch(capabilitiesProvider);
     final fake = !ref.watch(appConfigProvider).isSupabase;
@@ -79,7 +76,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: SizedBox.expand(),
         ),
       ),
-      // Not a ListView, so every section is built (also in tests).
       body: SingleChildScrollView(
         key: const ValueKey('profile-scroll'),
         padding: EdgeInsets.only(bottom: AppSpacing.scrollBottom(context)),
@@ -198,7 +194,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 }
 
-/// My next events, sideways.
 class _MyEvents extends ConsumerWidget {
   const _MyEvents();
 

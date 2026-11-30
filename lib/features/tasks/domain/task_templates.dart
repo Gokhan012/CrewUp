@@ -9,7 +9,6 @@ class TemplateTask {
   final TaskCategory category;
 }
 
-/// Preset tasks and an estimated budget per person for an event category.
 class EventTemplate {
   const EventTemplate({
     required this.category,
@@ -22,7 +21,6 @@ class EventTemplate {
   final List<TemplateTask> tasks;
 }
 
-/// The template of [category], or null ("Diğer" has none).
 EventTemplate? templateFor(EventCategory category) {
   for (final template in eventTemplates) {
     if (template.category == category) return template;
@@ -30,8 +28,6 @@ EventTemplate? templateFor(EventCategory category) {
   return null;
 }
 
-// Budgets are rough 2026 Turkish prices per person for a group of 4-8
-// (food and drinks bought together, shared gear not counted).
 const eventTemplates = [
   EventTemplate(
     category: EventCategory.picnic,

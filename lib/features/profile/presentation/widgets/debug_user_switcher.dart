@@ -12,15 +12,12 @@ import '../../../auth/presentation/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_layout.dart';
 import '../profile_strings.dart';
 
-/// Debug builds with the fake backend only: a one-tap switch to any
-/// seeded user, ending on the home screen.
 Future<void> showDebugUserSwitcher(BuildContext context, WidgetRef ref) async {
   final email = await showAppSheet<String>(
     context: context,
     builder: (_) => const _UserSwitcher(),
   );
   if (email == null || !context.mounted) return;
-  // The account as stored: its password may have been changed.
   final account = ref.read(fakeUserStoreProvider).byEmail(email);
   if (account == null) return;
   final router = ref.read(routerProvider);

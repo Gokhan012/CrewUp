@@ -9,8 +9,6 @@ import '../domain/auth_failure.dart';
 import 'auth_repository.dart';
 import 'supabase_auth_mapping.dart';
 
-/// [AuthRepository] on Supabase Auth (e-mail + password). The session is
-/// persisted by supabase_flutter, so it survives app restarts.
 class SupabaseAuthRepository implements AuthRepository {
   SupabaseAuthRepository(this._auth);
 
@@ -26,8 +24,6 @@ class SupabaseAuthRepository implements AuthRepository {
           metadata: user.userMetadata,
         );
 
-  /// How long the splash waits for an expired access token to be
-  /// refreshed; offline, the saved session is used as it is.
   static const refreshWait = Duration(seconds: 8);
 
   final _ended = StreamController<void>.broadcast();
@@ -40,15 +36,11 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Stream<AppUser?> authStateChanges() => _auth.onAuthStateChange
       .map((state) => _toAppUser(state.session?.user))
-      // Refresh failures (e.g. offline) arrive as stream errors; the
-      // session stays, and supabase_flutter retries.
       .handleError(
         (Object error, StackTrace stack) =>
             AppLogger.error(_tag, 'auth.stateChange', error, stack),
       );
 
-  /// Supabase.initialize (main) already loaded the saved session; only an
-  /// expired access token still needs its refresh.
   @override
   bool get isRestored => _restored || _auth.currentSession?.isExpired != true;
 
@@ -59,8 +51,6 @@ class SupabaseAuthRepository implements AuthRepository {
     try {
       if (_auth.currentSession?.isExpired ?? false) {
         AppLogger.info(_tag, 'auth.restore waiting for refresh');
-        // tokenRefreshed, or signedOut when the refresh token was rejected
-        // (sessionEnded reports that).
         await _auth.onAuthStateChange
             .firstWhere(
               (s) =>
@@ -70,7 +60,6 @@ class SupabaseAuthRepository implements AuthRepository {
             .timeout(refreshWait);
       }
     } catch (error, stack) {
-      // Offline or slow: keep the saved session.
       AppLogger.error(_tag, 'auth.restore', error, stack);
     } finally {
       _restored = true;
@@ -79,8 +68,6 @@ class SupabaseAuthRepository implements AuthRepository {
     if (session != null && !session.isExpired) unawaited(_checkUser());
   }
 
-  /// A deleted user's access token stays valid until it expires: ask the
-  /// server once per start whether the user still exists.
   Future<void> _checkUser() async {
     try {
       await _auth.getUser();
@@ -91,8 +78,6 @@ class SupabaseAuthRepository implements AuthRepository {
     }
   }
 
-  /// The server no longer accepts the session: reports it and signs out
-  /// locally.
   Future<void> _endSession() async {
     AppLogger.warn(_tag, 'auth.session ended reason=rejected');
     _ended.add(null);
@@ -113,7 +98,6 @@ class SupabaseAuthRepository implements AuthRepository {
             'auth.session ended reason=${s.signOutReason?.name}',
           );
         })
-        // Errors are logged by authStateChanges.
         .handleError((Object _) {});
     late final StreamController<void> controller;
     final subscriptions = <StreamSubscription<void>>[];
@@ -163,10 +147,8 @@ class SupabaseAuthRepository implements AuthRepository {
       final response = await _auth.signUp(
         email: email.trim(),
         password: password,
-        // The profile trigger (0001_profiles.sql) reads this.
         data: {'full_name': fullName.trim()},
       );
-      // No session: "Confirm email" is on in the project.
       if (response.session == null) throw const EmailConfirmationRequired();
       final user =
           _toAppUser(response.user) ?? (throw const UnknownAuthFailure());
@@ -178,8 +160,6 @@ class SupabaseAuthRepository implements AuthRepository {
     }
   }
 
-  /// Sends the reset e-mail. Setting the new password inside the app (deep
-  /// link back into it) is out of scope; the link opens Supabase's page.
   @override
   Future<void> sendPasswordReset(String email) async {
     try {

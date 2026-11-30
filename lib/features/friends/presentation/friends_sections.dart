@@ -24,7 +24,6 @@ import 'friend_widgets.dart';
 import 'friends_providers.dart';
 import 'friends_strings.dart';
 
-/// The sections' list padding, ending above the bottom navigation.
 EdgeInsets _listPadding(BuildContext context) => EdgeInsets.fromLTRB(
   AppSpacing.screen,
   AppSpacing.xs,
@@ -32,8 +31,6 @@ EdgeInsets _listPadding(BuildContext context) => EdgeInsets.fromLTRB(
   AppSpacing.scrollBottom(context),
 );
 
-/// "Arkadaşlarım": search, chips (Tümü, Favoriler, Ortak etkinlik,
-/// Gruplar), favorites pinned on top, quick actions per friend.
 class MyFriendsSection extends ConsumerStatefulWidget {
   const MyFriendsSection({super.key, required this.overview});
 
@@ -47,7 +44,6 @@ class _MyFriendsSectionState extends ConsumerState<MyFriendsSection> {
   final _search = TextEditingController();
   FriendFilter _filter = FriendFilter.all;
 
-  /// "Kullanıcılarda ara" results for the current query.
   List<UserMatch>? _users;
 
   @override
@@ -157,7 +153,6 @@ class _MyFriendsSectionState extends ConsumerState<MyFriendsSection> {
                 friend: f,
               ),
             ),
-          // No friend matches: look among all users.
           if (matching.isEmpty &&
               query.runes.length >= userSearchMinLength) ...[
             if (_users == null)
@@ -200,7 +195,6 @@ class _MyFriendsSectionState extends ConsumerState<MyFriendsSection> {
   }
 }
 
-/// A friend with the star, "Mesaj gönder" and "Etkinliğe davet et".
 class FriendRow extends ConsumerWidget {
   const FriendRow({super.key, required this.friend});
 
@@ -317,9 +311,6 @@ class _Groups extends ConsumerWidget {
   }
 }
 
-/// "İstekler": incoming (Kabul / Reddet) and outgoing (İptal). Reddet and
-/// İptal hide the row at once and happen only when the snack bar closes
-/// without "Geri al".
 class RequestsSection extends ConsumerStatefulWidget {
   const RequestsSection({super.key, required this.overview});
 
@@ -330,7 +321,6 @@ class RequestsSection extends ConsumerStatefulWidget {
 }
 
 class _RequestsSectionState extends ConsumerState<RequestsSection> {
-  /// Rows removed optimistically, waiting for their snack bar.
   final _pending = <String>{};
 
   void _later(
@@ -346,8 +336,6 @@ class _RequestsSectionState extends ConsumerState<RequestsSection> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          // Snack bars with an action stay until dismissed by default;
-          // this one must close on its own, or the change never happens.
           persist: false,
           duration: const Duration(seconds: 4),
           action: SnackBarAction(
@@ -361,9 +349,7 @@ class _RequestsSectionState extends ConsumerState<RequestsSection> {
         if (reason == SnackBarClosedReason.action) return;
         try {
           await commit(me);
-        } catch (_) {
-          // Already gone (e.g. answered elsewhere): nothing to undo.
-        }
+        } catch (_) {}
         if (mounted) setState(() => _pending.remove(otherId));
       });
   }
@@ -461,7 +447,6 @@ class _RequestsSectionState extends ConsumerState<RequestsSection> {
   }
 }
 
-/// "Keşfet": suggestions with a reason, "Ekle" (undoable) and "Gizle".
 class DiscoverSection extends ConsumerWidget {
   const DiscoverSection({super.key, required this.overview});
 
@@ -545,6 +530,5 @@ class DiscoverSection extends ConsumerWidget {
   }
 }
 
-/// "2 gün önce" for request times.
 String _requestTime(WidgetRef ref, DateTime at) =>
     relativeTime(at, ref.read(clockProvider)());

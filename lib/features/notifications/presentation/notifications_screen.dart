@@ -33,12 +33,10 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
-  /// Null: Tümü.
   NotificationGroup? _group;
 
   static const _tag = 'NOTIFICATIONS';
 
-  /// Swiped away; hidden at once while the delete is in flight.
   final _dismissed = <String>{};
 
   String get _userId => ref.read(currentUserProvider)?.id ?? '';
@@ -49,7 +47,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           .read(notificationRepositoryProvider)
           .markAllRead(userId: _userId);
     } catch (error, stack) {
-      // Nothing was changed on screen; the list stays unread.
       AppLogger.error(_tag, 'notifications.markAllRead', error, stack);
       if (mounted) showMessage(context, NotificationStrings.actionFailed);
     }
@@ -64,18 +61,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     } catch (error, stack) {
       AppLogger.error(_tag, 'notifications.delete', error, stack);
       if (!mounted) return;
-      // Undo the optimistic swipe: the notification comes back.
       setState(() => _dismissed.remove(n.id));
       showMessage(context, NotificationStrings.actionFailed);
     }
   }
 
-  /// Marks [n] read and opens what it is about, if I can still see it.
   Future<void> _open(AppNotification n) async {
     final userId = _userId;
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
-    // Kept alive by build(): my events (with membership) and their photos.
     final myPhotos = ref.read(myPhotosProvider).value ?? const [];
     final event = (ref.read(myEventsProvider).value ?? const [])
         .where((e) => e.event.id == n.eventId)
@@ -86,7 +80,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           .read(notificationRepositoryProvider)
           .markRead(n.id, userId: userId);
     } catch (error, stack) {
-      // Opening still works; the notification just stays unread.
       AppLogger.error(_tag, 'notifications.markRead', error, stack);
       messenger
         ..hideCurrentSnackBar()
@@ -143,7 +136,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Widget build(BuildContext context) {
     final all = ref.watch(myNotificationsProvider);
     final now = ref.watch(clockProvider)();
-    // Read when a row is opened.
     ref.watch(myEventsProvider);
     ref.watch(myPhotosProvider);
     final shown = (all.value ?? const <AppNotification>[])
@@ -167,8 +159,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // One scrollable row of chips, as in 05-bildirimler.png (a Wrap
-          // broke into two lines on narrow screens / large text).
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
@@ -256,7 +246,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       ),
                     )
                   : _List(
-                      // Day headers and notifications as one lazy list.
                       items: [
                         for (final (day, list) in groupByDay(shown, now)) ...[
                           day,
@@ -293,7 +282,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 }
 
-/// Icon and its tile color per notification type.
 (IconData, Color) _iconOf(NotificationType type) => switch (type) {
   NotificationType.photosAdded => (Icons.photo_outlined, AppColors.tilePurple),
   NotificationType.settlementRecorded => (
@@ -316,7 +304,6 @@ class _Row extends ConsumerWidget {
     final userId =
         ref.watch(currentUserProvider.select((user) => user?.id)) ?? '';
     final now = ref.watch(clockProvider)();
-    // The event may be gone (deleted, or I left); the row stays readable.
     final eventTitle = ref.watch(eventProvider(n.eventId)).value?.title ?? '';
     final actor = n.actorId == null
         ? ''
@@ -400,8 +387,6 @@ class _Row extends ConsumerWidget {
   }
 }
 
-/// The notification list, built lazily: [items] holds day headers
-/// ([NotificationDay]) and the notifications under them, in order.
 class _List extends StatelessWidget {
   const _List({required this.items, required this.row});
 

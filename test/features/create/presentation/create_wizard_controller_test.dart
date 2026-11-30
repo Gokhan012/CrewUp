@@ -13,8 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/test_app.dart';
 
-// The wizard's one Riverpod controller and the create path it uses.
-
 Future<(ProviderContainer, TestBackend)> _container() async {
   final backend = TestBackend();
   await backend.auth.signIn(email: 'ece@ornek.com', password: fakeSeedPassword);
@@ -39,7 +37,6 @@ void main() {
     expect(c.read(createWizardProvider)!.title, 'Piknik');
     expect(c.read(createWizardProvider)!.location, 'Park');
 
-    // Kept while the app lives (the provider is not auto-disposed).
     await Future<void>.delayed(Duration.zero);
     expect(c.read(createWizardProvider)!.hasContent, isTrue);
     wizard.discard();
@@ -82,7 +79,6 @@ void main() {
   test('poll options use the injected clock and the poll limits', () async {
     final (c, _) = await _container();
     final wizard = c.read(createWizardProvider.notifier)..startScratch();
-    // TestBackend.now: Monday 23 Nov 2026, 10:00.
     expect(wizard.addOption(DateTime(2026, 11, 23, 9)), TimeOptionError.inPast);
     expect(wizard.addOption(DateTime(2026, 11, 23, 11)), isNull);
     expect(
@@ -139,7 +135,6 @@ void main() {
     final created = await createFromDraft(
       draft,
       userId: 'user-1',
-      // One option passed while the wizard was open: it is skipped.
       now: DateTime(2026, 11, 28, 12),
       events: b.events,
       tasks: b.tasks,

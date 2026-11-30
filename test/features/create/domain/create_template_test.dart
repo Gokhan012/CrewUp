@@ -6,7 +6,6 @@ import 'package:etkinlik_organizatoru/features/events/domain/event_draft.dart';
 import 'package:etkinlik_organizatoru/features/tasks/domain/task.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Monday 23 Nov 2026, 10:00.
 final _monday = DateTime(2026, 11, 23, 10);
 
 void main() {
@@ -40,7 +39,6 @@ void main() {
             reason: '${t.id}: ${task.title}',
           );
         }
-        // No duplicate task titles within a template.
         expect(t.tasks.map((x) => x.title).toSet(), hasLength(t.tasks.length));
       }
     });
@@ -60,10 +58,7 @@ void main() {
         filterTemplates(createTemplates, query: 'KAMP').map((t) => t.id),
         contains('weekend-camp'),
       );
-      expect(
-        filterTemplates(createTemplates, query: 'İLK YARDIM'),
-        isEmpty, // tasks are not searched, only title and description
-      );
+      expect(filterTemplates(createTemplates, query: 'İLK YARDIM'), isEmpty);
       final movies = filterTemplates(
         createTemplates,
         category: EventCategory.movieNight,
@@ -92,12 +87,10 @@ void main() {
           const SlotRule(DateTime.friday, 20, nextWeek: true).resolve(_monday),
           DateTime(2026, 12, 4, 20),
         );
-        // Today counts, even if the hour has passed (skipped on create).
         expect(
           const SlotRule(DateTime.monday, 9).resolve(_monday),
           DateTime(2026, 11, 23, 9),
         );
-        // Across a month end.
         expect(
           const SlotRule(
             DateTime.tuesday,
@@ -173,10 +166,8 @@ void main() {
       expect(p.location, 'Kadıköy');
       expect(p.category, EventCategory.houseParty);
       expect(p.budgetPerPerson, const Money.lira(300));
-      // Only title and category of each task: no assignee, not done.
       expect(p.tasks.single.title, 'Buz');
       expect(p.tasks.single.category, TaskCategory.drinks);
-      // No chosen time, votes or invites.
       expect(p.slots, isEmpty);
       expect(p.inviteIds, isEmpty);
     });

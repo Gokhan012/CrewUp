@@ -8,14 +8,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
 
-/// WCAG 2.x relative luminance.
 double _luminance(Color c) {
   double channel(double v) =>
       v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4).toDouble();
   return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
 }
 
-/// WCAG contrast ratio of two opaque colors (1 to 21).
 double contrast(Color a, Color b) {
   final la = _luminance(a);
   final lb = _luminance(b);
@@ -60,7 +58,6 @@ void main() {
     final buttonColor = AppTheme.light().textButtonTheme.style!.foregroundColor!
         .resolve(<WidgetState>{});
     expect(contrast(buttonColor!, Colors.white), greaterThanOrEqualTo(_aa));
-    // The stronger tile tokens themselves.
     for (final color in const [
       AppColors.tileBlueStrong,
       AppColors.tileGreenStrong,
@@ -77,7 +74,6 @@ void main() {
     final colors = AppGradients.primaryStrong.colors;
     for (var i = 0; i <= 20; i++) {
       final band = Color.lerp(colors.first, colors.last, i / 20)!;
-      // The friend code box darkens the band.
       final box = Color.alphaBlend(Colors.black.withValues(alpha: 0.16), band);
       for (final background in [band, box]) {
         for (final text in const [Colors.white, AppColors.accentSoft]) {
@@ -89,7 +85,6 @@ void main() {
         }
       }
     }
-    // "Profili düzenle" on its white pill.
     expect(
       contrast(AppColors.primaryBlue, AppColors.card),
       greaterThanOrEqualTo(_aa),

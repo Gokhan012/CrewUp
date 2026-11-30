@@ -11,14 +11,12 @@ import '../../auth/presentation/auth_providers.dart';
 import 'expenses_providers.dart';
 import 'expenses_strings.dart';
 
-/// Color of a balance: green when owed money, red when owing, neutral at 0.
 Color balanceColor(Money balance) => balance.isZero
     ? AppColors.textSecondary
     : balance.isNegative
     ? AppColors.error
     : AppColors.tileGreen;
 
-/// "Masraflar" card on the event detail; opens the expenses screen.
 class ExpensesSummaryCard extends ConsumerWidget {
   const ExpensesSummaryCard({super.key, required this.eventId});
 

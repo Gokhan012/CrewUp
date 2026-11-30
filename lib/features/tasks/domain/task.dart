@@ -1,9 +1,5 @@
-/// Kind of item. Stored as its [name] in the future `tasks.category` column.
 enum TaskCategory { food, drinks, equipment, transport, other }
 
-/// "Who brings what" item. Maps 1:1 to a row of the future `tasks` table
-/// (id, event_id, title, category, note, created_by, assignee_id, done,
-/// done_at, created_at).
 class Task {
   const Task({
     required this.id,
@@ -25,7 +21,6 @@ class Task {
   final String? note;
   final String createdBy;
 
-  /// Who brings it; null while nobody has claimed it.
   final String? assigneeId;
   final bool done;
   final DateTime? doneAt;
@@ -87,7 +82,6 @@ class Task {
 
 enum TaskFieldError { titleRequired, titleTooShort, titleTooLong, noteTooLong }
 
-/// User input for adding or editing a task.
 class TaskDraft {
   TaskDraft({required String title, required this.category, String? note})
     : title = title.trim(),
@@ -106,7 +100,6 @@ class TaskDraft {
     ?validateNote(note),
   ];
 
-  // Lengths are counted in code points, like Postgres char_length().
   static TaskFieldError? validateTitle(String? value) {
     final length = (value ?? '').trim().runes.length;
     if (length == 0) return TaskFieldError.titleRequired;

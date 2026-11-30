@@ -1,6 +1,5 @@
 import '../domain/event_search.dart';
 
-/// All user-visible strings of search.
 abstract final class SearchStrings {
   static const retry = 'Tekrar dene';
   static const title = 'Arama';

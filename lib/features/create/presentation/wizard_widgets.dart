@@ -15,7 +15,6 @@ import '../domain/create_wizard.dart';
 import 'create_strings.dart';
 import 'create_wizard_controller.dart';
 
-/// The event as it will look in lists, built from [draft] (not saved).
 Event previewEvent(
   WizardDraft draft, {
   required String ownerId,
@@ -37,8 +36,6 @@ Event previewEvent(
   );
 }
 
-/// The live preview: the same card the events list shows (as the owner,
-/// "Katılıyor"), updated while typing. Not tappable.
 class WizardPreview extends ConsumerWidget {
   const WizardPreview({super.key});
 
@@ -64,8 +61,6 @@ class WizardPreview extends ConsumerWidget {
   }
 }
 
-/// A wizard step's scrolling content: the step title, the live preview
-/// (steps 2-5) and the step's own widgets.
 class WizardStepBody extends StatelessWidget {
   const WizardStepBody({
     super.key,
@@ -80,8 +75,6 @@ class WizardStepBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Not a ListView: steps are short and every field stays built (also
-    // for tests and validation marks further down).
     return SingleChildScrollView(
       key: ValueKey('wizard-step-${step.name}'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -107,7 +100,6 @@ class WizardStepBody extends StatelessWidget {
   }
 }
 
-/// A small label above a field or a group.
 class FieldLabel extends StatelessWidget {
   const FieldLabel(this.text, {super.key, this.trailing});
 
@@ -133,7 +125,6 @@ class FieldLabel extends StatelessWidget {
   );
 }
 
-/// A Turkish validation message under a group of fields.
 class IssueText extends StatelessWidget {
   const IssueText(this.text, {super.key});
 
@@ -162,7 +153,6 @@ class IssueText extends StatelessWidget {
   );
 }
 
-/// A soft info box (invite code, how the vote works).
 class InfoBox extends StatelessWidget {
   const InfoBox({
     super.key,
@@ -202,7 +192,6 @@ class InfoBox extends StatelessWidget {
   );
 }
 
-/// [children] in two columns; each row as tall as its tallest card.
 class TwoColumnGrid extends StatelessWidget {
   const TwoColumnGrid({super.key, required this.children});
 
@@ -234,7 +223,6 @@ class TwoColumnGrid extends StatelessWidget {
   }
 }
 
-/// A selectable big card: category or template, icon on top.
 class ChoiceCard extends StatelessWidget {
   const ChoiceCard({
     super.key,
@@ -305,15 +293,12 @@ class ChoiceCard extends StatelessWidget {
   }
 }
 
-/// Six segments with the step names; reached steps can be tapped.
 class StepProgress extends StatelessWidget {
   const StepProgress({super.key, required this.draft, required this.onTap});
 
   final WizardDraft draft;
   final void Function(WizardStep step) onTap;
 
-  /// Below this width (in unscaled text units) the six names don't fit:
-  /// only the bars, and one line with the current step.
   static const namesMinWidth = 340.0;
 
   @override

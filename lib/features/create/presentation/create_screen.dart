@@ -36,10 +36,6 @@ import 'friend_picker_sheet.dart';
 import 'create_wizard_controller.dart';
 import 'wizard_widgets.dart';
 
-/// "Oluştur" tab: the entry of the create wizard. "Yeni etkinlik planla"
-/// starts it on step 1; a template, a past event or chosen friends start
-/// it prefilled; an unfinished draft can be resumed or discarded. Works in
-/// both modes; the friends section only with the friends flag.
 class CreateScreen extends ConsumerStatefulWidget {
   const CreateScreen({super.key});
 
@@ -51,7 +47,6 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   final _search = TextEditingController();
   EventCategory? _category;
 
-  /// The past event whose tasks are being loaded.
   String? _copying;
 
   @override
@@ -62,8 +57,6 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
 
   CreateWizardController get _wizard => ref.read(createWizardProvider.notifier);
 
-  /// Starts a new plan with [start], after asking if it would replace an
-  /// unfinished draft, then opens the wizard.
   Future<void> _startWizard(
     void Function(CreateWizardController wizard) start,
   ) async {
@@ -95,8 +88,6 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     if (ok) _wizard.discard();
   }
 
-  /// The current tasks of [eventId], through the same provider the tasks
-  /// screen uses (a live listener, closed once the first value is in).
   Future<List<Task>> _readTasks(String eventId) {
     final completer = Completer<List<Task>>();
     final subscription = ref.listenManual(tasksProvider(eventId), (_, next) {
@@ -119,7 +110,6 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
           ? await _readTasks(event.id)
           : const <Task>[];
     } catch (_) {
-      // Without the tasks: the details are still worth copying.
       tasks = const [];
     } finally {
       if (mounted) setState(() => _copying = null);
@@ -162,8 +152,6 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
         CreateStrings.title,
         actions: const [ProfileAction()],
       ).asAppBar(),
-      // Not a ListView: a dozen cards, all built, so every section can be
-      // scrolled to directly.
       body: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: EdgeInsets.fromLTRB(
@@ -299,7 +287,6 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   }
 }
 
-/// The primary entry: a large gradient card that starts the wizard.
 class _PlanCard extends StatelessWidget {
   const _PlanCard({super.key, required this.onTap});
 
@@ -369,7 +356,6 @@ class _PlanCard extends StatelessWidget {
   }
 }
 
-/// The unfinished wizard: its title and step, resume or discard.
 class _DraftCard extends StatelessWidget {
   const _DraftCard({
     super.key,
@@ -496,7 +482,6 @@ class _ActionCard extends StatelessWidget {
   }
 }
 
-/// A "Hızlı başlat" template: big icon, title, length and budget.
 class _TemplateTile extends StatelessWidget {
   const _TemplateTile({super.key, required this.template, required this.onTap});
 
@@ -545,7 +530,6 @@ class _TemplateTile extends StatelessWidget {
   }
 }
 
-/// Finished events of mine, newest first.
 class _PastEvents extends ConsumerWidget {
   const _PastEvents({required this.copying, required this.onPick});
 
@@ -618,8 +602,6 @@ class _PastEvents extends ConsumerWidget {
   }
 }
 
-/// One planning tip at a time (picked by day), with "Sonraki ipucu". No
-/// timer: it changes only when tapped.
 class _Tips extends ConsumerStatefulWidget {
   const _Tips();
 

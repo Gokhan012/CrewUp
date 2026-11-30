@@ -37,7 +37,6 @@ void main() {
       expect(Money.tryParse('12.50'), const Money(1250));
       expect(Money.tryParse('450.05'), const Money(45005));
       expect(Money.tryParse('1.23'), const Money(123));
-      // Three digits after the dot: thousands, as before.
       expect(Money.tryParse('1.234'), const Money(123400));
       expect(Money.tryParse('1.234,50'), const Money(123450));
     });

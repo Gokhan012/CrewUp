@@ -1,9 +1,7 @@
-/// User-visible strings shared across features.
 abstract final class CoreStrings {
   static const appName = 'CrewUp';
   static const appNameTwoLines = 'CrewUp';
 
-  /// Same as `version` in pubspec.yaml (checked by a test).
   static const appVersion = '1.0.0';
 
   static const comingSoon = 'Yakında';
@@ -13,7 +11,6 @@ abstract final class CoreStrings {
   static const retry = 'Tekrar dene';
   static const loading = 'Yükleniyor';
 
-  // Relative times (relativeTime).
   static const justNow = 'az önce';
   static String minutesAgo(int n) => '$n dk önce';
   static String hoursAgo(int n) => '$n sa önce';

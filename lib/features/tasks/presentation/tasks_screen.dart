@@ -55,7 +55,6 @@ class TasksScreen extends ConsumerWidget {
       return const LoadingScaffold(title: TasksStrings.title);
     }
     final me = members.requireValue.where((m) => m.userId == userId);
-    // Like RLS: only members see the tasks.
     if (event.requireValue == null || me.isEmpty) {
       return const MessageScaffold(
         title: TasksStrings.title,
@@ -92,13 +91,11 @@ class _TasksBody extends ConsumerStatefulWidget {
 class _TasksBodyState extends ConsumerState<_TasksBody> {
   _Filter _filter = _Filter.all;
 
-  /// One task action at a time; prevents double taps.
   bool _busy = false;
 
   String get _userId => widget.me.userId;
   bool get _isOwner => widget.event.isOwnedBy(_userId);
 
-  /// A member who answered "Katılmıyorum" only manages their own tasks.
   bool get _readOnly => !_isOwner && widget.me.rsvp == Rsvp.no;
 
   EventTemplate? get _template =>
@@ -157,8 +154,6 @@ class _TasksBodyState extends ConsumerState<_TasksBody> {
     );
   }
 
-  /// Narrow screen or large text: the app bar has no room for a labeled
-  /// action next to the title.
   static bool _compactBar(BuildContext context) =>
       MediaQuery.sizeOf(context).width /
           MediaQuery.textScalerOf(context).scale(1) <
@@ -204,7 +199,6 @@ class _TasksBodyState extends ConsumerState<_TasksBody> {
               icon: const Icon(Icons.add_rounded),
               label: const Text(TasksStrings.addTask),
             ),
-      // Not a ListView: lists are short and every row stays built.
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
         child: Column(
@@ -286,9 +280,6 @@ class _TasksBodyState extends ConsumerState<_TasksBody> {
   }
 }
 
-/// All task warnings in one light panel: the first [shownCollapsed] lines,
-/// the rest behind "N uyarı daha", so many warnings don't push the list
-/// off the screen.
 class _WarningsPanel extends StatefulWidget {
   const _WarningsPanel({required this.warnings});
 
@@ -506,7 +497,6 @@ class _TaskRow extends ConsumerWidget {
               ),
             ),
           Expanded(
-            // The assignee line grows in / out when claimed or released.
             child: AnimatedSize(
               duration: Motion.duration(context, Motion.medium),
               curve: Motion.enter,

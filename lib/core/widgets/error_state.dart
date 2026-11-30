@@ -5,9 +5,6 @@ import '../core_strings.dart';
 import 'empty_state.dart';
 import 'failure_text.dart';
 
-/// A load failure as a card: title, the Turkish [message] and, with
-/// [onRetry], a "Tekrar dene" button. In debug builds the last logged
-/// error (redacted) follows the message.
 class ErrorState extends StatelessWidget {
   const ErrorState({super.key, required this.message, this.onRetry});
 

@@ -11,10 +11,10 @@ import 'package:etkinlik_organizatoru/features/events/domain/event_draft.dart';
 import 'package:etkinlik_organizatoru/features/events/domain/event_member.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const ece = 'user-1'; // owner
-const mert = 'user-2'; // yes
-const selin = 'user-3'; // no
-const berk = 'user-4'; // not a member
+const ece = 'user-1';
+const mert = 'user-2';
+const selin = 'user-3';
+const berk = 'user-4';
 
 final now = DateTime(2026, 11, 23, 12);
 
@@ -162,7 +162,6 @@ void main() {
       for (final p in all) {
         expect(seededEvents.findMembership(p.eventId, p.uploaderId), isNotNull);
       }
-      // Ece is in all three events: 3 + 3 + 2 pairs... capped by the window.
       expect(recentStories(all, now).length, greaterThanOrEqualTo(7));
     });
   });

@@ -20,12 +20,6 @@ import 'memory_stories_export.dart';
 import 'memory_stories_providers.dart';
 import 'memory_stories_strings.dart';
 
-/// Story-style memory stories viewer: [slideDuration] per card, then the next one
-/// with the same transition as a tap; the viewer closes after the last
-/// card. Tap left third = previous (restarted), elsewhere = next; press and
-/// hold pauses, release resumes; swipe down closes. The timer also pauses
-/// while the app is in the background and while sharing. Cards are shared
-/// as 1080×1920 PNGs, rendered without the transition or progress bars.
 class MemoryStoriesScreen extends ConsumerStatefulWidget {
   const MemoryStoriesScreen({super.key, required this.eventId});
 
@@ -48,15 +42,11 @@ class _MemoryStoriesScreenState extends ConsumerState<MemoryStoriesScreen>
   int _index = 0;
   int _count = 0;
 
-  /// The timer starts once the cards are there (not while loading).
   bool _started = false;
 
-  /// Reasons to hold the timer; it runs only when all are false.
   bool _holding = false;
   bool _backgrounded = false;
 
-  /// While rendering for export (share sheet included): cards are drawn
-  /// in their final state, without the transition.
   bool _exporting = false;
 
   bool _closing = false;
@@ -84,7 +74,6 @@ class _MemoryStoriesScreenState extends ConsumerState<MemoryStoriesScreen>
     if (status == AnimationStatus.completed) _next();
   }
 
-  /// Starts the timer the first time the cards are shown.
   void _startOnce() {
     if (_started) return;
     _started = true;
@@ -113,7 +102,6 @@ class _MemoryStoriesScreenState extends ConsumerState<MemoryStoriesScreen>
     _restart();
   }
 
-  /// The current card from the beginning (if nothing holds the timer).
   void _restart() {
     _progress.value = 0;
     _resume();
@@ -135,12 +123,10 @@ class _MemoryStoriesScreenState extends ConsumerState<MemoryStoriesScreen>
     if (_progress.value < 1) _progress.forward();
   }
 
-  /// Waits until the card on screen is painted.
   Future<void> _settleFrame() async {
     await WidgetsBinding.instance.endOfFrame;
   }
 
-  /// Loads file photos of [card] so they appear in the export.
   Future<void> _precache(MemoryStoryCard card) async {
     if (card is! PhotoCard) return;
     for (final photo in card.collage) {
@@ -174,7 +160,6 @@ class _MemoryStoriesScreenState extends ConsumerState<MemoryStoriesScreen>
           : [start];
       for (final i in indexes) {
         if (i != _index || animations) {
-          // Show that card in its final state before capturing it.
           setState(() => _index = i);
           await _settleFrame();
         }
@@ -263,9 +248,6 @@ class _MemoryStoriesScreenState extends ConsumerState<MemoryStoriesScreen>
     );
   }
 
-  /// [child] under a close button, for the states without cards (the
-  /// viewer has its own), so the page can always be left without the
-  /// system back gesture.
   Widget _withClose(Widget child) => Column(
     children: [
       Align(
@@ -283,9 +265,6 @@ class _MemoryStoriesScreenState extends ConsumerState<MemoryStoriesScreen>
     ],
   );
 
-  /// Next / previous / auto-advance all use this transition: a short
-  /// fade with a slight slide. Not while exporting, so the captured image
-  /// holds only the current card in its final state.
   Widget _cardTransition(Widget card) {
     if (_exporting) return card;
     return AnimatedSwitcher(
@@ -354,9 +333,6 @@ class _MemoryStoriesScreenState extends ConsumerState<MemoryStoriesScreen>
                   aspectRatio: 9 / 16,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(24),
-                    // The card is laid out at 360×640 and scaled to fit the
-                    // screen; the boundary keeps the unscaled size, so the
-                    // export is always exactly 1080×1920.
                     child: FittedBox(
                       child: RepaintBoundary(
                         key: _boundaryKey,
@@ -416,8 +392,6 @@ class _MemoryStoriesScreenState extends ConsumerState<MemoryStoriesScreen>
   }
 }
 
-/// One-line button label that shrinks instead of wrapping (large text),
-/// so both share buttons keep the same height.
 class _ButtonLabel extends StatelessWidget {
   const _ButtonLabel(this.text);
 

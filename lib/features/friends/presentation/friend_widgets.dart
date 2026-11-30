@@ -14,8 +14,6 @@ import '../domain/friendship.dart';
 import 'friends_providers.dart';
 import 'friends_strings.dart';
 
-/// Runs a friend action of the signed-in user; failures become a snack
-/// bar with the Turkish message. Returns whether it worked.
 Future<bool> runFriendAction(
   BuildContext context,
   WidgetRef ref,
@@ -37,7 +35,6 @@ Future<bool> runFriendAction(
   }
 }
 
-/// White rounded row: avatar, name, a subtitle and actions on the right.
 class PersonRow extends StatelessWidget {
   const PersonRow({
     super.key,
@@ -55,7 +52,6 @@ class PersonRow extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? badge;
 
-  /// 2 for longer subtitles (a reason, "3 ortak etkinlik · Son: ...").
   final int subtitleMaxLines;
 
   @override
@@ -92,8 +88,6 @@ class PersonRow extends StatelessWidget {
                     ),
                 ],
               ),
-              // Buttons keep their size and sit at the right edge; they
-              // shrink only on narrow screens / large text.
               trailing: badge == null && trailing.isEmpty
                   ? null
                   : Row(
@@ -110,7 +104,6 @@ class PersonRow extends StatelessWidget {
   }
 }
 
-/// Section title with an optional trailing widget.
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key, this.trailing});
 

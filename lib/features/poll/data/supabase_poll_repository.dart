@@ -9,16 +9,11 @@ import 'poll_repository.dart';
 import 'poll_rows.dart';
 import 'supabase_poll_errors.dart';
 
-/// [PollRepository] on Supabase: RLS-checked selects for reading, the
-/// functions of 0003_poll.sql for every write. The chosen option and time
-/// live on the event row (choose_time_option / clear_chosen_time).
 class SupabasePollRepository implements PollRepository {
   SupabasePollRepository(this._client);
 
   final SupabaseClient _client;
 
-  /// Runs [action]; logs and maps any error. [operation] names it in the
-  /// log, e.g. `poll.addOption`.
   Future<T> _guard<T>(String operation, Future<T> Function() action) async {
     try {
       return await action();
@@ -28,8 +23,6 @@ class SupabasePollRepository implements PollRepository {
     }
   }
 
-  /// Changes of [table] in the event, plus updates of the event row (the
-  /// chosen option and time open or close the poll).
   RealtimeChannel Function(RealtimeChannel, void Function()) _listen(
     String eventId,
     String table,
@@ -96,7 +89,6 @@ class SupabasePollRepository implements PollRepository {
     DateTime startsAt, {
     required String userId,
   }) => _guard('poll.addOption', () async {
-    // Same order as the fake: event, owner, open poll, then the input.
     final event = await _client
         .from('events')
         .select('owner_id, chosen_option_id')

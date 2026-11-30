@@ -6,7 +6,6 @@ import '../domain/notification_failure.dart';
 import 'fake_notification_store.dart';
 import 'notification_repository.dart';
 
-/// In-memory [NotificationRepository] over the shared [store].
 class FakeNotificationRepository implements NotificationRepository {
   FakeNotificationRepository({
     required this.store,
@@ -17,7 +16,6 @@ class FakeNotificationRepository implements NotificationRepository {
   final FakeNotificationStore store;
   final DateTime Function() _now;
 
-  /// Artificial latency on every write.
   final Duration delay;
 
   List<AppNotification> _mine(String userId) =>
@@ -72,6 +70,5 @@ class FakeNotificationRepository implements NotificationRepository {
     return row;
   }
 
-  /// Emits [read]'s current value on listen and after every change.
   Stream<T> _watch<T>(T Function() read) => watchChanges([store.changes], read);
 }

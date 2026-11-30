@@ -13,7 +13,6 @@ import '../../auth/presentation/legal_texts.dart';
 import 'profile_strings.dart';
 import 'widgets/profile_tiles.dart';
 
-/// "Hakkında": the app, its version, the legal texts and the licenses.
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 

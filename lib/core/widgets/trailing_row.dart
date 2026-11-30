@@ -2,15 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_spacing.dart';
 
-/// A row of [main] and [trailing]: the trailing part keeps its natural
-/// width (capped at [maxTrailingFraction] of the row and scaled down
-/// beyond that), and [main] gets all the rest. So titles use the space the
-/// trailing part doesn't need, instead of an even split.
-///
-/// With [wrapBelow], a row narrower than that (in unscaled text units, so
-/// large text counts as narrower) puts the trailing part on its own line
-/// under [main], right-aligned at full size: buttons stay tappable
-/// instead of shrinking.
 class TrailingRow extends StatelessWidget {
   const TrailingRow({
     super.key,

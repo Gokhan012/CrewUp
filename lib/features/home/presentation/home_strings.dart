@@ -1,6 +1,5 @@
 import '../domain/day_part.dart';
 
-/// All user-visible strings of the home feature.
 abstract final class HomeStrings {
   static String greeting(DayPart part) => switch (part) {
     DayPart.morning => 'Günaydın',
@@ -21,7 +20,6 @@ abstract final class HomeStrings {
   static const navFriends = 'Arkadaşlar';
   static const navCreate = 'Oluştur';
 
-  /// Screen readers: "Arkadaşlar, 3 yeni".
   static String navWithBadge(String label, int count) => '$label, $count yeni';
   static const createEvent = 'Etkinlik Oluştur';
 

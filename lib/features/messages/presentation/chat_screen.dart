@@ -22,8 +22,6 @@ import '../domain/message.dart';
 import 'messages_providers.dart';
 import 'messages_strings.dart';
 
-/// One conversation: bubbles, day separators, the composer. Messages to
-/// me are marked read while this screen is the visible route.
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key, required this.conversationId});
 
@@ -36,7 +34,6 @@ class ChatScreen extends ConsumerStatefulWidget {
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _text = TextEditingController();
 
-  /// The (reversed) message list: offset 0 is the newest message.
   final _scroll = ScrollController();
   bool _sending = false;
 
@@ -49,8 +46,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.dispose();
   }
 
-  /// After my own send: back to the newest message, also when I had
-  /// scrolled up. Incoming messages never move the list.
   void _scrollToNewest() {
     if (!_scroll.hasClients || _scroll.offset == 0) return;
     final duration = Motion.duration(context, Motion.medium);
@@ -75,19 +70,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _send() async {
     final text = _text.text;
-    // _sending is set before the first await: a second tap does nothing.
     if (_sending || MessageRules.validate(text) != null) return;
     final repository = ref.read(messageRepositoryProvider);
     final me = _me;
     setState(() => _sending = true);
-    // Cleared now, so anything typed while sending is kept.
     _text.clear();
     try {
       await repository.send(widget.conversationId, text, userId: me);
       if (mounted) _scrollToNewest();
     } catch (error) {
       if (!mounted) return;
-      // Give the text back, unless something new was typed meanwhile.
       if (_text.text.isEmpty) _text.text = text;
       final failure = error is MessageFailure
           ? error
@@ -98,7 +90,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
-  /// The other person: the conversation id names both users.
   String _otherId() {
     final me = _me;
     final rest = widget.conversationId.replaceFirst('conv-', '');
@@ -118,7 +109,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final profile = ref.watch(profileProvider(otherId)).value;
     final name = friend?.profile.fullName ?? profile?.fullName ?? '';
     final avatarUrl = friend?.profile.avatarUrl ?? profile?.avatarUrl;
-    // Null while the friends list loads: no composer and no warning yet.
     final canSend = overview == null ? null : friend != null;
     messages.whenData(_markReadIfVisible);
 
@@ -220,8 +210,6 @@ class _MessageList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(clockProvider)();
-    // Newest at the bottom: a reversed list opens there, and a message
-    // arriving while I read older ones does not pull me down.
     final items = chatItems(messages).reversed.toList();
     final delivery = myLastDelivery(oldestFirst(messages), me);
     return ListView.builder(
@@ -285,7 +273,6 @@ class _Bubble extends StatelessWidget {
   final Message message;
   final bool mine;
 
-  /// Set on my last message only: "Gönderildi" / "Görüldü" below it.
   final DeliveryState? delivery;
 
   @override

@@ -11,9 +11,6 @@ import '../domain/photo_failure.dart';
 import 'fake_photo_seed.dart';
 import 'photo_repository.dart';
 
-/// In-memory [PhotoRepository] that enforces the same rules as the backend.
-/// Picked files stay where the picker put them (lost on restart). Reads
-/// events, memberships and the clock from [events].
 class FakePhotoRepository implements PhotoRepository {
   FakePhotoRepository({
     required this.events,
@@ -25,7 +22,6 @@ class FakePhotoRepository implements PhotoRepository {
 
   final FakeEventRepository events;
 
-  /// Artificial latency on every write, so upload progress is visible.
   final Duration delay;
 
   final List<Photo> _photos = [];
@@ -107,8 +103,6 @@ class FakePhotoRepository implements PhotoRepository {
 
   void dispose() => _changes.close();
 
-  /// Emits [read]'s current value on listen and after every photo, event
-  /// or membership change.
   Stream<T> _watch<T>(T Function() read) =>
       watchChanges([_changes.stream, events.changes], read);
 

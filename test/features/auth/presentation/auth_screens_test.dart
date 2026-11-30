@@ -11,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
 
-/// A fake whose sign-in / sign-up never finish until [release] is called.
 class _PendingAuthRepository extends FakeAuthRepository {
   _PendingAuthRepository() : super(delay: Duration.zero);
 

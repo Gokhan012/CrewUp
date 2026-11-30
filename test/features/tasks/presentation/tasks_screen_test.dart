@@ -11,9 +11,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
 
-// Seeded "Belgrad Ormanı Pikniği" (event-1, owner Ece): task-1-1 "Mangal
-// kömürü" (Ece), task-1-2 "Köfte ve tavuk" (open), task-1-7 "Mangal
-// Kömürü" (Mert).
 const _picnic = 'event-1';
 
 Finder _row(String taskId) => find.byKey(ValueKey(taskId));
@@ -52,7 +49,6 @@ void main() {
 
     await tapVisible(tester, _inRow('task-1-1', find.byType(Checkbox)));
     expect(decoration(), TextDecoration.lineThrough);
-    // A done task can't be released.
     expect(_inRow('task-1-1', find.text(TasksStrings.release)), findsNothing);
   });
 
@@ -75,7 +71,6 @@ void main() {
       _inRow('task-1-7', find.text(TasksStrings.release)),
     );
     expect(_duplicateWarning(['Ece', 'Mert']), findsNothing);
-    // The food category is still unclaimed.
     expect(
       find.text(TasksStrings.unclaimed(TaskCategory.food)),
       findsOneWidget,
@@ -85,12 +80,10 @@ void main() {
   testWidgets('owner adds from template; existing items are skipped', (
     tester,
   ) async {
-    // "Film Gecesi" (event-4, owner Berk) has no tasks yet.
     final backend = await pumpTestApp(tester, signedInAs: 'berk@ornek.com');
     await pushRoute(tester, AppRoutes.eventTasks('event-4'));
     expect(find.text(TasksStrings.addTemplateTasks), findsOneWidget);
 
-    // Add one template item by hand, written differently.
     await tapVisible(tester, find.text(TasksStrings.addTask));
     await tester.enterText(
       find.widgetWithText(TextFormField, TasksStrings.titleHint),
@@ -123,7 +116,6 @@ void main() {
   });
 
   testWidgets('a member who answered "no" can\'t claim or add', (tester) async {
-    // "Selin'in Doğum Günü" (event-3): Mert said no and created one task.
     await pumpTestApp(tester, signedInAs: 'mert@ornek.com');
     await pushRoute(tester, AppRoutes.eventTasks('event-3'));
 
@@ -132,7 +124,6 @@ void main() {
     expect(find.text(TasksStrings.addTask), findsNothing);
     expect(find.text(TasksStrings.fromTemplate), findsNothing);
     expect(find.byType(Checkbox), findsNothing);
-    // Only his own task ("Fotoğraf makinesi") has the menu.
     expect(find.byTooltip(TasksStrings.menu), findsOneWidget);
     expect(
       _inRow('task-3-5', find.byTooltip(TasksStrings.menu)),
@@ -145,7 +136,6 @@ void main() {
   ) async {
     await pumpTestApp(tester, signedInAs: 'ece@ornek.com');
     await openWizard(tester);
-    // Step 1: the forest picnic template fills tasks and budget.
     final template = createTemplates.firstWhere((t) => t.id == 'forest-picnic');
     await tapVisible(
       tester,

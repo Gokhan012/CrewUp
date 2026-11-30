@@ -3,7 +3,6 @@ import '../../../core/money.dart';
 import '../domain/app_notification.dart';
 import 'notification_strings.dart';
 
-/// A piece of notification text; [bold] parts are names and titles.
 class TextSegment {
   const TextSegment(this.text, {this.bold = false});
 
@@ -21,9 +20,6 @@ class TextSegment {
   String toString() => bold ? '**$text**' : text;
 }
 
-/// "Etkinlik · Selin 3 fotoğraf ekledi." as segments, for the
-/// [recipientId]'s point of view. Pure; needs tr_TR date formatting for
-/// [NotificationType.timeChosen].
 List<TextSegment> notificationText(
   AppNotification n, {
   required String eventTitle,
@@ -71,8 +67,6 @@ List<TextSegment> notificationText(
       t(' ${NotificationStrings.addedExpense}'),
     ],
     NotificationType.settlementRecorded =>
-      // The payer recorded it: "Mert sana ₺48,33 ödedi." The receiver
-      // recorded it: "Mert senden ₺48,33 aldığını kaydetti."
       recipientId == n.text(NotificationParams.toUserId)
           ? [
               b(actorName),
@@ -103,6 +97,5 @@ String _time(AppNotification n) {
   return time == null ? '' : formatEventTime(time);
 }
 
-/// Plain text of [segments].
 String plainText(List<TextSegment> segments) =>
     segments.map((s) => s.text).join();

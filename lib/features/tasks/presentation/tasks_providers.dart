@@ -9,7 +9,6 @@ import '../data/supabase_task_repository.dart';
 import '../data/task_repository.dart';
 import '../domain/task.dart';
 
-/// The tasks backend: Supabase in Supabase mode, the fake otherwise.
 final taskRepositoryProvider = Provider<TaskRepository>((ref) {
   if (ref.watch(appConfigProvider).isSupabase) {
     return SupabaseTaskRepository(Supabase.instance.client);

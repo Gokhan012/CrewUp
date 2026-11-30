@@ -7,13 +7,6 @@ import 'logging/app_logger.dart';
 
 var _channelCounter = 0;
 
-/// A live query: emits [fetch]'s result on listen, again once the realtime
-/// channel is subscribed (to catch changes made in between), and after
-/// every change the channel set up by [listen] reports. Realtime only says
-/// "something changed"; the data always comes from a fresh RLS-checked
-/// select. Errors from [fetch] (already mapped by the caller) are logged
-/// and go to the stream. Cancelling removes the channel and closes the
-/// stream.
 Stream<T> realtimeQuery<T>({
   required SupabaseClient client,
   required String name,
@@ -35,11 +28,6 @@ Stream<T> realtimeQuery<T>({
   },
 );
 
-/// The lifecycle of [realtimeQuery] without Supabase: on listen it calls
-/// [connect] once (which may call `refresh` any number of times, e.g. on
-/// every change or reconnect) and fetches; on cancel it awaits the release
-/// function [connect] returned and closes the stream. Results that arrive
-/// after the cancel are dropped.
 @visibleForTesting
 Stream<T> liveQuery<T>({
   required Future<T> Function() fetch,

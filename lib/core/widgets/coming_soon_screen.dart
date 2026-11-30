@@ -4,13 +4,11 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../core_strings.dart';
 
-/// Placeholder for sections that are not built yet.
 class ComingSoonScreen extends StatelessWidget {
   const ComingSoonScreen({super.key, required this.title, this.appBar});
 
   final String title;
 
-  /// Instead of a plain app bar with [title] (the tabs' header).
   final PreferredSizeWidget? appBar;
 
   @override

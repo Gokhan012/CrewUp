@@ -1,14 +1,9 @@
 import '../../../core/money.dart';
 
-/// Kind of event. Stored as its [name] in the future `events.category` column.
 enum EventCategory { picnic, camp, birthday, houseParty, movieNight, other }
 
 enum EventStatus { planned, finished }
 
-/// An event. Maps 1:1 to a row of the future `events` table
-/// (id, owner_id, title, description, location, category, invite_code,
-/// created_at, status, finished_at, chosen_option_id, chosen_time,
-/// budget_per_person).
 class Event {
   const Event({
     required this.id,
@@ -39,22 +34,16 @@ class Event {
   final DateTime createdAt;
   final EventStatus status;
 
-  /// When the owner marked it finished; null otherwise.
   final DateTime? finishedAt;
 
-  /// The poll option the owner picked; null while the time is being voted.
   final String? chosenOptionId;
 
-  /// Start time of [chosenOptionId]; set and cleared together with it.
   final DateTime? chosenTime;
 
-  /// Estimated budget per person (kuruş); null when not set.
   final Money? budgetPerPerson;
 
   bool isOwnedBy(String userId) => ownerId == userId;
 
-  /// Finished if the owner marked it ([status]) or the chosen time plus one
-  /// day is in the past; otherwise planned.
   EventStatus effectiveStatus(DateTime now) {
     if (status == EventStatus.finished) return EventStatus.finished;
     final time = chosenTime;
@@ -66,8 +55,6 @@ class Event {
 
   bool isFinished(DateTime now) => effectiveStatus(now) == EventStatus.finished;
 
-  /// When the event became finished: the owner's mark, else the chosen
-  /// time + 1 day; null while it is planned at [now].
   DateTime? finishedTime(DateTime now) {
     if (!isFinished(now)) return null;
     final byTime = chosenTime?.add(const Duration(days: 1));
@@ -145,8 +132,6 @@ class Event {
   String toString() => 'Event($id, $title, $inviteCode)';
 }
 
-/// Upcoming order: events with a chosen time first (earliest first), then
-/// events without a time (oldest first).
 int compareByUpcoming(Event a, Event b) {
   final at = a.chosenTime;
   final bt = b.chosenTime;

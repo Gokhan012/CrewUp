@@ -1,8 +1,6 @@
 import '../../../core/domain_failure.dart';
 import 'friend_groups.dart';
 
-/// The only fields of another user the friends feature shows (friends,
-/// suggestions, search): never the e-mail or anything else.
 class PublicProfile {
   const PublicProfile({
     required this.id,
@@ -29,9 +27,6 @@ class PublicProfile {
 
 enum FriendshipStatus { pending, accepted }
 
-/// A friend request ([FriendshipStatus.pending]) or a friendship. One row
-/// per pair of users, whoever asked first. Maps to a future `friendships`
-/// table (step 7e).
 class Friendship {
   const Friendship({
     required this.requesterId,
@@ -46,7 +41,6 @@ class Friendship {
   final FriendshipStatus status;
   final DateTime createdAt;
 
-  /// When the addressee accepted.
   final DateTime? respondedAt;
 
   bool involves(String userId) =>
@@ -68,7 +62,6 @@ class Friendship {
   );
 }
 
-/// [blockerId] blocked [blockedId]. Maps to a future `blocks` table.
 class Block {
   const Block({
     required this.blockerId,
@@ -81,8 +74,6 @@ class Block {
   final DateTime createdAt;
 }
 
-/// Errors of friend actions. The fake throws them; a future Supabase
-/// implementation maps its codes to the same set.
 sealed class FriendFailure implements DomainFailure {
   const FriendFailure();
 }
@@ -95,7 +86,6 @@ final class UserNotFound extends FriendFailure {
   const UserNotFound();
 }
 
-/// A request or friendship between the two already exists.
 final class FriendshipExists extends FriendFailure {
   const FriendshipExists();
 }
@@ -104,7 +94,6 @@ final class RequestNotFound extends FriendFailure {
   const RequestNotFound();
 }
 
-/// Only the addressee accepts or declines; only the requester cancels.
 final class NotAddressee extends FriendFailure {
   const NotAddressee();
 }
@@ -113,42 +102,34 @@ final class NotFriends extends FriendFailure {
   const NotFriends();
 }
 
-/// One of the two blocked the other.
 final class FriendBlocked extends FriendFailure {
   const FriendBlocked();
 }
 
-/// Inviting to an event: only its owner.
 final class NotEventOwnerToInvite extends FriendFailure {
   const NotEventOwnerToInvite();
 }
 
-/// Inviting to an event that has finished.
 final class EventFinishedForInvite extends FriendFailure {
   const EventFinishedForInvite();
 }
 
-/// Inviting someone who is already a member of the event.
 final class AlreadyEventMember extends FriendFailure {
   const AlreadyEventMember();
 }
 
-/// A group name must have 1-30 characters.
 final class GroupNameInvalid extends FriendFailure {
   const GroupNameInvalid();
 }
 
-/// At most [FriendGroup.maxGroups] groups per user.
 final class TooManyGroups extends FriendFailure {
   const TooManyGroups();
 }
 
-/// At most [FriendGroup.maxMembers] members per group.
 final class TooManyGroupMembers extends FriendFailure {
   const TooManyGroupMembers();
 }
 
-/// Only accepted friends can be in a group.
 final class GroupMemberNotFriend extends FriendFailure {
   const GroupMemberNotFriend();
 }
@@ -157,27 +138,22 @@ final class GroupNotFound extends FriendFailure {
   const GroupNotFound();
 }
 
-/// Unblocking someone I did not block.
 final class NotBlocked extends FriendFailure {
   const NotBlocked();
 }
 
-/// A friend code that is not 8 characters of the code alphabet.
 final class InvalidFriendCode extends FriendFailure {
   const InvalidFriendCode();
 }
 
-/// A well-formed friend code that belongs to nobody.
 final class FriendCodeNotFound extends FriendFailure {
   const FriendCodeNotFound();
 }
 
-/// My own friend code.
 final class OwnFriendCode extends FriendFailure {
   const OwnFriendCode();
 }
 
-/// Adding someone who is already a friend.
 final class AlreadyFriends extends FriendFailure {
   const AlreadyFriends();
 }
@@ -188,11 +164,6 @@ final class UnknownFriendFailure extends FriendFailure {
   final Object? cause;
 }
 
-/// The friendships and blocks of everyone, plus each user's favorites,
-/// groups and hidden suggestions, with the rules. Pure: every action
-/// returns a new graph or throws a [FriendFailure]. Ending a friendship
-/// (unfriend, block) also takes the person out of favorites and groups,
-/// both ways.
 class FriendGraph {
   const FriendGraph({
     this.friendships = const [],
@@ -205,11 +176,9 @@ class FriendGraph {
   final List<Friendship> friendships;
   final List<Block> blocks;
 
-  /// Owner id → favorite friend ids.
   final Map<String, Set<String>> favorites;
   final List<FriendGroup> groups;
 
-  /// Owner id → ids hidden from their suggestions ("Gizle").
   final Map<String, Set<String>> hidden;
 
   Friendship? between(String a, String b) {
@@ -237,19 +206,16 @@ class FriendGraph {
   Set<String> mutualFriends(String a, String b) =>
       friendsOf(a).intersection(friendsOf(b));
 
-  /// Pending requests to [userId].
   List<Friendship> incoming(String userId) => [
     for (final f in friendships)
       if (f.status == FriendshipStatus.pending && f.addresseeId == userId) f,
   ];
 
-  /// Pending requests from [userId].
   List<Friendship> outgoing(String userId) => [
     for (final f in friendships)
       if (f.status == FriendshipStatus.pending && f.requesterId == userId) f,
   ];
 
-  /// Only friends message each other, and not when either blocked.
   bool canMessage(String a, String b) => areFriends(a, b) && !isBlocked(a, b);
 
   FriendGraph _with(List<Friendship> friendships, [List<Block>? blocks]) =>
@@ -269,7 +235,6 @@ class FriendGraph {
     hidden: hidden ?? this.hidden,
   );
 
-  /// Without [a] in [b]'s favorites and groups, and the other way round.
   FriendGraph _unlinked(String a, String b) {
     Set<String> without(String owner, String other) => {
       for (final id in favorites[owner] ?? const <String>{})
@@ -292,12 +257,9 @@ class FriendGraph {
     );
   }
 
-  // Favorites.
-
   bool isFavorite(String me, String other) =>
       favorites[me]?.contains(other) ?? false;
 
-  /// Stars or unstars a friend of [me].
   FriendGraph toggleFavorite(String me, String friendId) {
     if (!areFriends(me, friendId)) throw const NotFriends();
     final mine = {...?favorites[me]};
@@ -305,9 +267,6 @@ class FriendGraph {
     return _copy(favorites: {...favorites, me: mine});
   }
 
-  // Groups.
-
-  /// [me]'s groups by name.
   List<FriendGroup> groupsOf(String me) => sortGroups([
     for (final g in groups)
       if (g.ownerId == me) g,
@@ -320,7 +279,6 @@ class FriendGraph {
     throw const GroupNotFound();
   }
 
-  /// Distinct [memberIds], all friends of [me], at most the limit.
   List<String> _validMembers(String me, List<String> memberIds) {
     final unique = <String>[
       for (final (i, id) in memberIds.indexed)
@@ -387,11 +345,8 @@ class FriendGraph {
   FriendGraph _replaceGroup(FriendGroup old, FriendGroup updated) =>
       _copy(groups: [for (final g in groups) identical(g, old) ? updated : g]);
 
-  // Suggestions.
-
   Set<String> hiddenOf(String me) => hidden[me] ?? const {};
 
-  /// "Gizle": [other] is no longer suggested to [me].
   FriendGraph hideSuggestion(String me, String other) => _copy(
     hidden: {
       ...hidden,
@@ -399,19 +354,14 @@ class FriendGraph {
     },
   );
 
-  /// "Gizlenenleri göster": every hidden suggestion comes back.
   FriendGraph restoreSuggestions(String me) =>
       _copy(hidden: {...hidden, me: const {}});
 
-  // Blocks.
-
-  /// The people [me] blocked, newest first.
   List<Block> blockedBy(String me) => [
     for (final b in blocks)
       if (b.blockerId == me) b,
   ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-  /// Lifts [me]'s block of [other]. The friendship does not come back.
   FriendGraph unblock(String me, String other) {
     if (!blocks.any((b) => b.blockerId == me && b.blockedId == other)) {
       throw const NotBlocked();
@@ -424,8 +374,6 @@ class FriendGraph {
     );
   }
 
-  /// [from] asks [to]. No self requests, no second row for a pair, nothing
-  /// between blocked users.
   FriendGraph sendRequest(String from, String to, DateTime at) {
     if (from == to) throw const SelfFriendship();
     if (isBlocked(from, to)) throw const FriendBlocked();
@@ -449,7 +397,6 @@ class FriendGraph {
     return f;
   }
 
-  /// Only the addressee ([me]) accepts [requesterId]'s request.
   FriendGraph accept(String me, String requesterId, DateTime at) {
     final f = _pending(me, requesterId);
     if (f.addresseeId != me) throw const NotAddressee();
@@ -458,14 +405,12 @@ class FriendGraph {
     ]);
   }
 
-  /// Only the addressee ([me]) declines.
   FriendGraph decline(String me, String requesterId) {
     final f = _pending(me, requesterId);
     if (f.addresseeId != me) throw const NotAddressee();
     return _with([...friendships]..remove(f));
   }
 
-  /// Only the requester ([me]) cancels their request to [addresseeId].
   FriendGraph cancel(String me, String addresseeId) {
     final f = _pending(me, addresseeId);
     if (f.requesterId != me) throw const NotAddressee();
@@ -480,8 +425,6 @@ class FriendGraph {
     return _with([...friendships]..remove(f))._unlinked(me, other);
   }
 
-  /// Blocks [other]: the friendship and any request between the two go,
-  /// both ways. Blocking twice changes nothing.
   FriendGraph block(String me, String other, DateTime at) {
     if (me == other) throw const SelfFriendship();
     final remaining = [

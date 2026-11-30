@@ -11,8 +11,6 @@ import '../../events/presentation/event_styles.dart';
 import '../../events/presentation/events_providers.dart';
 import 'memory_stories_strings.dart';
 
-/// Home cards for my events that finished in the last [window], newest
-/// first; nothing when there are none.
 class MemoryStoriesReadyCards extends ConsumerWidget {
   const MemoryStoriesReadyCards({super.key});
 

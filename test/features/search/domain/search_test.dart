@@ -78,7 +78,6 @@ void main() {
       expect(titles(searchEvents(all, 'IŞIK', const SearchFilters(), now)), [
         'Işık Festivali',
       ]);
-      // No diacritic folding: "isik" is not "ışık".
       expect(searchEvents(all, 'isik', const SearchFilters(), now), isEmpty);
     });
 
@@ -89,7 +88,6 @@ void main() {
       final r = searchEvents([c, b, a], 'kamp', const SearchFilters(), now);
       expect(titles(r), ['Kamp ateşi', 'Yaz kampı', 'Piknik']);
       expect(r.last.titleMatch, isNull);
-      // Description matches count too.
       expect(titles(searchEvents(all, 'belgrad', const SearchFilters(), now)), [
         'Belgrad Ormanı Pikniği',
         'Abant Kampı',

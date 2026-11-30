@@ -3,11 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 
 abstract final class AppTextStyles {
-  /// Plus Jakarta Sans (OFL), bundled in assets/fonts/ and declared in
-  /// pubspec.yaml. Only weights 400–800 upright and 800 italic are bundled.
-  /// Every style names it: button themes use their text style as is,
-  /// without the theme's default family, so a style without it would fall
-  /// back to the platform font there.
   static const fontFamily = 'PlusJakartaSans';
 
   static const display = TextStyle(
@@ -71,8 +66,6 @@ abstract final class AppTextStyles {
     color: Colors.white,
   );
 
-  /// Technical detail lines (debug builds only); color comes from the
-  /// surrounding text style.
   static const debugDetail = TextStyle(
     fontSize: 11,
     height: 1.35,

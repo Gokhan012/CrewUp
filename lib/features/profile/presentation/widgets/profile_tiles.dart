@@ -7,7 +7,6 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/section_header.dart';
 
-/// Tiles in one card, with an optional section title above.
 class ProfileTileGroup extends StatelessWidget {
   const ProfileTileGroup({super.key, this.title, required this.tiles});
 
@@ -23,7 +22,6 @@ class ProfileTileGroup extends StatelessWidget {
         if (title != null) SectionHeader(title: title),
         AppCard(
           padding: EdgeInsets.zero,
-          // Only the ripples are clipped; the card's shadow is outside.
           child: Material(
             type: MaterialType.transparency,
             borderRadius: AppRadii.cardRadius,
@@ -48,8 +46,6 @@ class ProfileTileGroup extends StatelessWidget {
   }
 }
 
-/// A row of a [ProfileTileGroup]: icon, label and a chevron. A
-/// [destructive] one is red, without the chevron.
 class ProfileTile extends StatelessWidget {
   const ProfileTile({
     super.key,
@@ -65,7 +61,6 @@ class ProfileTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool destructive;
 
-  /// Ignores taps and shows a spinner.
   final bool busy;
 
   @override

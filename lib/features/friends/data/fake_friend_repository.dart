@@ -11,9 +11,6 @@ import '../domain/friendship.dart';
 import 'fake_social_store.dart';
 import 'friend_repository.dart';
 
-/// In-memory [FriendRepository] over [social] (friendships, blocks), the
-/// fake [events] (shared events, invites) and [users] (names). All rules
-/// live in [FriendGraph]; this class only applies them.
 class FakeFriendRepository implements FriendRepository {
   FakeFriendRepository({
     required this.social,
@@ -26,7 +23,6 @@ class FakeFriendRepository implements FriendRepository {
   final FakeEventRepository events;
   final FakeUserStore users;
 
-  /// Artificial latency on every call, so loading states are visible.
   final Duration delay;
 
   static PublicProfile _public(AppUser u) =>
@@ -39,10 +35,8 @@ class FakeFriendRepository implements FriendRepository {
 
   Iterable<PublicProfile> get _people => users.users.map(_public);
 
-  /// My event ids, in my event list order.
   List<String> _myEventIds(String userId) => events.memberEventIds(userId);
 
-  /// Number of events [userId] shares with each other user.
   Map<String, int> _sharedEventCounts(String userId) {
     final counts = <String, int>{};
     for (final eventId in _myEventIds(userId)) {
@@ -53,7 +47,6 @@ class FakeFriendRepository implements FriendRepository {
     return counts;
   }
 
-  /// Title of the most recent event [userId] shares with each other user.
   Map<String, String> _lastSharedTitles(String userId) {
     final byUser = <String, List<Event>>{};
     for (final id in _myEventIds(userId)) {
@@ -120,11 +113,8 @@ class FakeFriendRepository implements FriendRepository {
   }
 
   @override
-  Stream<FriendsOverview> watchOverview(String userId) => watchChanges(
-    // Joining / leaving events changes shared events.
-    [social.changes, events.changes],
-    () => _overview(userId),
-  );
+  Stream<FriendsOverview> watchOverview(String userId) =>
+      watchChanges([social.changes, events.changes], () => _overview(userId));
 
   @override
   Future<List<UserMatch>> searchUsers(

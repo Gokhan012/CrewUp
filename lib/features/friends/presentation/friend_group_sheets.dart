@@ -20,7 +20,6 @@ import 'friends_strings.dart';
 
 import 'friend_sheet_parts.dart';
 
-/// Creates ([group] null) or edits a group: name, members, delete.
 Future<void> showGroupEditor(BuildContext context, {FriendGroup? group}) =>
     showAppSheet<void>(
       context: context,
@@ -171,8 +170,6 @@ class _GroupEditorSheetState extends ConsumerState<GroupEditorSheet> {
   }
 }
 
-/// "Gruba göre seç": one chip per group; tapping selects all of its
-/// members at once (through [onPick]). Nothing without groups.
 class GroupQuickPick extends ConsumerWidget {
   const GroupQuickPick({super.key, required this.onPick});
 

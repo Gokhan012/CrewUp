@@ -2,9 +2,6 @@ import '../../../core/money.dart';
 
 enum SplitType { equal, custom }
 
-/// An expense paid by one member. Maps 1:1 to a row of the future
-/// `expenses` table (id, event_id, title, amount, payer_id, split_type,
-/// created_by, created_at, note); amount in kuruş.
 class Expense {
   const Expense({
     required this.id,
@@ -58,8 +55,6 @@ class Expense {
   String toString() => 'Expense($id, $title, ${amount.kurus})';
 }
 
-/// What one participant owes for an expense. Maps 1:1 to a row of the
-/// future `expense_shares` table (expense_id, user_id, amount).
 class ExpenseShare {
   const ExpenseShare({
     required this.expenseId,
@@ -85,19 +80,14 @@ class ExpenseShare {
   String toString() => 'ExpenseShare($userId, ${amount.kurus})';
 }
 
-/// An expense with its shares, as the repository delivers it.
 class ExpenseWithShares {
   const ExpenseWithShares(this.expense, this.shares);
 
   final Expense expense;
 
-  /// Sorted by user id.
   final List<ExpenseShare> shares;
 }
 
-/// A recorded payment between two members ("Ödendi"). Maps 1:1 to a row of
-/// the future `settlements` table (id, event_id, from_user_id, to_user_id,
-/// amount, created_by, created_at).
 class Settlement {
   const Settlement({
     required this.id,

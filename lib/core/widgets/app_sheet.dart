@@ -4,10 +4,6 @@ import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../motion.dart';
 
-/// Opens a bottom sheet the same way everywhere: over the whole app (root
-/// navigator, so the bottom navigation is dimmed too), drag handle and
-/// rounded top from the theme, slide-up entrance with the app's curves,
-/// and padding for the keyboard.
 Future<T?> showAppSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -28,8 +24,6 @@ Future<T?> showAppSheet<T>({
       padding: EdgeInsets.only(
         bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
       ),
-      // The keyboard is handled here: sheets below see no inset, so a
-      // sheet's own keyboard padding can't double it.
       child: MediaQuery.removeViewInsets(
         context: sheetContext,
         removeBottom: true,
@@ -39,7 +33,6 @@ Future<T?> showAppSheet<T>({
   );
 }
 
-/// The title row of a sheet, in one size for every sheet.
 class SheetTitle extends StatelessWidget {
   const SheetTitle(this.text, {super.key});
 

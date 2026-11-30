@@ -28,9 +28,6 @@ import 'friend_widgets.dart';
 import 'friends_providers.dart';
 import 'friends_strings.dart';
 
-/// A friend: avatar, name and favorite star; Mesaj gönder, Etkinliğe davet
-/// et, Etkinlik planla; shared events, mutual friends; unfriend and block
-/// (with confirmation).
 class FriendDetailScreen extends ConsumerWidget {
   const FriendDetailScreen({super.key, required this.userId});
 
@@ -72,8 +69,6 @@ class FriendDetailScreen extends ConsumerWidget {
     if (done && context.mounted && context.canPop()) context.pop();
   }
 
-  /// "Etkinlik planla": the create wizard with this friend chosen (after
-  /// asking if it would replace an unfinished draft).
   Future<void> _plan(BuildContext context, WidgetRef ref) async {
     final draft = ref.read(createWizardProvider);
     if (draft != null && draft.hasContent) {
@@ -96,8 +91,6 @@ class FriendDetailScreen extends ConsumerWidget {
     if (context.mounted) context.push(AppRoutes.createEvent);
   }
 
-  /// A mutual friend: their page if they are my friend, otherwise a small
-  /// card with only their name and avatar.
   void _openMutual(
     BuildContext context,
     FriendsOverview overview,
@@ -170,7 +163,6 @@ class FriendDetailScreen extends ConsumerWidget {
         for (final e in myEvents)
           if (friend.sharedEventIds.contains(e.event.id)) e.event,
       ];
-      // Not a ListView: a short page, every section stays built.
       body = SingleChildScrollView(
         key: const ValueKey('friend-detail'),
         padding: EdgeInsets.fromLTRB(
@@ -350,8 +342,6 @@ class FriendDetailScreen extends ConsumerWidget {
   }
 }
 
-/// A square-ish action: icon above a (wrapping) label, the whole tile
-/// tappable, at least 72 dp tall.
 class _ActionTile extends StatelessWidget {
   const _ActionTile({
     super.key,

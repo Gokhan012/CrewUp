@@ -8,9 +8,6 @@ import 'fake_auth_seed.dart';
 import 'fake_user_store.dart';
 import 'session_store.dart';
 
-/// In-memory [AuthRepository]. Data is lost on restart; with [sessions]
-/// the signed-in user's id is remembered and restored at the next start
-/// (if that user still exists, i.e. is a seeded one).
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({
     this.delay = const Duration(milliseconds: 700),
@@ -20,12 +17,10 @@ class FakeAuthRepository implements AuthRepository {
        _sessions = sessions,
        _restored = sessions == null;
 
-  /// Artificial latency on every call, so loading states are visible.
   final Duration delay;
 
   final FakeUserStore _store;
 
-  /// Null: nothing is remembered (most tests).
   final SessionStore? _sessions;
   final _changes = StreamController<AppUser?>.broadcast();
   final _ended = StreamController<void>.broadcast();
@@ -36,7 +31,6 @@ class FakeAuthRepository implements AuthRepository {
 
   static const _tag = 'AUTH';
 
-  /// As stored, so a profile edit shows here too.
   @override
   AppUser? get currentUser {
     final user = _currentUser;
@@ -57,11 +51,9 @@ class FakeAuthRepository implements AuthRepository {
     if (sessions == null) return;
     try {
       final id = await sessions.readUserId();
-      // A sign-in during the read wins.
       if (id != null && _currentUser == null) {
         final user = _store.byId(id);
         if (user == null) {
-          // E.g. signed up in an earlier run: fake data is in memory only.
           AppLogger.info(_tag, 'auth.restore unknown user, forgotten');
           await sessions.clear();
         } else {
@@ -140,8 +132,6 @@ class FakeAuthRepository implements AuthRepository {
     _setUser(null);
   }
 
-  /// Simulates a session the backend no longer accepts (expired refresh
-  /// token, deleted user): signs out locally and emits [sessionEnded].
   Future<void> expireSession() async {
     AppLogger.warn(_tag, 'auth.session ended reason=expired');
     await _forget();
@@ -151,7 +141,6 @@ class FakeAuthRepository implements AuthRepository {
 
   FakeAccount? _find(String email) => _store.byEmail(_normalize(email));
 
-  // E-mail addresses are ASCII, so plain lowercasing is safe here.
   String _normalize(String email) => email.trim().toLowerCase();
 
   void _setUser(AppUser? user) {
@@ -159,7 +148,6 @@ class FakeAuthRepository implements AuthRepository {
     _changes.add(user);
   }
 
-  /// Storage errors never block signing in or out.
   Future<void> _remember(String userId) async {
     try {
       await _sessions?.writeUserId(userId);

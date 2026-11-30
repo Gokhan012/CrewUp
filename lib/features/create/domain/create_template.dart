@@ -4,8 +4,6 @@ import '../../events/domain/event.dart';
 import '../../tasks/domain/task.dart';
 import '../../tasks/domain/task_templates.dart';
 
-/// A relative start time such as "Bu cumartesi 19:00" or "Gelecek cuma
-/// 20:00". [weekday] uses DateTime.monday..DateTime.sunday.
 class SlotRule {
   const SlotRule(
     this.weekday,
@@ -18,20 +16,14 @@ class SlotRule {
   final int hour;
   final int minute;
 
-  /// "Gelecek ...": one week after the "Bu ..." date.
   final bool nextWeek;
 
-  /// The date for [now]: "Bu X" is the next X from today on (today counts,
-  /// even if the hour has passed: such past slots are skipped when the
-  /// event is created). Deterministic for a given [now].
   DateTime resolve(DateTime now) {
     final daysAhead = (weekday - now.weekday) % 7 + (nextWeek ? 7 : 0);
     return DateTime(now.year, now.month, now.day + daysAhead, hour, minute);
   }
 }
 
-/// A "Hızlı başlat" template: everything the create form and the first
-/// tasks / poll options need. Pure data; Turkish content is user-visible.
 class CreateTemplate {
   const CreateTemplate({
     required this.id,
@@ -46,19 +38,15 @@ class CreateTemplate {
 
   final String id;
 
-  /// Suggested event title.
   final String title;
   final EventCategory category;
   final String description;
 
-  /// Typical length of such an event.
   final Duration duration;
   final Money budgetPerPerson;
   final List<TemplateTask> tasks;
   final List<SlotRule> slots;
 
-  /// The same tasks as the per-category templates use, so the existing
-  /// task repository applies them (owner check, duplicate titles skipped).
   EventTemplate get taskTemplate => EventTemplate(
     category: category,
     budgetPerPerson: budgetPerPerson,
@@ -66,8 +54,6 @@ class CreateTemplate {
   );
 }
 
-/// Templates matching [query] (title or description, Turkish
-/// case-insensitive) and [category] (null: all), in list order.
 List<CreateTemplate> filterTemplates(
   List<CreateTemplate> templates, {
   String query = '',
@@ -90,7 +76,6 @@ const _fri = DateTime.friday;
 const _thu = DateTime.thursday;
 const _wed = DateTime.wednesday;
 
-/// The built-in templates. Budgets are rough 2026 prices per person.
 const createTemplates = [
   CreateTemplate(
     id: 'forest-picnic',

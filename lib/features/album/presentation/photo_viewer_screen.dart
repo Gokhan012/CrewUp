@@ -23,7 +23,6 @@ import 'album_providers.dart';
 import 'album_strings.dart';
 import 'photo_image.dart';
 
-/// Which photos the viewer shows, in order, and where it starts.
 class PhotoViewerArgs {
   const PhotoViewerArgs({required this.photoIds, this.initialIndex = 0});
 
@@ -31,15 +30,11 @@ class PhotoViewerArgs {
   final int initialIndex;
 }
 
-/// Full-screen story-style viewer: progress bars, auto-advance every
-/// 5 seconds, tap right/left for next/previous, long-press pauses, swipe
-/// down closes. No likes, comments, share or save (out of scope).
 class PhotoViewerScreen extends ConsumerStatefulWidget {
   const PhotoViewerScreen({super.key, required this.eventId, this.args});
 
   final String eventId;
 
-  /// Null: every photo of the event, newest first.
   final PhotoViewerArgs? args;
 
   static const slideDuration = Duration(seconds: 5);
@@ -128,7 +123,6 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen>
   Widget build(BuildContext context) {
     final allValue = ref.watch(eventPhotosProvider(widget.eventId));
     if (allValue.hasError && !allValue.hasValue) {
-      // No slide is shown: don't let the timer close the viewer.
       if (_progress.isAnimating) _progress.stop();
       return _ViewerError(
         onClose: _close,
@@ -152,7 +146,6 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen>
     _count = photos.length;
 
     if (all != null && photos.isEmpty) {
-      // Everything was deleted (or nothing to show).
       WidgetsBinding.instance.addPostFrameCallback((_) => _close());
     }
     if (photos.isEmpty) {
@@ -174,7 +167,6 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen>
           fit: StackFit.expand,
           children: [
             PhotoImage(key: ValueKey('viewer-${photo.id}'), photo: photo),
-            // Darken top and bottom so the white text stays readable.
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -301,8 +293,6 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen>
   }
 }
 
-/// The photos couldn't be loaded: a message with "Tekrar dene" and a
-/// close button, in the viewer's dark style.
 class _ViewerError extends StatelessWidget {
   const _ViewerError({required this.onClose, required this.onRetry});
 

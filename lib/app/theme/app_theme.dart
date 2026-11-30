@@ -50,7 +50,6 @@ abstract final class AppTheme {
         labelStyle: AppTextStyles.label.copyWith(fontSize: 13),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       ),
-      // Pill segments in the app's colors (the default outline is dark).
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           backgroundColor: AppColors.card,
@@ -82,8 +81,6 @@ abstract final class AppTheme {
     );
   }
 
-  /// Inputs with large rounded corners instead of pills, for multi-line
-  /// fields (wrap them in a `Theme` with this).
   static ThemeData multiline(ThemeData theme) =>
       theme.copyWith(inputDecorationTheme: _inputTheme(AppRadii.card));
 

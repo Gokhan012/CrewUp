@@ -10,14 +10,12 @@ import 'package:etkinlik_organizatoru/features/tasks/data/fake_task_repository.d
 import 'package:etkinlik_organizatoru/features/tasks/domain/task.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const ece = 'user-1'; // owner
-const mert = 'user-2'; // member who leaves
-const selin = 'user-3'; // member who stays
+const ece = 'user-1';
+const mert = 'user-2';
+const selin = 'user-3';
 
 final now = DateTime(2026, 11, 23, 10);
 
-// Leaving an event frees the member's tasks and removes their votes, like
-// leave_event in supabase/migrations/0004_tasks.sql.
 void main() {
   late FakeEventRepository events;
   late FakePollRepository poll;

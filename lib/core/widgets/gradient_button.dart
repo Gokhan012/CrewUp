@@ -5,10 +5,6 @@ import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_text_styles.dart';
 import 'press_scale.dart';
 
-/// Pill-shaped main button with the primary gradient.
-///
-/// While [isLoading] is true it shows a spinner and ignores taps, so a form
-/// can't be submitted twice.
 class GradientButton extends StatelessWidget {
   const GradientButton({
     super.key,

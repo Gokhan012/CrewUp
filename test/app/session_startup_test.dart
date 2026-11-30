@@ -17,7 +17,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
 
-/// A store whose read waits for [open], like a slow disk at app start.
 class _SlowStore extends InMemorySessionStore {
   _SlowStore(super.userId);
 
@@ -53,7 +52,6 @@ void main() {
 
     sessions.open();
     await tester.pump();
-    // Straight to home: the login screen is never built.
     expect(find.byType(LoginScreen), findsNothing);
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -86,7 +84,6 @@ void main() {
     await pumpTestApp(tester, backend: TestBackend(sessions: sessions));
     await pushRoute(tester, AppRoutes.event('event-1'));
     final container = _container(tester);
-    // A per-user draft that must not survive the sign-out.
     container
         .read(createWizardProvider.notifier)
         .update((_) => WizardDraft.scratch.copyWith(title: 'Taslak'));
@@ -118,7 +115,6 @@ void main() {
     expect(sessions.userId, isNull);
     expect(_container(tester).read(routerProvider).canPop(), isFalse);
 
-    // Signing in again clears the message; a normal sign-out shows none.
     await tester.enterText(find.byType(TextField).at(0), 'ece@ornek.com');
     await tester.enterText(find.byType(TextField).at(1), fakeSeedPassword);
     await tapVisible(tester, find.byType(GradientButton));

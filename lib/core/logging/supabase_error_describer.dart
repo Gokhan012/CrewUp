@@ -3,10 +3,8 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Hint appended to every network/TLS error line.
 const networkHint = 'NETWORK: emulator has no internet or URL is wrong';
 
-/// The loggable parts of an error. Never holds request bodies or headers.
 class ErrorDescription {
   const ErrorDescription({
     required this.type,
@@ -20,7 +18,6 @@ class ErrorDescription {
   final String? hint;
   final List<String> stackFrames;
 
-  /// One line: `AuthApiException statusCode=500 code=x message=...`.
   String get summary => [
     ?hint,
     type,
@@ -28,8 +25,6 @@ class ErrorDescription {
   ].join(' ');
 }
 
-/// Extracts the fields worth logging from Supabase, network and other
-/// errors. Only unknown types get stack frames (the first 8).
 ErrorDescription describeError(Object error, [StackTrace? stack]) {
   final type = error.runtimeType.toString();
   Map<String, String> pick(Map<String, Object?> all) => {
@@ -63,7 +58,6 @@ ErrorDescription describeError(Object error, [StackTrace? stack]) {
         fields: pick({
           'statusCode': error.statusCode,
           'message': error.message,
-          // Type only: the original may be an HTTP response with a body.
           'originalError': error.originalError.runtimeType,
         }),
       );
@@ -118,7 +112,6 @@ ErrorDescription describeError(Object error, [StackTrace? stack]) {
         fields: pick({'message': error.message, 'duration': error.duration}),
       );
   }
-  // package:http's ClientException (not a direct dependency of the app).
   if (type == 'ClientException') {
     return ErrorDescription(
       type: type,

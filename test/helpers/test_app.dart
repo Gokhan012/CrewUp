@@ -43,8 +43,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Every flag off: only auth, profiles and events (the Supabase mode of
-/// step 7a), for checking that hidden features leave no trace.
 const eventsOnlyCapabilities = Capabilities(
   poll: false,
   tasks: false,
@@ -57,7 +55,6 @@ const eventsOnlyCapabilities = Capabilities(
   avatarPhotos: false,
 );
 
-/// Fake backends without artificial delay, sharing one user store.
 class TestBackend {
   TestBackend._(
     this.store,
@@ -75,12 +72,8 @@ class TestBackend {
     this.messages,
   );
 
-  /// The fixed "now" of the fake backends in widget tests.
   static final now = DateTime(2026, 11, 23, 10);
 
-  /// A fresh in-memory backend; pass [auth] to use a custom auth fake, or
-  /// [sessions] to give the default one a remembered session (a restart).
-  /// [uiClockOffset] moves only the app's clock (not the seeds) forward.
   factory TestBackend({
     FakeAuthRepository? auth,
     SessionStore? sessions,
@@ -161,8 +154,6 @@ class TestBackend {
   ];
 }
 
-/// Pumps the whole app on a phone-sized screen. With [signedInAs] (an
-/// e-mail of a seeded user) the app starts signed in.
 Future<TestBackend> pumpTestApp(
   WidgetTester tester, {
   TestBackend? backend,
@@ -172,7 +163,6 @@ Future<TestBackend> pumpTestApp(
   double textScale = 1,
   bool settle = true,
 }) async {
-  // A tap that misses its widget fails the test instead of only warning.
   WidgetController.hitTestWarningShouldBeFatal = true;
   await initializeDateFormatting('tr_TR');
   final b = backend ?? TestBackend();
@@ -198,11 +188,9 @@ Future<TestBackend> pumpTestApp(
   return b;
 }
 
-/// Opens the profile from the header avatar of the shown tab.
 Future<void> openProfile(WidgetTester tester) =>
     tapVisible(tester, find.byTooltip(ProfileStrings.title));
 
-/// Signs out the way a user does: profile, "Çıkış yap", confirmed.
 Future<void> signOutFromProfile(WidgetTester tester) async {
   await openProfile(tester);
   await tapVisible(tester, find.byKey(const ValueKey('profile-sign-out')));
@@ -212,17 +200,13 @@ Future<void> signOutFromProfile(WidgetTester tester) async {
   );
 }
 
-/// Switches to the seeded user [userId] with the debug user switcher; ends
-/// on the home screen.
 Future<void> switchUser(WidgetTester tester, String userId) async {
   await openProfile(tester);
   await tapVisible(tester, find.byKey(const ValueKey('profile-tile-switch')));
   await tapVisible(tester, find.byKey(ValueKey('switch-$userId')));
 }
 
-/// Scrolls [finder] into view, taps it and settles.
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
-  // Lay out pending changes (e.g. entered text) before scrolling.
   await tester.pumpAndSettle();
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
@@ -234,9 +218,6 @@ Finder richTextContaining(String part) => find.byWidgetPredicate(
   (widget) => widget is RichText && widget.text.toPlainText().contains(part),
 );
 
-/// Pumps [frames] frames of [step] each: lets async work and finite
-/// animations finish without pumpAndSettle, which never returns while a
-/// repeating animation (a spinner, the story timer) runs.
 Future<void> pumpFrames(
   WidgetTester tester, {
   int frames = 10,
@@ -247,36 +228,26 @@ Future<void> pumpFrames(
   }
 }
 
-/// The phone sizes every touched screen is checked on: small, large, and
-/// small with 1.3 text scale.
 const layoutConfigs = [
   (name: '320x568', size: Size(320, 568), textScale: 1.0),
   (name: '411x891', size: Size(411, 891), textScale: 1.0),
   (name: '320x568 @1.3', size: Size(320, 568), textScale: 1.3),
 ];
 
-/// Opens the create wizard the way a user does: the "Oluştur" tab, then
-/// "Yeni etkinlik planla".
 Future<void> openWizard(WidgetTester tester) async {
   await tapVisible(tester, find.byTooltip(HomeStrings.createEvent));
   await tapVisible(tester, find.byKey(const ValueKey('create-plan')));
 }
 
-/// The wizard's "İleri" (on the last step: "Etkinliği oluştur").
 Future<void> wizardNext(WidgetTester tester) =>
     tapVisible(tester, find.byKey(const ValueKey('wizard-next')));
 
-/// Taps "Etkinliği oluştur" and waits for the success checkmark and the
-/// new event's page.
 Future<void> wizardCreate(WidgetTester tester) async {
   await wizardNext(tester);
   await tester.pump(const Duration(seconds: 1));
   await tester.pumpAndSettle();
 }
 
-/// Opens the wizard directly on [step], filled from the template
-/// [templateId] (with [title] and [invites] if given), every step reached.
-/// Pumps a few frames, no settle.
 Future<void> openWizardAt(
   WidgetTester tester,
   WizardStep step, {
@@ -307,7 +278,6 @@ Future<void> openWizardAt(
   await pumpFrames(tester);
 }
 
-/// From any step to the summary with "İleri" (the steps must be valid).
 Future<void> wizardToSummary(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
     if (find
@@ -320,24 +290,17 @@ Future<void> wizardToSummary(WidgetTester tester) async {
   }
 }
 
-/// Navigates the app's router to [location] (like a push) and settles.
 Future<void> pushRoute(WidgetTester tester, String location) async {
   await pushRouteNoSettle(tester, location);
   await tester.pumpAndSettle();
 }
 
-/// Pushes [location] without pumping (for screens with a running timer or
-/// loading animation).
 Future<void> pushRouteNoSettle(WidgetTester tester, String location) async {
   ProviderScope.containerOf(tester.element(find.byType(Navigator).first))
       .read(routerProvider)
       .push(location);
 }
 
-/// Loads every font of the test asset bundle (Plus Jakarta Sans, Material
-/// icons), so text is measured and drawn as on a device instead of with
-/// the test font (where every glyph is one em wide). For tests that check
-/// real text widths, and for the screenshot tool.
 Future<void> loadAppFonts() async {
   final manifest = json.decode(
     await rootBundle.loadString('FontManifest.json'),

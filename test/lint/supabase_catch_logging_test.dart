@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// The body of the block that starts at the first `{` at or after [from].
 String _blockFrom(String source, int from) {
   final start = source.indexOf('{', from);
   var depth = 0;
@@ -27,7 +26,6 @@ void main() {
         .toList();
     expect(files, isNotEmpty);
 
-    // `catch (e)`, `on X catch (e)` and `on X {` without a catch.
     final catchStart = RegExp(r'\bcatch\s*\(|\}\s*on\s+[\w<>?]+\s*\{');
     final missing = <String>[];
     var checked = 0;

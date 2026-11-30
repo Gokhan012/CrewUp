@@ -26,7 +26,7 @@ flutter run --dart-define-from-file=env.json 2>&1 | Select-String -SimpleMatch "
 
 Süzülmüş çıktıda `r` / `R` tuşları çalışmaz. Hot reload gerekiyorsa `flutter run`'ı süzmeden çalıştırın ve satırları gözle bulun.
 
-Terminal yoksa: debug derlemede giriş ekranındaki logoya **uzun basın**. "Hata günlüğü" ekranı (`/debug/log`) son 200 satırı listeler, **Kopyala** düğmesi hepsini panoya alır. Debug derlemede genel "Bir şeyler ters gitti" mesajının altında son hatanın kısa teknik özeti de görünür.
+Terminal yoksa: debug derlemede giriş ekranındaki logoya **uzun basın** ya da profilde **Geliştirici → Hata günlüğü**'ne dokunun. "Hata günlüğü" ekranı (`/debug/log`) son 200 satırı listeler, **Kopyala** düğmesi hepsini panoya alır. Debug derlemede genel "Bir şeyler ters gitti" mesajının altında son hatanın kısa teknik özeti de görünür.
 
 ## BOOT satırları
 
@@ -94,6 +94,27 @@ görünür. Uygulama kapanınca mesajlar silinir.
 
 Elle denemek için: Ece ile Mert'e yaz, debug kullanıcı değiştiriciyle
 Mert'e geç, cevap ver, Ece'ye dön.
+
+## Profil
+
+Her sekmenin sağ üstündeki avatar profili (`/profile`) açar. Debug
+kullanıcı değiştirici profilin "Geliştirici" bölümündedir (yalnızca debug
+derleme ve sahte mod); seçince ana sayfaya döner.
+
+- **Ad:** Supabase oturumu yalnızca kayıttaki adı bilir; gösterilen ad
+  `profiles` satırından gelir (girişten sonra yüklenir, düzenlemede hemen
+  değişir). Çevrimdışıysa oturumdaki ad görünür.
+- **Fotoğraf:** yalnızca sahte modda (`Capabilities.avatarPhotos`); bellekte
+  tutulur, uygulama kapanınca silinir. Supabase'de avatar deposu yoktur.
+- **Şifre:** sahte modda yeni şifre de bellektedir; yeniden başlatınca
+  `Test1234` geri gelir.
+
+| Logda | Anlamı |
+|---|---|
+| `op=profile.load` | Girişten sonra profil satırı okunamadı; oturumdaki ad kalır |
+| `op=profile.update` | Ad kaydedilemedi |
+| `op=profile.pickPhoto` | Galeri ya da kamera açılamadı |
+| `op=auth.changePassword` | Şifre değiştirilemedi; 401/403/404 ise oturum biter |
 
 ## Sık görülen nedenler
 
@@ -169,6 +190,8 @@ bayraklarıyla hali `home_supabase_flags` / `friends_supabase_flags`.
 `my_balances*`, `pending_polls*`, `my_memories*`; açılış ekranı `splash`,
 süresi dolan oturum `login_session_expired`.
 Mesajlar: `chat_sent`, `chat_seen_long_word`, `messages_mert_unread`.
+Profil: `profile*` (fotoğraflı `profile_photo`, Supabase bayraklarıyla
+`profile_supabase_flags*`), `edit_profile*`, `change_password*`, `about`.
 
 Gölgeler test çizicisinde bulanık çizilmediği için kesik gölge hatası PNG'de
 görünmez. Bunun yerine `test/lint/shadow_clip_test.dart` render ağacını

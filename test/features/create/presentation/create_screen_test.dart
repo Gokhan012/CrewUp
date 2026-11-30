@@ -17,8 +17,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
 
-// TestBackend.now is Monday 23 Nov 2026, 10:00.
-
 Future<TestBackend> _openCreate(
   WidgetTester tester, {
   TestBackend? backend,
@@ -40,7 +38,6 @@ WizardDraft? _draft(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(Navigator).first))
         .read(createWizardProvider);
 
-/// The event Ece created last.
 String _newEvent(TestBackend b) => b.events.memberEventIds('user-1').last;
 
 Future<List<Task>> _tasks(
@@ -68,14 +65,12 @@ void main() {
     for (final key in ['create-plan', 'create-join', 'create-friends']) {
       expect(_key(key), findsOneWidget, reason: key);
     }
-    // No draft yet.
     expect(_key('create-draft'), findsNothing);
     expect(_key('template-forest-picnic'), findsOneWidget);
     await tester.ensureVisible(_key('tips'));
     await tester.pumpAndSettle();
     expect(_key('past-event-5'), findsOneWidget);
 
-    // Tips change only on tap.
     final tip = find.descendant(of: _key('tips'), matching: find.byType(Text));
     final before = tester.widget<Text>(tip.first).data;
     await tapVisible(tester, find.text(CreateStrings.nextTip));
@@ -107,11 +102,9 @@ void main() {
     await tapVisible(tester, _key('create-plan'));
     expect(find.byType(CreateWizardScreen), findsOneWidget);
 
-    // Step 1: a category, no template.
     await tapVisible(tester, _key('wizard-category-movieNight'));
     await wizardNext(tester);
 
-    // Step 2: the title is required.
     await wizardNext(tester);
     expect(
       find.text(CreateStrings.issue(WizardIssue.titleRequired)),
@@ -124,7 +117,6 @@ void main() {
       findsWidgets,
     );
     await _typeTitle(tester, 'Cuma film gecesi');
-    // The live preview follows the title.
     expect(
       find.descendant(
         of: _key('wizard-preview'),
@@ -135,7 +127,6 @@ void main() {
     await tapVisible(tester, _key('wizard-place-Ev'));
     await wizardNext(tester);
 
-    // Step 3: an option is needed while the poll is on.
     await wizardNext(tester);
     expect(
       find.text(CreateStrings.issue(WizardIssue.noTimeOptions)),
@@ -145,19 +136,16 @@ void main() {
     await tapVisible(tester, _key('wizard-quick-${friday.toIso8601String()}'));
     expect(_key('wizard-option-${friday.toIso8601String()}'), findsOneWidget);
 
-    // Back to the details and forward again: nothing is lost.
     await tapVisible(tester, _key('wizard-back'));
     expect(find.text('Cuma film gecesi'), findsWidgets);
     await wizardNext(tester);
     expect(_key('wizard-option-${friday.toIso8601String()}'), findsOneWidget);
     await wizardNext(tester);
 
-    // Step 4: 3 people expected.
     await tapVisible(tester, _key('wizard-fewer'));
     expect(find.text(CreateStrings.people(3)), findsWidgets);
     await wizardNext(tester);
 
-    // Step 5: a task and a budget (invalid first).
     await tapVisible(tester, _key('wizard-add-task'));
     await tester.enterText(_key('wizard-task-title'), 'Mısır');
     await tapVisible(tester, find.text(CreateStrings.save));
@@ -175,7 +163,6 @@ void main() {
     );
     await wizardNext(tester);
 
-    // Step 6: the summary, then create.
     expect(_key('wizard-step-summary'), findsOneWidget);
     expect(_key('wizard-summary-budget'), findsOneWidget);
     await wizardCreate(tester);
@@ -188,7 +175,6 @@ void main() {
     expect(event.budgetPerPerson, const Money(25000));
     expect((await _tasks(tester, b, id)).map((t) => t.title), ['Mısır']);
     expect((await _options(tester, b, id)).map((o) => o.startsAt), [friday]);
-    // The draft is gone.
     expect(_draft(tester), isNull);
   });
 
@@ -202,7 +188,6 @@ void main() {
     expect(_draft(tester)!.step, WizardStep.details);
     expect(find.widgetWithText(TextField, 'Film gecesi'), findsOneWidget);
     await wizardNext(tester);
-    // Suggested times resolved with the clock.
     expect(
       _key('wizard-option-${DateTime(2026, 11, 27, 21).toIso8601String()}'),
       findsOneWidget,
@@ -226,7 +211,6 @@ void main() {
   });
 
   testWidgets('suggested times that have passed are left out', (tester) async {
-    // The app's clock: Wednesday 25 Nov, 20:00 ("Bu çarşamba 19:00" passed).
     final b = await _openCreate(
       tester,
       backend: TestBackend(uiClockOffset: const Duration(days: 2, hours: 10)),
@@ -252,7 +236,6 @@ void main() {
     expect(_draft(tester)!.step, WizardStep.details);
     expect(find.widgetWithText(TextField, 'Ev Partisi (yeni)'), findsOneWidget);
     await wizardNext(tester);
-    // No times are copied: decide later.
     await tapVisible(tester, _key('wizard-poll-switch'));
     await wizardToSummary(tester);
     await wizardCreate(tester);
@@ -281,7 +264,6 @@ void main() {
     await tapVisible(tester, _key('wizard-poll-switch'));
     await wizardNext(tester);
 
-    // Step 4: Mert is chosen; search and add Selin.
     expect(find.text(CreateStrings.chosenCount(1)), findsOneWidget);
     await tester.enterText(_key('wizard-friend-search'), 'sel');
     await tester.pumpAndSettle();
@@ -301,7 +283,6 @@ void main() {
     tester,
   ) async {
     await _openCreate(tester);
-    // Nothing entered: closes without asking, no draft.
     await tapVisible(tester, _key('create-plan'));
     await tapVisible(tester, _key('wizard-close'));
     expect(find.byType(CreateWizardScreen), findsNothing);
@@ -312,7 +293,6 @@ void main() {
     await _typeTitle(tester, 'Yarım kalan plan');
     await tapVisible(tester, _key('wizard-close'));
     expect(find.text(CreateStrings.closeTitle), findsOneWidget);
-    // "Devam et" stays in the wizard.
     await tapVisible(tester, find.text(CreateStrings.closeStay));
     expect(find.byType(CreateWizardScreen), findsOneWidget);
     await tapVisible(tester, _key('wizard-close'));
@@ -326,17 +306,14 @@ void main() {
       findsOneWidget,
     );
 
-    // Resume: same step, same title.
     await tapVisible(tester, _key('draft-resume'));
     expect(find.widgetWithText(TextField, 'Yarım kalan plan'), findsOneWidget);
-    // The system back on step 2 goes to step 1, not out.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(_draft(tester)!.step, WizardStep.type);
     await tapVisible(tester, _key('wizard-close'));
     await tapVisible(tester, find.text(CreateStrings.closeKeep));
 
-    // Starting a new plan asks before replacing the draft.
     await tapVisible(tester, _key('create-plan'));
     expect(find.text(CreateStrings.replaceTitle), findsOneWidget);
     await tapVisible(tester, find.text(CreateStrings.keep));
@@ -361,7 +338,6 @@ void main() {
     await tapVisible(tester, _key('wizard-edit-details'));
     expect(_draft(tester)!.step, WizardStep.details);
     await _typeTitle(tester, 'Pazar filmi');
-    // Reached steps can be jumped to from the progress bar.
     await tapVisible(tester, _key('wizard-progress-summary'));
     expect(find.text('Pazar filmi'), findsWidgets);
   });
@@ -373,7 +349,6 @@ void main() {
     await tapVisible(tester, _key('create-friends'));
     await tapVisible(tester, _key('pick-friend-user-2'));
     await tapVisible(tester, find.text(CreateStrings.continueWith(1)));
-    // Mert unfriends Ece before she creates: the invite fails.
     b.social.update((g) => g.unfriend('user-2', 'user-1'));
     await wizardNext(tester);
     await _typeTitle(tester, 'Kahve buluşması');
@@ -399,7 +374,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(_key('wizard-success'), findsOneWidget);
     expect(find.text(CreateStrings.created), findsOneWidget);
-    // A second tap while it runs does nothing (no second event).
     await tester.tap(_key('wizard-next'), warnIfMissed: false);
     await tester.pump(CreateWizardScreen.successDuration);
     await tester.pumpAndSettle();
@@ -443,8 +417,8 @@ void main() {
 
     await tapVisible(tester, _key('template-filter-movieNight'));
     await tapVisible(tester, _key('template-movie-night'));
-    await wizardNext(tester); // details → time
-    await wizardNext(tester); // time → people
+    await wizardNext(tester);
+    await wizardNext(tester);
     expect(_draft(tester)!.step, WizardStep.people);
     expect(find.text(CreateStrings.friendsTitle), findsNothing);
     expect(_key('wizard-friend-search'), findsNothing);

@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../auth_strings.dart';
 
-/// Pill-shaped text field of the auth forms. With [isPassword] it hides the
-/// text and shows an eye button to toggle it.
 class AuthTextField extends StatefulWidget {
   const AuthTextField({
     super.key,

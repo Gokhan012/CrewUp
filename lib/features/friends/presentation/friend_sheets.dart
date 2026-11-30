@@ -16,8 +16,6 @@ import 'friends_strings.dart';
 
 import 'friend_sheet_parts.dart';
 
-/// "Arkadaş ekle": search by name, the friend code (mine to share, theirs
-/// to type) and an invitation to the app.
 Future<void> showAddFriendSheet(BuildContext context) => showAppSheet<void>(
   context: context,
   builder: (_) => const AddFriendSheet(),
@@ -187,7 +185,6 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
   }
 }
 
-/// A "Kullanıcı ara" result: name, avatar, mutual friends, one action.
 class UserMatchRow extends StatelessWidget {
   const UserMatchRow({super.key, required this.match, required this.onAction});
 

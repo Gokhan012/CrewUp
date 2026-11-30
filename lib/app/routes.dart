@@ -1,6 +1,4 @@
-/// Route paths of the app.
 abstract final class AppRoutes {
-  /// While the saved session is restored at start.
   static const splash = '/splash';
   static const login = '/login';
   static const signUp = '/sign-up';
@@ -10,7 +8,6 @@ abstract final class AppRoutes {
   static const events = '/events';
   static const friends = '/friends';
 
-  /// "Oluştur" tab: the create hub.
   static const create = '/create';
   static const messages = '/messages';
   static String chat(String conversationId) => '/chat/$conversationId';
@@ -18,24 +15,20 @@ abstract final class AppRoutes {
 
   static String friend(String userId) => '$friends/$userId';
 
-  /// "Engellenenler" (from the friends tab's menu).
   static const blockedUsers = '$friends/blocked';
   static const joinEvent = '/join';
 
-  /// The signed-in user's own profile (header avatar of every tab).
   static const profile = '/profile';
   static const editProfile = '$profile/edit';
   static const changePassword = '$profile/password';
   static const about = '$profile/about';
   static const licenses = '$profile/licenses';
 
-  // Above the tabs, so back returns to the profile.
   static const profileTasks = '$profile/tasks';
   static const profileBlocked = '$profile/blocked';
   static const search = '/search';
   static const notifications = '/notifications';
 
-  // "Öne Çıkanlar" on the home screen.
   static const calendar = '/calendar';
   static const myTasks = '/my-tasks';
   static const myBalances = '/my-balances';
@@ -59,9 +52,7 @@ abstract final class AppRoutes {
   static String editExpense(String id, String expenseId) =>
       '/event/$id/expenses/$expenseId/edit';
 
-  /// Debug builds only; open with or without a signed-in user.
   static const debugLog = '/debug/log';
 
-  /// Pages a signed-out user may see.
   static const signedOutPaths = {login, signUp, forgotPassword};
 }

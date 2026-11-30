@@ -5,8 +5,6 @@ import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_text_styles.dart';
 
-/// A section title with an optional icon, a count badge or count text, and
-/// an optional "see all" style action on the right.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,
@@ -22,15 +20,12 @@ class SectionHeader extends StatelessWidget {
   final String title;
   final IconData? icon;
 
-  /// Shown as a filled pill after the title; 0 or null hides it.
   final int? badge;
 
-  /// Shown as plain secondary text on the right (e.g. "2", "7 görev").
   final String? count;
   final String? action;
   final VoidCallback? onAction;
 
-  /// Home-style large title (20) instead of the regular one (18).
   final bool large;
 
   @override
@@ -44,7 +39,6 @@ class SectionHeader extends StatelessWidget {
             Icon(icon, color: AppColors.accent, size: large ? 26 : 22),
             const SizedBox(width: AppSpacing.sm),
           ],
-          // Title (shrinks first) with its badge right after it.
           Expanded(
             child: Row(
               children: [
@@ -80,8 +74,6 @@ class SectionHeader extends StatelessWidget {
           ),
           if (count != null) Text(count!, style: AppTextStyles.bodySecondary),
           if (action != null)
-            // At most 45% of the row, so a large text scale can't push the
-            // title out.
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: MediaQuery.sizeOf(context).width * 0.45,

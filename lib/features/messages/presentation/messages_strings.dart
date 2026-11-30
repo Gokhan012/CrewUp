@@ -1,6 +1,5 @@
 import '../domain/message.dart';
 
-/// All user-visible strings of direct messages.
 abstract final class MessagesStrings {
   static const title = 'Mesajlar';
   static const empty = 'Henüz mesajın yok';

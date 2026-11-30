@@ -18,13 +18,11 @@ import 'task_styles.dart';
 import 'tasks_providers.dart';
 import 'tasks_strings.dart';
 
-/// Shows a task error as a snack bar. Never shows raw exception text.
 void showTaskError(BuildContext context, Object error) {
   final failure = error is TaskFailure ? error : UnknownTaskFailure(error);
   showMessage(context, TasksStrings.failure(failure));
 }
 
-/// Bottom sheet to add a task, or to edit [task].
 Future<void> showTaskFormSheet(
   BuildContext context, {
   required String eventId,
@@ -65,7 +63,6 @@ class _TaskFormSheetState extends ConsumerState<_TaskFormSheet> {
     super.dispose();
   }
 
-  /// Another task with the same normalized title (a soft warning only).
   bool get _isDuplicate {
     final key = normalizeTitle(_title.text);
     return key.isNotEmpty &&
@@ -199,7 +196,6 @@ class _TaskFormSheetState extends ConsumerState<_TaskFormSheet> {
   }
 }
 
-/// Bottom sheet previewing [template]: existing titles are shown as skipped.
 Future<void> showTemplateSheet(
   BuildContext context, {
   required String eventId,

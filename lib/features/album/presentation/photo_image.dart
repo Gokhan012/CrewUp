@@ -6,14 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_colors.dart';
 import '../domain/photo.dart';
 
-/// Shows a photo: a picked file, or an original abstract drawing for the
-/// fake's generated seed photos (never a copied image).
 class PhotoImage extends StatelessWidget {
   const PhotoImage({super.key, required this.photo, this.thumbnail = false});
 
   final Photo photo;
 
-  /// Decode small (grids, strips, story cards).
   final bool thumbnail;
 
   @override
@@ -27,15 +24,12 @@ class PhotoImage extends StatelessWidget {
       height: double.infinity,
       cacheWidth: thumbnail ? 400 : null,
       gaplessPlayback: true,
-      // A missing file (e.g. after a restart) gets a drawing instead.
       errorBuilder: (_, _, _) =>
           GeneratedPhoto(seed: photo.source.hashCode.abs()),
     );
   }
 }
 
-/// Abstract landscape painted from [seed]: gradient sky, a sun, layered
-/// hills and sometimes confetti, all in the theme colors.
 class GeneratedPhoto extends StatelessWidget {
   const GeneratedPhoto({super.key, required this.seed});
 
@@ -91,7 +85,6 @@ class _GeneratedPainter extends CustomPainter {
         ).createShader(rect),
     );
 
-    // Sun with a glow.
     final sun = Offset(
       w * (0.2 + random.nextDouble() * 0.6),
       h * (0.3 + random.nextDouble() * 0.25),
@@ -108,7 +101,6 @@ class _GeneratedPainter extends CustomPainter {
       Paint()..color = Colors.white.withValues(alpha: 0.9),
     );
 
-    // Three hill layers, back to front.
     final hills = _hills[random.nextInt(_hills.length)];
     for (var layer = 0; layer < 3; layer++) {
       final base = h * (0.58 + layer * 0.12);
@@ -127,7 +119,6 @@ class _GeneratedPainter extends CustomPainter {
       canvas.drawPath(path, Paint()..color = hills[layer]);
     }
 
-    // Party confetti on some seeds.
     if (random.nextInt(3) == 0) {
       const colors = [
         AppColors.tileOrange,

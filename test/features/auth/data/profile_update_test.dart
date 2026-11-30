@@ -13,7 +13,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Like the `profiles` table next to Supabase Auth: rows of its own.
 class _SlowProfiles implements ProfileRepository {
   _SlowProfiles(this.row);
 
@@ -62,7 +61,6 @@ void main() {
       expect(saved.fullName, 'Ece Işık');
       expect(saved.email, 'ece@ornek.com');
       expect(await profiles.getProfile('user-1'), saved);
-      // The password is untouched and sign-in gives the new name.
       expect((await signIn()).fullName, 'Ece Işık');
     });
 
@@ -193,8 +191,6 @@ void main() {
     });
   });
 
-  // Supabase keeps the sign-up name in the auth session; the profile row
-  // holds the edited one.
   group('currentUserProvider', () {
     late _SlowProfiles profiles;
 

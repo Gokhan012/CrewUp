@@ -8,7 +8,6 @@ import 'package:etkinlik_organizatoru/features/tasks/domain/task.dart';
 import 'package:etkinlik_organizatoru/features/tasks/domain/task_templates.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Monday 23 Nov 2026, 10:00 (like TestBackend.now).
 final _now = DateTime(2026, 11, 23, 10);
 
 CreateTemplate _template(String id) =>
@@ -44,7 +43,6 @@ void main() {
       expect(d.step, WizardStep.time);
       expect(d.furthest, WizardStep.time);
 
-      // Back keeps everything typed.
       d = d.back();
       expect(d.step, WizardStep.details);
       expect(d.title, 'Piknik');
@@ -65,7 +63,6 @@ void main() {
 
       d = d.addOption(DateTime(2026, 11, 28, 19), now: _now).$1;
       expect(d.issues(WizardStep.time, now: _now), isEmpty);
-      // The option passed while the wizard was open.
       expect(d.issues(WizardStep.time, now: DateTime(2026, 11, 29)), [
         WizardIssue.pastTimeOptions,
       ]);
@@ -120,7 +117,6 @@ void main() {
       );
       d = d.addOption(DateTime(2026, 11, 30, 20), now: _now).$1;
       d = d.addOption(DateTime(2026, 11, 28, 19, 0, 30), now: _now).$1;
-      // Minute precision, sorted.
       expect(d.options, [
         DateTime(2026, 11, 28, 19),
         DateTime(2026, 11, 30, 20),
@@ -154,7 +150,6 @@ void main() {
         DateTime(2026, 12, 5, 19),
         DateTime(2026, 12, 6, 14),
       ]);
-      // Saturday 20:00: "Bu cumartesi 19:00" has passed.
       final saturday = DateTime(2026, 11, 28, 20);
       expect(
         quickSlots(saturday).map((s) => s.$2),
@@ -179,7 +174,6 @@ void main() {
           if (rule.resolve(_now).isAfter(_now)) rule.resolve(_now),
       ]);
       expect(d.budget, t.budgetPerPerson);
-      // What was chosen elsewhere stays.
       expect(d.inviteIds, ['user-2']);
       expect(d.expectedParticipants, 6);
     });

@@ -12,7 +12,6 @@ import '../../friends/presentation/friend_group_sheets.dart';
 import '../../friends/presentation/friends_providers.dart';
 import 'create_strings.dart';
 
-/// Multi-select of my friends; pops with the chosen ids.
 class FriendPickerSheet extends ConsumerStatefulWidget {
   const FriendPickerSheet({super.key});
 

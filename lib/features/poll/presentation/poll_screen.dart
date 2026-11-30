@@ -54,7 +54,6 @@ class PollScreen extends ConsumerWidget {
       body = const SkeletonList(count: 3);
     } else if (event.requireValue == null ||
         !members.requireValue.any((m) => m.userId == userId)) {
-      // Like RLS: only members see the poll.
       body = const _Padded(
         EmptyState(
           icon: Icons.event_busy_outlined,
@@ -102,7 +101,6 @@ class _PollBody extends ConsumerStatefulWidget {
 }
 
 class _PollBodyState extends ConsumerState<_PollBody> {
-  /// One poll action at a time; prevents double taps.
   bool _busy = false;
 
   bool get _isOwner => widget.event.isOwnedBy(widget.userId);
@@ -214,8 +212,6 @@ class _PollBodyState extends ConsumerState<_PollBody> {
   Widget build(BuildContext context) {
     final event = widget.event;
     final ranked = widget.ranked;
-    // Chronological, so rows don't jump while voting; the leader is shown
-    // by its badge only. On a closed poll the chosen option comes first.
     final byTime = [...ranked]
       ..sort((a, b) => a.option.startsAt.compareTo(b.option.startsAt));
     final items = [
@@ -341,7 +337,6 @@ class _OptionCard extends StatelessWidget {
                       style: AppTextStyles.title.copyWith(fontSize: 16),
                     ),
                     const SizedBox(height: 6),
-                    // Wraps the avatars below the count when space is short.
                     Wrap(
                       spacing: 10,
                       runSpacing: 4,

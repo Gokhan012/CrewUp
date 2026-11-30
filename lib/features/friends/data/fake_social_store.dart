@@ -3,8 +3,6 @@ import 'dart:async';
 import '../domain/friend_groups.dart';
 import '../domain/friendship.dart';
 
-/// In-memory friendships and blocks, shared by the fake friend and message
-/// repositories (like the `friendships` / `blocks` tables of step 7e).
 class FakeSocialStore {
   FakeSocialStore({DateTime Function()? clock, bool seed = true})
     : _now = clock ?? DateTime.now {
@@ -17,19 +15,15 @@ class FakeSocialStore {
   final DateTime Function() _now;
   final _changes = StreamController<void>.broadcast();
 
-  /// The current friendships and blocks.
   FriendGraph graph = const FriendGraph();
   int _nextGroup = 1;
 
-  /// A new group id ("group-N").
   String nextGroupId() => 'group-${_nextGroup++}';
 
   DateTime now() => _now();
 
-  /// Fires after every change.
   Stream<void> get changes => _changes.stream;
 
-  /// Applies [change] and notifies; a [FriendFailure] leaves it unchanged.
   void update(FriendGraph Function(FriendGraph graph) change) {
     graph = change(graph);
     if (!_changes.isClosed) _changes.add(null);
@@ -38,11 +32,6 @@ class FakeSocialStore {
   void dispose() => _changes.close();
 }
 
-/// Deterministic demo relationships around the seeded users (ids of
-/// fake_auth_seed.dart). Ece (user-1): friends with Mert and Selin, a
-/// request from Berk, her own request to Can, suggestions through Mert and
-/// Selin (Zeynep with two mutual friends; Elif and Emre with one), and a
-/// group "Piknik ekibi" with Mert and Selin.
 FriendGraph fakeSocialSeed(DateTime now) {
   Friendship accepted(String a, String b, int daysAgo) => Friendship(
     requesterId: a,

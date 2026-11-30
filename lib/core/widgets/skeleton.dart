@@ -6,13 +6,9 @@ import '../../app/theme/app_spacing.dart';
 import '../core_strings.dart';
 import '../motion.dart';
 
-/// Placeholder shapes shown while a list loads, instead of a bare spinner.
-/// They pulse gently a few times (simple opacity, no shimmer) and then
-/// stay still, so no animation runs forever; static with reduced motion.
 class Skeleton extends StatefulWidget {
   const Skeleton({super.key, required this.child});
 
-  /// How many fade-out/fade-in halves the pulse runs before it stops.
   static const pulses = 6;
   static const pulseDuration = Duration(milliseconds: 700);
 
@@ -70,7 +66,6 @@ class _SkeletonState extends State<Skeleton>
   );
 }
 
-/// One grey placeholder block.
 class SkeletonBox extends StatelessWidget {
   const SkeletonBox({super.key, this.width, required this.height, this.radius});
 
@@ -89,8 +84,6 @@ class SkeletonBox extends StatelessWidget {
   );
 }
 
-/// [count] card-shaped placeholders (a square, two text lines), the shape
-/// of the app's list rows.
 class SkeletonList extends StatelessWidget {
   const SkeletonList({
     super.key,
@@ -102,7 +95,6 @@ class SkeletonList extends StatelessWidget {
   final int count;
   final EdgeInsetsGeometry padding;
 
-  /// Inside another scrolling column (e.g. a home section).
   final bool shrinkWrap;
 
   @override

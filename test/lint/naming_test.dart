@@ -4,14 +4,8 @@ import 'package:etkinlik_organizatoru/app/theme/app_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The story feature is called "Anı Hikâyeleri" (step 8c). The old name
-// was another company's campaign name; it must not come back, and the
-// story cards must not look like that campaign's cards.
-
-/// This file: the only one allowed to contain the banned word.
 const _self = 'test/lint/naming_test.dart';
 
-/// Built from parts so the word itself appears here only as a pattern.
 final _banned = RegExp(
   'wrap'
   'ped',
@@ -51,8 +45,6 @@ void main() {
   });
 
   test('story card colors stay clear of the campaign green', () {
-    // #1DB954 is the green to avoid; anything with a similar hue and
-    // strong saturation is too close.
     final banned = HSVColor.fromColor(const Color(0xFF1DB954));
     for (final gradient in AppGradients.memoryStories) {
       for (final color in gradient.colors) {

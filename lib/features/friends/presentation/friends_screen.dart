@@ -18,9 +18,6 @@ import 'friends_providers.dart';
 import 'friends_sections.dart';
 import 'friends_strings.dart';
 
-/// The "Arkadaşlar" tab (fake mode only until step 7e): a header with
-/// "Arkadaş ekle" and a menu ("Engellenenler"), and three sections, each
-/// keeping its own scroll position: Arkadaşlarım, İstekler, Keşfet.
 class FriendsScreen extends ConsumerStatefulWidget {
   const FriendsScreen({super.key});
 
@@ -85,7 +82,6 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
   }
 }
 
-/// The header's overflow menu: "Engellenenler".
 class _MenuAction extends StatelessWidget {
   const _MenuAction();
 
@@ -123,8 +119,6 @@ class _MenuAction extends StatelessWidget {
   }
 }
 
-/// Three equal segments with an animated selection; the "İstekler" one
-/// carries the incoming count.
 class _SectionTabs extends StatelessWidget {
   const _SectionTabs({
     required this.selected,
@@ -145,8 +139,6 @@ class _SectionTabs extends StatelessWidget {
       FriendsStrings.requests,
       FriendsStrings.discover,
     ];
-    // A fixed small text scale keeps the three labels the same size
-    // (they shrink together instead of one by one).
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.1,
       child: Container(

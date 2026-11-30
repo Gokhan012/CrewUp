@@ -20,7 +20,6 @@ import 'widgets/event_widgets.dart';
 class JoinEventScreen extends ConsumerStatefulWidget {
   const JoinEventScreen({super.key, this.initialCode});
 
-  /// Prefilled and checked right away (e.g. from search).
   final String? initialCode;
 
   @override
@@ -169,8 +168,6 @@ class _JoinEventScreenState extends ConsumerState<JoinEventScreen> {
   }
 }
 
-/// Shows the code in upper case while typing: ASCII letters only (no
-/// toUpperCase on Turkish letters) and no whitespace.
 class _InviteCodeFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(

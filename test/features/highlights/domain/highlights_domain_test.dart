@@ -14,7 +14,6 @@ import 'package:etkinlik_organizatoru/features/tasks/domain/task.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
-/// The injected clock: Monday 23 November 2026, 10:00.
 final _now = DateTime(2026, 11, 23, 10);
 const _me = 'me';
 
@@ -114,7 +113,6 @@ void main() {
       expect(weeks.length, 6);
       expect(weeks.first.sublist(0, 6), everyElement(isNull));
       expect(weeks.first.last, DateTime(2026, 11, 1));
-      // The clock's day is a Monday, the first cell of its week.
       expect(weeks[4].first, dayOf(_now));
       expect(weeks.last.first, DateTime(2026, 11, 30));
       expect(weeks.last.skip(1), everyElement(isNull));
@@ -148,7 +146,6 @@ void main() {
       },
       userId: _me,
     );
-    // Open work first, even though 'all done' was earlier.
     expect(
       [for (final g in groups) g.event.id],
       ['sooner', 'later', 'all done'],
@@ -162,7 +159,6 @@ void main() {
     final result = myBalances(
       events: events,
       moneyByEvent: {
-        // I paid 300 for three: I get 200 back.
         'a': EventMoney(
           memberIds: [_me, 'x', 'y'],
           expenses: [
@@ -170,7 +166,6 @@ void main() {
           ],
           settlements: const [],
         ),
-        // x paid 500 for x and me: I owe 250, minus 50 already paid.
         'b': EventMoney(
           memberIds: [_me, 'x'],
           expenses: [
@@ -188,7 +183,6 @@ void main() {
             ),
           ],
         ),
-        // Others only: I'm settled and left out.
         'c': EventMoney(
           memberIds: [_me, 'x', 'y'],
           expenses: [
@@ -196,7 +190,6 @@ void main() {
           ],
           settlements: const [],
         ),
-        // 'd' has no money data (e.g. a pending invite): left out.
       },
       userId: _me,
     );

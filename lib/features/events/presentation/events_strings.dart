@@ -5,7 +5,6 @@ import '../domain/event_failure.dart';
 import '../domain/event_member.dart';
 import '../domain/invite_code.dart';
 
-/// All user-visible strings of the events feature.
 abstract final class EventsStrings {
   static String category(EventCategory category) => switch (category) {
     EventCategory.picnic => 'Piknik',
@@ -16,7 +15,6 @@ abstract final class EventsStrings {
     EventCategory.other => 'Diğer',
   };
 
-  /// Answer buttons on the detail screen.
   static String rsvpAction(Rsvp rsvp) => switch (rsvp) {
     Rsvp.yes => 'Katılıyorum',
     Rsvp.maybe => 'Belki',
@@ -24,7 +22,6 @@ abstract final class EventsStrings {
     Rsvp.pending => 'Bekliyor',
   };
 
-  /// Status chips next to members.
   static String rsvpStatus(Rsvp rsvp) => switch (rsvp) {
     Rsvp.yes => 'Katılıyor',
     Rsvp.maybe => 'Belki',
@@ -32,7 +29,6 @@ abstract final class EventsStrings {
     Rsvp.pending => 'Bekliyor',
   };
 
-  // Common
   static const timeBeingVoted = 'Tarih oylanıyor';
   static const finished = 'Tamamlandı';
   static const notFound = 'Etkinlik bulunamadı.';
@@ -42,7 +38,6 @@ abstract final class EventsStrings {
   static const cancel = 'Vazgeç';
   static const owner = 'Düzenleyen';
 
-  // Form
   static const editTitle = 'Etkinliği Düzenle';
   static const titleLabel = 'Etkinlik adı';
   static const titleHint = 'Örn. Hafta Sonu Pikniği';
@@ -70,7 +65,6 @@ abstract final class EventsStrings {
       'Yer en fazla ${EventDraft.locationMax} karakter olabilir.',
   };
 
-  // Detail
   static String budgetLine(Money perPerson, Money total) =>
       'Tahmini bütçe: kişi başı ${perPerson.format()} · '
       'toplam ~${total.format()}';
@@ -114,7 +108,6 @@ abstract final class EventsStrings {
       'CrewUp uygulamasını aç,"Kodla Katıl"a dokun ve şu kodu gir: '
       '$code';
 
-  // Join
   static const joinTitle = 'Kodla Katıl';
   static const joinBody =
       'Arkadaşının paylaştığı 6 karakterli davet kodunu gir.';
@@ -127,7 +120,6 @@ abstract final class EventsStrings {
   static String organizedBy(String name) => 'Düzenleyen: $name';
   static String memberCount(int count) => '$count katılımcı';
 
-  // List
   static const eventsTitle = 'Etkinlikler';
   static const filterAll = 'Tümü';
   static const filterOwned = 'Düzenlediklerim';
@@ -138,7 +130,6 @@ abstract final class EventsStrings {
   static const emptyFilter = 'Bu filtrede etkinlik yok.';
   static const createEvent = 'Etkinlik Oluştur';
 
-  // Failures
   static String failure(EventFailure failure) => switch (failure) {
     EventNotFound() => notFound,
     NotEventOwner() =>

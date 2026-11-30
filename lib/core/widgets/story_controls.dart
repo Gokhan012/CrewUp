@@ -2,11 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_radii.dart';
 
-/// How long one story card (memory stories) stays before moving on.
 const storySlideDuration = Duration(seconds: 5);
 
-/// Story-style progress bars: finished segments full, the current one
-/// following [progress], the rest empty.
 class StoryProgressBars extends StatelessWidget {
   const StoryProgressBars({
     super.key,
@@ -21,8 +18,6 @@ class StoryProgressBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Repaints every frame while the timer runs: kept in its own layer so
-    // the card below isn't repainted with it.
     return RepaintBoundary(
       child: Row(
         children: [
@@ -60,8 +55,6 @@ class _Bar extends StatelessWidget {
   );
 }
 
-/// Story gestures over [child]: tap on the left third goes back, anywhere
-/// else forward; long-press pauses until released; swipe down closes.
 class StoryGestureLayer extends StatelessWidget {
   const StoryGestureLayer({
     super.key,

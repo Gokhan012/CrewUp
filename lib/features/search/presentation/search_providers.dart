@@ -3,13 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../domain/recent_searches.dart';
 
-/// Wait after the last keystroke before searching; tests use zero.
 final searchDebounceProvider = Provider<Duration>(
   (ref) => const Duration(milliseconds: 250),
 );
 
-/// Recent searches per user id, in memory (lost on restart, like the
-/// other fakes).
 final recentSearchesStoreProvider =
     NotifierProvider<RecentSearchesStore, Map<String, List<String>>>(
       RecentSearchesStore.new,
@@ -32,7 +29,6 @@ class RecentSearchesStore extends Notifier<Map<String, List<String>>> {
   void clear(String userId) => state = {...state, userId: const []};
 }
 
-/// The current user's recent searches, newest first.
 final recentSearchesProvider = Provider<List<String>>((ref) {
   final userId = ref.watch(currentUserProvider.select((user) => user?.id));
   if (userId == null) return const [];

@@ -32,7 +32,6 @@ void main() {
       find.descendant(of: mert, matching: find.text('Saat kaçta buluşuyoruz?')),
       findsOneWidget,
     );
-    // My own last message to Selin has the "Sen: " prefix.
     expect(
       find.text('${MessagesStrings.you}Gördüm, pastayı ben alıyorum.'),
       findsOneWidget,
@@ -47,7 +46,6 @@ void main() {
     expect(find.byType(ChatScreen), findsOneWidget);
     expect(find.text('Saat kaçta buluşuyoruz?'), findsOneWidget);
     expect(find.text(MessagesStrings.today), findsOneWidget);
-    // Repository futures run outside the fake clock.
     expect(
       await tester.runAsync(
         () => backend.messages.watchUnreadCount('user-1').first,
@@ -55,7 +53,6 @@ void main() {
       0,
     );
 
-    // Empty: send disabled.
     expect(_sendButton(tester).onPressed, isNull);
     await tester.enterText(find.byKey(const ValueKey('chat-input')), '   ');
     await tester.pump();
@@ -115,11 +112,9 @@ void main() {
   });
 
   testWidgets('empty list leads to the friends tab', (tester) async {
-    // Berk has no conversations.
     await _openMessages(tester, user: 'berk@ornek.com');
     expect(find.text(MessagesStrings.empty), findsOneWidget);
     await tapVisible(tester, find.text(MessagesStrings.toFriends));
-    // Back on the friends tab, on "Arkadaşlarım".
     expect(find.byKey(const ValueKey('friends-section-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('friends-search')), findsOneWidget);
   });

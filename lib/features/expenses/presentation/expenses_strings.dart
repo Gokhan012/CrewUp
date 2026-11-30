@@ -2,9 +2,7 @@ import '../../../core/money.dart';
 import '../domain/expense_draft.dart';
 import '../domain/expense_failure.dart';
 
-/// All user-visible strings of the expenses feature.
 abstract final class ExpensesStrings {
-  /// Expense amounts always show kuruş: "₺120,00".
   static String money(Money amount) => amount.format(alwaysCents: true);
 
   static const title = 'Masraflar';

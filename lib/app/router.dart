@@ -53,27 +53,20 @@ import '../features/tasks/presentation/tasks_screen.dart';
 import '../features/memory_stories/presentation/memory_stories_screen.dart';
 import 'routes.dart';
 
-/// A tab that is not built yet, with the tabs' header.
 Widget _comingSoonTab(String title) => ComingSoonScreen(
   title: title,
   appBar: AppHeader.title(title, actions: const [ProfileAction()]).asAppBar(),
 );
 
 final routerProvider = Provider<GoRouter>((ref) {
-  // Re-runs the redirect whenever another user (or nobody) is signed in.
-  // Only the id: a refresh while the edit screen pops after saving a new
-  // name would bring that screen back.
   final userId = ValueNotifier<String?>(ref.read(currentUserProvider)?.id);
-  // ...and once the saved session is restored.
   final ready = ValueNotifier<bool>(ref.read(authReadyProvider));
-  // Fixed per mode; read once.
   final capabilities = ref.read(capabilitiesProvider);
   ref.listen(
     currentUserProvider.select((u) => u?.id),
     (_, next) => userId.value = next,
   );
   ref.listen(authReadyProvider, (_, next) => ready.value = next);
-  // Created now, so it hears a session that ends at start.
   ref.listen(sessionExpiredProvider, (_, _) {});
 
   final router = GoRouter(
@@ -277,10 +270,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.memories,
         pageBuilder: motionPage((_) => const MemoriesScreen()),
       ),
-      // The tabs. Each branch keeps its own navigator, so a tab keeps its
-      // state and scroll position while another one is shown; switching
-      // fades through (FadeThroughBranches). Branch order = HomeShell's
-      // *Branch constants.
       StatefulShellRoute(
         pageBuilder: (context, state, shell) => MotionPage<void>(
           key: state.pageKey,
@@ -300,8 +289,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                   motion: PageMotion.fadeThrough,
                 ),
               ),
-              // Opened from the home screen; the bottom navigation stays,
-              // as in 04-arama.png and 05-bildirimler.png.
               GoRoute(
                 path: AppRoutes.search,
                 pageBuilder: motionPage((_) => const SearchScreen()),
@@ -310,7 +297,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.notifications,
                 pageBuilder: motionPage((_) => const NotificationsScreen()),
               ),
-              // "Öne Çıkanlar"; a hidden tile's screen shows "Yakında".
               GoRoute(
                 path: AppRoutes.calendar,
                 pageBuilder: motionPage((_) => const CalendarScreen()),
@@ -395,7 +381,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                   motion: PageMotion.fadeThrough,
                 ),
                 routes: [
-                  // Before ':id', which would match "blocked" too.
                   GoRoute(
                     path: 'blocked',
                     pageBuilder: motionPage(

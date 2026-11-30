@@ -11,17 +11,11 @@ import 'event_repository.dart';
 import 'event_rows.dart';
 import 'supabase_event_errors.dart';
 
-/// [EventRepository] on Supabase: functions for create, join, preview and
-/// leave (0002_events.sql), RLS-checked selects and updates for the rest.
-/// Not here (yet): the balance check on leaving comes in 7c inside
-/// leave_event; the fake's in-memory leave hook has no counterpart.
 class SupabaseEventRepository implements EventRepository {
   SupabaseEventRepository(this._client);
 
   final SupabaseClient _client;
 
-  /// Runs [action]; logs and maps any error. [operation] names it in the
-  /// log, e.g. `events.create`.
   Future<T> _guard<T>(String operation, Future<T> Function() action) async {
     try {
       return await action();
@@ -36,8 +30,6 @@ class SupabaseEventRepository implements EventRepository {
     if (errors.isNotEmpty) throw InvalidEventInput(errors);
   }
 
-  /// My events come from my event_members rows: a stream on events alone
-  /// would not notice that I joined one (only a member row changes).
   @override
   Stream<List<MyEvent>> watchMyEvents(String userId) => realtimeQuery(
     client: _client,
@@ -65,7 +57,6 @@ class SupabaseEventRepository implements EventRepository {
           ),
           callback: (_) => refresh(),
         )
-        // RLS lets through only changes of events I can see.
         .onPostgresChanges(
           event: PostgresChangeEvent.update,
           schema: 'public',
@@ -126,7 +117,6 @@ class SupabaseEventRepository implements EventRepository {
     return row == null ? null : EventRows.event(row);
   }
 
-  /// The event if I own it; clear failures before RLS silently filters.
   Future<Event> _ownedEvent(String eventId, String userId) async {
     final event = await _event(eventId);
     if (event == null) throw const EventNotFound();

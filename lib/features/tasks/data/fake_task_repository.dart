@@ -13,8 +13,6 @@ import '../domain/task_templates.dart';
 import 'fake_task_seed.dart';
 import 'task_repository.dart';
 
-/// In-memory [TaskRepository] that enforces the same rules as the backend.
-/// Reads events, memberships and the clock from [events].
 class FakeTaskRepository implements TaskRepository {
   FakeTaskRepository({
     required this.events,
@@ -22,22 +20,18 @@ class FakeTaskRepository implements TaskRepository {
     bool seed = true,
   }) {
     if (seed) _tasks.addAll(fakeSeedTasks(events.findEvent));
-    // Leaving frees the member's tasks, done state kept (leave_event in
-    // 0004_tasks.sql).
     events.addLeaveListener((eventId, userId) {
       for (final task in [..._tasks]) {
         if (task.eventId == eventId && task.assigneeId == userId) {
           _tasks[_tasks.indexOf(task)] = task.copyWith(assigneeId: () => null);
         }
       }
-      // A disposed repository may still be registered.
       if (!_changes.isClosed) _notify();
     });
   }
 
   final FakeEventRepository events;
 
-  /// Artificial latency on every write, so loading states are visible.
   final Duration delay;
 
   final List<Task> _tasks = [];
@@ -174,9 +168,6 @@ class FakeTaskRepository implements TaskRepository {
 
   void dispose() => _changes.close();
 
-  // --- helpers ---
-
-  /// Emits [read]'s current value on listen and after every change.
   Stream<T> _watch<T>(T Function() read) =>
       watchChanges([_changes.stream], read);
 
@@ -220,7 +211,6 @@ class FakeTaskRepository implements TaskRepository {
     throw const TaskNotFound();
   }
 
-  /// Creator or event owner, and still a member.
   Task _editableTask(String taskId, String userId) {
     final task = _task(taskId);
     _member(task.eventId, userId);

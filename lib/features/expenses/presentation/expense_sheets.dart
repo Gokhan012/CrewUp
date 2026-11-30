@@ -20,7 +20,6 @@ import '../domain/settle_up.dart';
 import 'expenses_providers.dart';
 import 'expenses_strings.dart';
 
-/// Shows an expense error as a snack bar. Never shows raw exception text.
 void showExpenseError(BuildContext context, Object error) {
   final failure = error is ExpenseFailure
       ? error
@@ -28,7 +27,6 @@ void showExpenseError(BuildContext context, Object error) {
   showMessage(context, ExpensesStrings.failure(failure));
 }
 
-/// Every share of an expense; edit and delete for its creator.
 Future<void> showExpenseDetailSheet(
   BuildContext context, {
   required String eventId,
@@ -153,8 +151,6 @@ class _ExpenseDetailSheet extends ConsumerWidget {
   }
 }
 
-/// Records a payment for [transfer]; the amount may be lower (partial),
-/// never higher than suggested.
 Future<void> showPaymentSheet(
   BuildContext context, {
   required String eventId,

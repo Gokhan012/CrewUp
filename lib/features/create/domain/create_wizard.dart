@@ -7,14 +7,10 @@ import '../../tasks/domain/task.dart';
 import 'create_prefill.dart';
 import 'create_template.dart';
 
-/// The steps of the create wizard, in order.
 enum WizardStep { type, details, time, people, tasks, summary }
 
-/// How the wizard was started (shown on the "Taslağım" card).
 enum WizardSource { scratch, template, pastEvent, friends }
 
-/// What keeps a step from moving on. The UI shows a Turkish message for
-/// each; the step's fields mark themselves too.
 enum WizardIssue {
   titleRequired,
   titleTooShort,
@@ -28,8 +24,6 @@ enum WizardIssue {
   budgetInvalid,
 }
 
-/// One task in the wizard's list, before the event exists. [id] is local
-/// (list keys, edit and reorder); the task gets a real id when created.
 class WizardTask {
   const WizardTask({
     required this.id,
@@ -49,8 +43,6 @@ class WizardTask {
   bool get isValid => toDraft().validate().isEmpty;
 }
 
-/// Quick start-time suggestions of the time step, in this order; those in
-/// the past are hidden.
 const quickSlotRules = [
   SlotRule(DateTime.friday, 20),
   SlotRule(DateTime.saturday, 19),
@@ -60,8 +52,6 @@ const quickSlotRules = [
   SlotRule(DateTime.sunday, 14, nextWeek: true),
 ];
 
-/// The quick suggestions for [now]: each rule with its date, future ones
-/// only, soonest first.
 List<(SlotRule, DateTime)> quickSlots(DateTime now) {
   final slots = [
     for (final rule in quickSlotRules)
@@ -70,8 +60,6 @@ List<(SlotRule, DateTime)> quickSlots(DateTime now) {
   return slots;
 }
 
-/// Everything the wizard collects, immutable. All rules of the steps live
-/// here, so they are tested without widgets.
 class WizardDraft {
   const WizardDraft({
     this.step = WizardStep.type,
@@ -95,44 +83,32 @@ class WizardDraft {
   static const minParticipants = 1;
   static const maxParticipants = 100;
 
-  /// The step on screen.
   final WizardStep step;
 
-  /// The furthest step reached: steps up to it can be jumped to.
   final WizardStep furthest;
   final WizardSource source;
 
-  /// The "Hızlı başlat" template the later steps were filled from.
   final String? templateId;
   final EventCategory category;
 
-  /// Raw field texts; trimmed when the event is created.
   final String title;
   final String description;
   final String location;
 
-  /// "Birden fazla saat öner ve oylatalım"; off: the time is decided later.
   final bool pollEnabled;
 
-  /// Poll options, minute precision, soonest first.
   final List<DateTime> options;
 
-  /// Friends to add as pending members (fake mode only).
   final List<String> inviteIds;
 
-  /// Only for the budget estimate: not stored with the event.
   final int expectedParticipants;
   final List<WizardTask> tasks;
 
-  /// The per-person budget as typed (Turkish format, "1.250,50").
   final String budgetText;
   final int nextTaskId;
 
-  /// A started-from-scratch wizard on its first step.
   static const scratch = WizardDraft();
 
-  /// From an "Oluştur" prefill (template, past event or friends): the
-  /// details, tasks and future suggested times, on [step].
   factory WizardDraft.fromPrefill(
     CreatePrefill prefill, {
     required DateTime now,
@@ -157,8 +133,6 @@ class WizardDraft {
         ._withSuggestedOptions(prefill.slots, now);
   }
 
-  /// [template] fills the later steps (title, description, tasks, times,
-  /// budget); who is invited and the expected count stay.
   WizardDraft applyTemplate(CreateTemplate template, DateTime now) {
     final prefill = CreatePrefill.fromTemplate(template, now);
     return copyWith(
@@ -175,8 +149,6 @@ class WizardDraft {
         ._withSuggestedOptions(prefill.slots, now);
   }
 
-  /// "Boş başla" with [category]: what a template filled in is cleared;
-  /// fields typed without a template stay.
   WizardDraft startBlank(EventCategory category) {
     if (templateId == null) {
       return copyWith(category: category, source: WizardSource.scratch);
@@ -204,8 +176,6 @@ class WizardDraft {
     );
   }
 
-  /// Suggested start times: future ones, without duplicates, at most
-  /// [PollRules.maxOptions].
   WizardDraft _withSuggestedOptions(List<DateTime> slots, DateTime now) {
     var draft = this;
     for (final slot in slots) {
@@ -214,8 +184,6 @@ class WizardDraft {
     return draft;
   }
 
-  /// Adds a poll option with the poll's own rules (future, no duplicate,
-  /// at most 10). Returns the draft unchanged and the reason when not.
   (WizardDraft, TimeOptionError?) addOption(
     DateTime startsAt, {
     required DateTime now,
@@ -282,8 +250,6 @@ class WizardDraft {
     ],
   );
 
-  /// Moves the task [id] by [delta] places (-1 up, 1 down), within the
-  /// list.
   WizardDraft moveTask(String id, int delta) {
     final from = tasks.indexWhere((t) => t.id == id);
     if (from < 0) return this;
@@ -304,8 +270,6 @@ class WizardDraft {
         : [...inviteIds, userId],
   );
 
-  /// "Gruba göre seç": everyone in [userIds] is invited (those already
-  /// chosen stay, order kept).
   WizardDraft addInvites(Iterable<String> userIds) => copyWith(
     inviteIds: [
       ...inviteIds,
@@ -318,24 +282,19 @@ class WizardDraft {
     expectedParticipants: count.clamp(minParticipants, maxParticipants),
   );
 
-  /// The per-person budget in kuruş; null when empty or not a valid amount.
   Money? get budget {
     final text = budgetText.trim();
     return text.isEmpty ? null : Money.tryParse(text);
   }
 
-  /// Budget × expected participants (integer kuruş); null without budget.
   Money? get estimatedTotal =>
       budget == null ? null : budget! * expectedParticipants;
 
-  /// The options still in the future at [now] (only these are added).
   List<DateTime> futureOptions(DateTime now) => [
     for (final o in options)
       if (o.isAfter(now)) o,
   ];
 
-  /// Whether the user put anything in: closing then asks first, and the
-  /// hub shows the draft.
   bool get hasContent =>
       templateId != null ||
       title.trim().isNotEmpty ||
@@ -346,7 +305,6 @@ class WizardDraft {
       tasks.isNotEmpty ||
       budgetText.trim().isNotEmpty;
 
-  /// What keeps [of] from moving on at [now].
   List<WizardIssue> issues(WizardStep of, {required DateTime now}) =>
       switch (of) {
         WizardStep.type => const [],
@@ -383,7 +341,6 @@ class WizardDraft {
         ],
       };
 
-  /// The first step with an issue, or null when everything is valid.
   WizardStep? firstInvalidStep({required DateTime now}) {
     for (final s in WizardStep.values) {
       if (s != WizardStep.summary && issues(s, now: now).isNotEmpty) return s;
@@ -391,8 +348,6 @@ class WizardDraft {
     return null;
   }
 
-  /// [step] → the next one (marking it reached), when [step] has no issue.
-  /// Returns the issues otherwise, with the draft unchanged.
   (WizardDraft, List<WizardIssue>) next({required DateTime now}) {
     final found = issues(step, now: now);
     if (found.isNotEmpty || step == WizardStep.summary) return (this, found);
@@ -407,12 +362,9 @@ class WizardDraft {
       ? this
       : copyWith(step: WizardStep.values[step.index - 1]);
 
-  /// Jumps to [to] if it was reached before (the summary's "Düzenle", the
-  /// progress bar).
   WizardDraft goTo(WizardStep to) =>
       to.index <= furthest.index ? copyWith(step: to) : this;
 
-  /// What the event repository creates.
   EventDraft toEventDraft() => EventDraft(
     title: title,
     description: description,

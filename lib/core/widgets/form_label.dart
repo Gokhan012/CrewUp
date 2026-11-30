@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_text_styles.dart';
 
-/// The small label above a form field (event and expense forms).
 class FormLabel extends StatelessWidget {
   const FormLabel(this.text, {super.key});
 

@@ -29,7 +29,6 @@ import 'expenses_providers.dart';
 import 'expenses_strings.dart';
 import 'expenses_summary_card.dart';
 
-/// First name of a user, '' until the profile is loaded.
 String firstNameOf(WidgetRef ref, String userId) =>
     ref.watch(profileProvider(userId)).value?.firstName ?? '';
 
@@ -38,7 +37,6 @@ class ExpensesScreen extends ConsumerWidget {
 
   final String eventId;
 
-  /// 0 Harcamalar, 1 Bakiyeler, 2 Ödemeler.
   final int initialTab;
 
   @override
@@ -68,7 +66,6 @@ class ExpensesScreen extends ConsumerWidget {
       return const LoadingScaffold(title: ExpensesStrings.title);
     }
     final me = members.requireValue.where((m) => m.userId == userId);
-    // Like RLS: only members see the expenses.
     if (event.requireValue == null || me.isEmpty) {
       return const MessageScaffold(
         title: ExpensesStrings.title,
@@ -94,8 +91,6 @@ class ExpensesScreen extends ConsumerWidget {
                 ExpensesStrings.tabBalances,
                 ExpensesStrings.tabPayments,
               ])
-                // Shrinks on narrow screens / large text instead of
-                // being clipped.
                 Tab(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -137,7 +132,6 @@ class ExpensesScreen extends ConsumerWidget {
   }
 }
 
-/// Scrollable tab content; not lazy, so every row stays built.
 class _TabBody extends StatelessWidget {
   const _TabBody({required this.children});
 
@@ -335,8 +329,6 @@ class _BalancesTab extends ConsumerWidget {
   }
 }
 
-/// Bar from the center: red to the left for debtors, green to the right
-/// for creditors. [ratio] is only a drawing width, not money.
 class _BalanceBar extends StatelessWidget {
   const _BalanceBar({required this.ratio, required this.negative});
 

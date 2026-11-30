@@ -25,7 +25,6 @@ void main() {
       );
       expect(redact('sb_secret_abcdefghij'), 'sb_***');
       expect(redact('sb_abcdefghijklmnopqrstuvwxyz'), 'sb_***');
-      // Short identifiers are not keys.
       expect(redact('sb_ok'), 'sb_ok');
     });
 
@@ -223,7 +222,6 @@ void main() {
       );
       expect(AppLogger.lastErrorSummary, contains('PostgrestException'));
       expect(AppLogger.lastErrorSummary, contains('code=42501'));
-      // Both lines stay in the buffer; the mapped one one level lower.
       final heads = AppLogger.recent.where((l) => l.contains('op=')).toList();
       expect(heads, hasLength(2));
       expect(heads[0], startsWith('[EO][EVENTS][ERROR] '));

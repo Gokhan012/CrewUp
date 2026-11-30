@@ -4,7 +4,6 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_text_styles.dart';
 
-/// Rounded card with an icon, a message and optional actions.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -31,7 +30,6 @@ class EmptyState extends StatelessWidget {
         borderRadius: AppRadii.cardRadius,
         boxShadow: AppShadows.soft,
       ),
-      // Only as tall as its content, also when the parent is taller.
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

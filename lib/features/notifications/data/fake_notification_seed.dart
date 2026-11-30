@@ -1,14 +1,10 @@
 import '../domain/app_notification.dart';
 
-// Seeded users from fake_auth_seed.dart.
 const _ece = 'user-1';
 const _mert = 'user-2';
 const _selin = 'user-3';
 const _berk = 'user-4';
 
-/// 5-6 notifications per seeded user relative to [now], consistent with
-/// the event, task, expense and photo seeds (no real mutations behind
-/// them). Mixed read/unread over today, yesterday, this week and older.
 List<AppNotification> fakeSeedNotifications(DateTime now) {
   final list = <AppNotification>[];
   var n = 0;
@@ -41,7 +37,6 @@ List<AppNotification> fakeSeedNotifications(DateTime now) {
   const d = Duration(days: 1);
   const p = NotificationParams.photoIds;
 
-  // Ece: owner of Belgrad Ormanı Pikniği.
   add(
     _ece,
     'event-1',
@@ -94,7 +89,6 @@ List<AppNotification> fakeSeedNotifications(DateTime now) {
     params: {NotificationParams.rsvp: 'yes'},
   );
 
-  // Mert: owner of Abant Kampı and Ev Partisi.
   add(
     _mert,
     'event-1',
@@ -146,7 +140,6 @@ List<AppNotification> fakeSeedNotifications(DateTime now) {
     },
   );
 
-  // Selin: owner of Selin'in Doğum Günü.
   add(
     _selin,
     'event-1',
@@ -193,7 +186,6 @@ List<AppNotification> fakeSeedNotifications(DateTime now) {
     read: true,
   );
 
-  // Berk: owner of Film Gecesi.
   add(
     _berk,
     'event-1',

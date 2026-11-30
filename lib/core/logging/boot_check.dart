@@ -7,8 +7,6 @@ import 'app_logger.dart';
 const _tag = 'BOOT';
 const _probeTimeout = Duration(seconds: 8);
 
-/// What can be said about the Supabase config without revealing it: the
-/// URL host and booleans only, never the key or any part of it.
 class BootConfigReport {
   BootConfigReport(String url, String key)
     : host = Uri.tryParse(url.trim())?.host ?? '',
@@ -39,9 +37,6 @@ class BootConfigReport {
   }
 }
 
-/// Debug builds only, called after the first frame: logs the mode and, in
-/// Supabase mode, the config report and one probe of `/auth/v1/health`.
-/// Never throws.
 Future<void> runBootCheck(AppConfig config) async {
   try {
     AppLogger.info(_tag, 'mode=${config.mode.name}');
@@ -72,8 +67,6 @@ Future<void> runBootCheck(AppConfig config) async {
   }
 }
 
-/// GET `<url>/auth/v1/health` with the publishable key; only the status code
-/// is returned (no headers or body are read or logged).
 Future<int> _probe(AppConfig config) async {
   final client = HttpClient()..connectionTimeout = _probeTimeout;
   try {

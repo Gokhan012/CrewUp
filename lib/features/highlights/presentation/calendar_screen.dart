@@ -17,9 +17,6 @@ import '../domain/calendar.dart';
 import 'highlight_page.dart';
 import 'highlights_strings.dart';
 
-/// "Etkinlik Takvimim": a month grid with my events on their chosen
-/// days, the selected day's events below it, and the events whose time is
-/// still being voted on.
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
 
@@ -114,7 +111,6 @@ class _MonthCard extends StatelessWidget {
   final DateTime today;
   final DateTime selected;
 
-  /// Events per day.
   final Map<DateTime, int> counts;
   final void Function(int delta) onMove;
   final void Function(DateTime day) onSelect;
@@ -129,7 +125,6 @@ class _MonthCard extends StatelessWidget {
         AppSpacing.sm,
         AppSpacing.md,
       ),
-      // The ripple of the day cells draws on this, above the card color.
       child: Material(
         type: MaterialType.transparency,
         child: Column(
@@ -208,9 +203,6 @@ class _DayCell extends StatelessWidget {
     required this.onTap,
   });
 
-  /// The tap target's height. Its width is the whole grid column (on a
-  /// 320 dp phone 7 columns leave about 37 dp each), so neighbouring days
-  /// leave no dead space between them; the circle inside stays smaller.
   static const height = 48.0;
 
   final DateTime day;
@@ -227,7 +219,6 @@ class _DayCell extends StatelessWidget {
       selected: isSelected,
       label: HighlightsStrings.daySemantics(day, count),
       excludeSemantics: true,
-      // The whole cell is the hit area; only the ripple is round.
       child: InkResponse(
         key: ValueKey('calendar-day-${day.year}-${day.month}-${day.day}'),
         highlightShape: BoxShape.circle,

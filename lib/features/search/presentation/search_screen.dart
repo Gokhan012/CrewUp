@@ -38,11 +38,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _controller = TextEditingController();
   Timer? _debounce;
 
-  /// The query after the debounce.
   String _query = '';
   SearchFilters _filters = const SearchFilters();
 
-  /// Event found by invite code for [_query]; null if none.
   EventInvitePreview? _codePreview;
   int _lookup = 0;
 
@@ -67,8 +65,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _lookUpCode(text);
   }
 
-  /// Shows a card when the query is an existing invite code; unknown or
-  /// malformed codes show nothing.
   Future<void> _lookUpCode(String text) async {
     final lookup = ++_lookup;
     String code;
@@ -83,7 +79,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           .findByInviteCode(code);
       if (mounted && lookup == _lookup) setState(() => _codePreview = preview);
     } on Object {
-      // Not found: nothing special.
+      return;
     }
   }
 
@@ -146,7 +142,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             ),
                     ),
                     onChanged: (text) {
-                      setState(() {}); // clear button
+                      setState(() {});
                       _onChanged(text);
                     },
                     onSubmitted: (text) {
@@ -176,7 +172,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
           Expanded(
             child: SingleChildScrollView(
-              // Scrolling the results hides the keyboard.
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.fromLTRB(
                 20,

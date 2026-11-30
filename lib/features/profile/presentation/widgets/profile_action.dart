@@ -8,12 +8,9 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../../auth/presentation/auth_providers.dart';
 import '../profile_strings.dart';
 
-/// The signed-in user's avatar in the header of every tab; opens the
-/// profile.
 class ProfileAction extends ConsumerWidget implements RoundHeaderAction {
   const ProfileAction({super.key, this.avatarKey});
 
-  /// Key of the avatar itself.
   final Key? avatarKey;
 
   @override

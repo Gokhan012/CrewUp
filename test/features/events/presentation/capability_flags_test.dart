@@ -13,7 +13,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
 
-// The flags are applied on top of the fake backend: no Supabase is used.
 void main() {
   final cards = [
     PollStrings.title,
@@ -24,7 +23,7 @@ void main() {
 
   testWidgets('fake mode: every card on the event detail', (tester) async {
     await pumpTestApp(tester, signedInAs: 'mert@ornek.com');
-    await pushRoute(tester, AppRoutes.event('event-5')); // finished
+    await pushRoute(tester, AppRoutes.event('event-5'));
     for (final title in cards) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
@@ -39,7 +38,6 @@ void main() {
         capabilitiesProvider.overrideWithValue(eventsOnlyCapabilities),
       ],
     );
-    // Home: no bell, no Anılar, no memory stories card; search stays.
     expect(find.byTooltip(HomeStrings.notifications), findsNothing);
     expect(find.byTooltip(HomeStrings.search), findsOneWidget);
     expect(find.text(AlbumStrings.memories), findsNothing);
@@ -51,7 +49,6 @@ void main() {
     }
     expect(find.text(MemoryStoriesStrings.watch), findsNothing);
     expect(find.text(EventsStrings.seeSummary), findsNothing);
-    // The events part is still there.
     expect(find.text(EventsStrings.inviteCode), findsOneWidget);
     expect(find.text(EventsStrings.myRsvp), findsOneWidget);
 

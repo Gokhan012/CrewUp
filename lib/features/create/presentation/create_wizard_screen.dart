@@ -18,16 +18,11 @@ import 'wizard_basics_steps.dart';
 import 'wizard_plan_steps.dart';
 import 'wizard_widgets.dart';
 
-/// What closing the wizard with entered data does.
 enum _CloseChoice { keep, discard }
 
-/// The full-screen create wizard (6 steps). All data lives in
-/// [createWizardProvider], so steps can be left and revisited freely, and
-/// closing can keep the draft for "Taslağım".
 class CreateWizardScreen extends ConsumerStatefulWidget {
   const CreateWizardScreen({super.key});
 
-  /// How long the success checkmark shows before the event opens.
   static const successDuration = Duration(milliseconds: 700);
 
   @override
@@ -35,7 +30,6 @@ class CreateWizardScreen extends ConsumerStatefulWidget {
 }
 
 class _CreateWizardScreenState extends ConsumerState<CreateWizardScreen> {
-  /// Set after a failed "İleri": the step marks its invalid fields.
   bool _showErrors = false;
   bool _submitting = false;
   bool _succeeded = false;
@@ -53,8 +47,6 @@ class _CreateWizardScreenState extends ConsumerState<CreateWizardScreen> {
   void _next() {
     final issues = _controller.next();
     if (issues.isEmpty) return _onStepChanged();
-    // Shown under the fields, not as a snack bar: that would cover the
-    // buttons at the bottom.
     setState(() => _showErrors = true);
   }
 
@@ -68,7 +60,6 @@ class _CreateWizardScreenState extends ConsumerState<CreateWizardScreen> {
     _onStepChanged();
   }
 
-  /// Close: without entered data at once; otherwise keep / discard / stay.
   Future<void> _close() async {
     if (!_draft.hasContent) {
       _controller.discard();
@@ -102,7 +93,6 @@ class _CreateWizardScreenState extends ConsumerState<CreateWizardScreen> {
     context.pop();
   }
 
-  /// System back / back gesture: the previous step, or closing on step 1.
   void _onBack() {
     if (_submitting || _succeeded) return;
     _draft.step == WizardStep.type ? _close() : _back();
@@ -194,7 +184,6 @@ class _CreateWizardScreenState extends ConsumerState<CreateWizardScreen> {
                     ),
                   ),
                 ),
-                // In the body, so it stays above the keyboard.
                 _NavBar(
                   showBack: draft.step != WizardStep.type,
                   last: last,
@@ -271,8 +260,6 @@ class _NavBar extends StatelessWidget {
   }
 }
 
-/// A checkmark that scales and fades in once (instant with reduced
-/// motion) while the new event opens.
 class _Success extends StatelessWidget {
   const _Success();
 

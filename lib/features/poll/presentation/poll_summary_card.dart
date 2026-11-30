@@ -12,7 +12,6 @@ import '../domain/poll.dart';
 import 'poll_providers.dart';
 import 'poll_strings.dart';
 
-/// "Zaman Oylaması" card on the event detail; opens the poll screen.
 class PollSummaryCard extends ConsumerWidget {
   const PollSummaryCard({super.key, required this.event});
 

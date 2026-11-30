@@ -26,8 +26,6 @@ import 'create_strings.dart';
 import 'create_wizard_controller.dart';
 import 'wizard_widgets.dart';
 
-/// Step 1 "Tür": a blank start with a category, or a template that fills
-/// the later steps.
 class TypeStep extends ConsumerWidget {
   const TypeStep({super.key});
 
@@ -98,8 +96,6 @@ class TypeStep extends ConsumerWidget {
   }
 }
 
-/// Step 2 "Detaylar": title, description and location (with quick chips
-/// from my earlier events and common places).
 class DetailsStep extends ConsumerStatefulWidget {
   const DetailsStep({super.key, required this.showErrors});
 
@@ -127,8 +123,6 @@ class _DetailsStepState extends ConsumerState<DetailsStep> {
   void _update(WizardDraft Function(WizardDraft d) change) =>
       ref.read(createWizardProvider.notifier).update(change);
 
-  /// Up to three places of my earlier events (newest first), then the
-  /// common ones.
   List<String> _places() {
     final mine = [...?ref.watch(myEventsProvider).value?.map((e) => e.event)]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -235,8 +229,6 @@ class _DetailsStepState extends ConsumerState<DetailsStep> {
   }
 }
 
-/// Step 3 "Zaman": suggested start times for the poll (quick chips and a
-/// date-time picker), or "later".
 class TimeStep extends ConsumerWidget {
   const TimeStep({super.key, required this.showErrors});
 
@@ -296,7 +288,6 @@ class TimeStep extends ConsumerWidget {
       children: [
         AppCard(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          // Its own Material, so the tile's ripple shows above the card.
           child: Material(
             type: MaterialType.transparency,
             child: SwitchListTile(

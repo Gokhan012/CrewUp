@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 const ece = 'user-1';
 const mert = 'user-2';
 const selin = 'user-3';
-const zeynep = 'user-5'; // not Ece's friend
+const zeynep = 'user-5';
 const ayse = 'user-10';
 
 void main() {
@@ -38,7 +38,6 @@ void main() {
     expect(ece_.first.unread, 1);
     expect(await repo.watchUnreadCount(ece).first, 1);
 
-    // Mert sees the same conversation; its last message is his own.
     final mert_ = await repo.watchConversations(mert).first;
     expect(mert_.single.conversationId, ece_.first.conversationId);
     expect(mert_.single.unread, 0);
@@ -58,12 +57,11 @@ void main() {
     final before = (await messagesOf(id, ece)).length;
     final sent = await repo.send(id, '  Saat 11 olsun  ', userId: ece);
     expect(sent.text, 'Saat 11 olsun');
-    // Let any (wrongly) scheduled work run.
     await Future<void>.delayed(const Duration(seconds: 1));
     final after = await messagesOf(id, ece);
     expect(after.length, before + 1);
     expect(after.last.id, sent.id);
-    expect(after.where((m) => m.senderId == mert).length, 2); // seed only
+    expect(after.where((m) => m.senderId == mert).length, 2);
   });
 
   test(
@@ -72,25 +70,21 @@ void main() {
       final id = await repo.openConversation(mert, userId: ece);
       await repo.send(id, 'Selam Mert', userId: ece);
 
-      // Ece's own message is never unread for her.
-      expect(await repo.watchUnreadCount(ece).first, 1); // seeded one
+      expect(await repo.watchUnreadCount(ece).first, 1);
       expect(await repo.watchUnreadCount(mert).first, 1);
       expect(
         myLastDelivery(await messagesOf(id, ece), ece)!.state,
         DeliveryState.sent,
       );
 
-      // Mert opens the chat.
       await repo.markRead(id, userId: mert);
       expect(await repo.watchUnreadCount(mert).first, 0);
-      // Ece's own unread (from Mert) is untouched by Mert reading.
       expect(await repo.watchUnreadCount(ece).first, 1);
       expect(
         myLastDelivery(await messagesOf(id, ece), ece)!.state,
         DeliveryState.seen,
       );
 
-      // Mert answers: unread for Ece.
       await repo.send(id, 'Selam Ece', userId: mert);
       expect(await repo.watchUnreadCount(ece).first, 2);
       await repo.markRead(id, userId: ece);
@@ -131,7 +125,6 @@ void main() {
   test('list: newest last message first, stable for equal times', () async {
     final selinChat = await repo.openConversation(selin, userId: ece);
     final mertChat = await repo.openConversation(mert, userId: ece);
-    // The same clock time for both: the later send wins.
     await repo.send(selinChat, 'Bir', userId: ece);
     await repo.send(mertChat, 'İki', userId: ece);
     expect((await repo.watchConversations(ece).first).map((c) => c.other.id), [
@@ -143,7 +136,6 @@ void main() {
       selin,
       mert,
     ]);
-    // In the chat, equal times keep the sending order.
     final texts = (await messagesOf(selinChat, ece)).map((m) => m.text);
     expect(texts.skip(texts.length - 2), ['Bir', 'Üç']);
   });
@@ -166,7 +158,6 @@ void main() {
     expect(await repo.send(id, 'x' * 1000, userId: ece), isA<Message>());
 
     social.update((g) => g.block(selin, ece, now));
-    // Blocked: neither side can send.
     for (final from in [ece, selin]) {
       await expectLater(
         repo.send(id, 'Merhaba', userId: from),

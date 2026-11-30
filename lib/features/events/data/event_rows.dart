@@ -4,8 +4,6 @@ import '../domain/event_draft.dart';
 import '../domain/event_member.dart';
 import 'event_repository.dart';
 
-/// Pure row <-> model mapping for `events`, `event_members` and the
-/// invite preview function. Timestamps arrive in UTC and become local.
 abstract final class EventRows {
   static DateTime? _time(Object? value) =>
       value == null ? null : DateTime.parse(value as String).toLocal();
@@ -41,7 +39,6 @@ abstract final class EventRows {
     joinedAt: _time(row['joined_at'])!,
   );
 
-  /// A row of get_event_preview_by_code.
   static EventInvitePreview preview(Map<String, dynamic> row) =>
       EventInvitePreview(
         eventId: row['event_id'] as String?,
@@ -51,7 +48,6 @@ abstract final class EventRows {
         memberCount: (row['member_count'] as num?)?.toInt() ?? 0,
       );
 
-  /// Parameters of create_event.
   static Map<String, dynamic> createParams(EventDraft draft) => {
     'p_title': draft.title,
     'p_description': draft.description,
@@ -60,7 +56,6 @@ abstract final class EventRows {
     'p_budget_per_person': draft.budgetPerPerson?.kurus,
   };
 
-  /// Columns the owner may update (see the grants in 0002_events.sql).
   static Map<String, dynamic> updateValues(EventDraft draft) => {
     'title': draft.title,
     'description': draft.description,

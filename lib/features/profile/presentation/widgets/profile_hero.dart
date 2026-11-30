@@ -13,9 +13,6 @@ import '../../../auth/domain/app_user.dart';
 import '../../../friends/presentation/friend_code.dart';
 import '../profile_strings.dart';
 
-/// The gradient band on top of the profile: avatar, name, e-mail,
-/// "Profili düzenle" and (with friends) the personal friend code. It
-/// continues the app bar's gradient.
 class ProfileHero extends ConsumerWidget {
   const ProfileHero({super.key, required this.user});
 
@@ -94,7 +91,6 @@ class ProfileHero extends ConsumerWidget {
                 AppSpacing.xs,
               ),
               decoration: BoxDecoration(
-                // Darkens the band, so white text only gains contrast.
                 color: Colors.black.withValues(alpha: 0.16),
                 borderRadius: AppRadii.tileRadius,
               ),
@@ -122,7 +118,6 @@ class ProfileHero extends ConsumerWidget {
   }
 }
 
-/// A large avatar with a white ring; [size] includes the ring.
 class RingedAvatar extends StatelessWidget {
   const RingedAvatar({
     super.key,
@@ -135,7 +130,6 @@ class RingedAvatar extends StatelessWidget {
 
   final AppUser user;
 
-  /// Not always the user's own: the edit screen previews a new photo.
   final String? avatarUrl;
   final double size;
 

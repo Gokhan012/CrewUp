@@ -4,8 +4,6 @@ import 'event_failure.dart';
 
 enum InviteCodeError { empty, invalidCharacters, wrongLength }
 
-/// Invite codes: [length] characters from [alphabet], which leaves out the
-/// look-alikes 0 O 1 I L. Case-insensitive.
 abstract final class InviteCode {
   static const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   static const length = 6;
@@ -17,7 +15,6 @@ abstract final class InviteCode {
     ),
   );
 
-  /// Generates codes until [isTaken] returns false.
   static String generateUnique(
     Random random,
     bool Function(String code) isTaken, {
@@ -30,14 +27,10 @@ abstract final class InviteCode {
     throw StateError('No free invite code after $maxAttempts attempts');
   }
 
-  /// Turns user input into a code: removes whitespace and uppercases ASCII
-  /// letters. Throws [InvalidInviteCode] if the result is not a valid code.
   static String normalize(String input) {
     final buffer = StringBuffer();
     for (final unit in input.codeUnits) {
       if (_isWhitespace(unit)) continue;
-      // ASCII only: never touch Turkish letters (ı, i, ş...) with
-      // toUpperCase; they are simply invalid here.
       final isLowerAscii = unit >= 0x61 && unit <= 0x7A;
       buffer.writeCharCode(isLowerAscii ? unit - 0x20 : unit);
     }

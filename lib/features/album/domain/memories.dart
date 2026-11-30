@@ -1,7 +1,5 @@
 import 'photo.dart';
 
-/// One story card on the home row: the photos one person added to one
-/// event recently.
 class PhotoStory {
   const PhotoStory({
     required this.eventId,
@@ -12,18 +10,13 @@ class PhotoStory {
   final String eventId;
   final String uploaderId;
 
-  /// Oldest first (viewing order); never empty.
   final List<Photo> photos;
 
   Photo get latest => photos.last;
 
-  /// Changes when new photos arrive, so a seen story becomes unseen again.
   String get key => '$eventId|$uploaderId|${latest.id}';
 }
 
-/// Story cards for the home "Anılar" row: one per (event, uploader) pair
-/// with photos from the last [window] before [now], newest pair first
-/// (by its latest photo), at most [limit].
 List<PhotoStory> recentStories(
   List<Photo> photos,
   DateTime now, {
@@ -51,7 +44,6 @@ List<PhotoStory> recentStories(
   return stories.take(limit).toList();
 }
 
-/// Photos of one event, newest first, for album grids and covers.
 List<Photo> newestFirst(Iterable<Photo> photos) =>
     photos.toList()..sort((a, b) => _oldestFirst(b, a));
 

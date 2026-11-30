@@ -27,8 +27,6 @@ import 'create_strings.dart';
 import 'create_wizard_controller.dart';
 import 'wizard_widgets.dart';
 
-/// Step 4 "Katılımcılar": the invite code, friends to invite (fake mode
-/// with the friends flag) and the expected head count.
 class PeopleStep extends ConsumerStatefulWidget {
   const PeopleStep({super.key, required this.showErrors});
 
@@ -142,7 +140,6 @@ class _PeopleStepState extends ConsumerState<PeopleStep> {
   }
 }
 
-/// My friends with a search field; tapping a row (de)selects them.
 class _FriendPicker extends ConsumerWidget {
   const _FriendPicker({required this.search, required this.chosen});
 
@@ -229,8 +226,6 @@ class _FriendPicker extends ConsumerWidget {
   }
 }
 
-/// Step 5 "Görevler ve bütçe": the task list (edit, reorder, remove, add)
-/// and the per-person budget with a live total.
 class TasksStep extends ConsumerStatefulWidget {
   const TasksStep({super.key, required this.showErrors});
 
@@ -485,7 +480,6 @@ class _TaskRow extends StatelessWidget {
   }
 }
 
-/// Adds or edits a wizard task with the TaskDraft rules; pops the draft.
 class TaskEditSheet extends StatefulWidget {
   const TaskEditSheet({super.key, this.initial});
 
@@ -594,7 +588,6 @@ class _TaskEditSheetState extends State<TaskEditSheet> {
   }
 }
 
-/// Step 6 "Özet": the preview and every part with a "Düzenle" shortcut.
 class SummaryStep extends ConsumerWidget {
   const SummaryStep({super.key});
 

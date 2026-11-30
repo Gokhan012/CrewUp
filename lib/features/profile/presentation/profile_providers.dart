@@ -12,8 +12,6 @@ final avatarPickerProvider = Provider<AvatarPicker>(
   (ref) => ImagePickerAvatarPicker(),
 );
 
-/// The visible stats with their counts. A source whose capability is off
-/// is never read.
 final profileStatsProvider =
     Provider.autoDispose<AsyncValue<Map<ProfileStat, int>>>((ref) {
       final can = ref.watch(capabilitiesProvider);
@@ -38,7 +36,6 @@ final profileStatsProvider =
       });
     });
 
-/// "Tekrar dene" of the stats row.
 void retryProfileStats(WidgetRef ref) {
   final can = ref.read(capabilitiesProvider);
   ref.invalidate(myEventsProvider);

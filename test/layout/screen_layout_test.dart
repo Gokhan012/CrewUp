@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:etkinlik_organizatoru/app/router.dart';
 import 'package:etkinlik_organizatoru/app/routes.dart';
+import 'package:etkinlik_organizatoru/core/capabilities.dart';
 import 'package:etkinlik_organizatoru/features/create/domain/create_wizard.dart';
 import 'package:etkinlik_organizatoru/features/create/presentation/create_strings.dart';
 import 'package:etkinlik_organizatoru/features/events/presentation/events_providers.dart';
@@ -11,6 +12,7 @@ import 'package:etkinlik_organizatoru/features/messages/domain/message.dart';
 import 'package:etkinlik_organizatoru/features/messages/presentation/messages_providers.dart';
 import 'package:etkinlik_organizatoru/features/messages/presentation/messages_strings.dart';
 import 'package:etkinlik_organizatoru/features/notifications/presentation/notification_strings.dart';
+import 'package:etkinlik_organizatoru/features/profile/presentation/profile_strings.dart';
 import 'package:etkinlik_organizatoru/features/search/presentation/search_strings.dart';
 import 'package:etkinlik_organizatoru/features/memory_stories/presentation/memory_stories_screen.dart';
 import 'package:etkinlik_organizatoru/features/auth/data/fake_auth_repository.dart';
@@ -27,19 +29,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
 
-// Every screen touched in the fake-mode polish step, on a small phone, a
-// large phone and a small phone with 1.3 text scale. Any overflow or other
-// FlutterError fails the test (flutter_test reports them as exceptions).
-// Only explicit pumps: pumpAndSettle never returns while a spinner or the
-// story timer runs.
-
-/// A saved session that never finishes loading.
 class _NeverReadStore extends InMemorySessionStore {
   @override
   Future<String?> readUserId() => Completer<String?>().future;
 }
 
-/// Pushes [location] and lets the screen load.
 Future<void> _open(WidgetTester tester, String location) async {
   ProviderScope.containerOf(tester.element(find.byType(Navigator).first))
       .read(routerProvider)
@@ -47,8 +41,6 @@ Future<void> _open(WidgetTester tester, String location) async {
   await pumpFrames(tester);
 }
 
-/// Scrolls the (lazy) "Arkadaşlarım" list until [finder] is built, then
-/// taps it.
 Future<void> _tapInFriends(WidgetTester t, Finder finder) async {
   await t.scrollUntilVisible(
     finder,
@@ -64,14 +56,12 @@ Future<void> _tapInFriends(WidgetTester t, Finder finder) async {
   await t.tap(finder);
 }
 
-/// Scrolls [finder] into view (small screens), then taps it.
 Future<void> _tapShown(WidgetTester t, Finder finder) async {
   await t.ensureVisible(finder);
   await pumpFrames(t, frames: 3);
   await t.tap(finder);
 }
 
-/// Gives Ece [n] more friends with long names ("long-0" ...).
 void _addLongNamedFriends(WidgetTester t, int n) {
   final container = ProviderScope.containerOf(
     t.element(find.byType(Navigator).first),
@@ -105,7 +95,6 @@ void main() {
       'notifications, Anılar chip',
       (t) async {
         await _open(t, AppRoutes.notifications);
-        // The chips scroll sideways on narrow screens.
         final chip = find.widgetWithText(
           ChoiceChip,
           NotificationStrings.memories,
@@ -155,7 +144,6 @@ void main() {
         expect(find.text(FriendsStrings.users), findsOneWidget);
       },
     ),
-    // Step 8f: the friends hub.
     for (final (section, name) in const [(1, 'requests'), (2, 'discover')])
       (
         'friends, $name',
@@ -244,7 +232,6 @@ void main() {
       },
     ),
     ('messages', (t) => _open(t, AppRoutes.messages)),
-    // Step 8l: the shared two-person chat.
     (
       'chat, long word and "Görüldü"',
       (t) async {
@@ -301,8 +288,6 @@ void main() {
         expect(find.text(CreateStrings.pickFriends), findsOneWidget);
       },
     ),
-    // Step 8d: every wizard step, filled from a template with a long
-    // title, two invited friends and a place.
     for (final step in WizardStep.values)
       (
         'wizard ${step.name}',
@@ -370,7 +355,6 @@ void main() {
         expect(find.byType(MemoryStoriesScreen), findsOneWidget);
       },
     ),
-    // Added in step 8c after the screenshot audit.
     ('login', (t) async => pumpFrames(t)),
     ('sign up', (t) => _open(t, AppRoutes.signUp)),
     (
@@ -389,16 +373,92 @@ void main() {
       'memory stories, not ready',
       (t) => _open(t, AppRoutes.eventMemoryStories('event-1')),
     ),
+    ('profile', (t) => _open(t, AppRoutes.profile)),
     (
-      'account sheet',
+      'profile, scrolled to the end',
       (t) async {
-        await t.tap(find.byTooltip(HomeStrings.account));
-        await pumpFrames(t);
+        await _open(t, AppRoutes.profile);
+        await t.ensureVisible(find.byKey(const ValueKey('profile-sign-out')));
+        await pumpFrames(t, frames: 3);
       },
     ),
+    ('profile, long name', (t) => _open(t, AppRoutes.profile)),
+    ('profile, loading', (t) => _open(t, AppRoutes.profile)),
+    ('profile, failed', (t) => _open(t, AppRoutes.profile)),
+    ('profile, no events', (t) => _open(t, AppRoutes.profile)),
+    ('profile, Supabase flags', (t) => _open(t, AppRoutes.profile)),
+    (
+      'profile, sign-out dialog',
+      (t) async {
+        await _open(t, AppRoutes.profile);
+        await _tapShown(t, find.byKey(const ValueKey('profile-sign-out')));
+        await pumpFrames(t);
+        expect(find.text(ProfileStrings.signOutTitle), findsOne);
+      },
+    ),
+    (
+      'profile, user switcher',
+      (t) async {
+        await _open(t, AppRoutes.profile);
+        await _tapShown(t, find.byKey(const ValueKey('profile-tile-switch')));
+        await pumpFrames(t);
+        expect(find.byKey(const ValueKey('switch-user-2')), findsOne);
+      },
+    ),
+    (
+      'profile, friend code sheet',
+      (t) async {
+        await _open(t, AppRoutes.profile);
+        await _tapShown(t, find.byKey(const ValueKey('profile-tile-code')));
+        await pumpFrames(t);
+        expect(find.byKey(const ValueKey('my-friend-code')), findsOne);
+      },
+    ),
+    ('profile tasks', (t) => _open(t, AppRoutes.profileTasks)),
+    ('profile blocked', (t) => _open(t, AppRoutes.profileBlocked)),
+    ('edit profile', (t) => _open(t, AppRoutes.editProfile)),
+    (
+      'edit profile, too long',
+      (t) async {
+        await _open(t, AppRoutes.editProfile);
+        await t.enterText(find.byKey(const ValueKey('edit-name')), 'a' * 130);
+        await pumpFrames(t, frames: 3);
+        expect(find.text('130/100'), findsOne);
+      },
+    ),
+    (
+      'edit profile, discard dialog',
+      (t) async {
+        await _open(t, AppRoutes.editProfile);
+        await t.enterText(find.byKey(const ValueKey('edit-name')), 'Ece');
+        await pumpFrames(t, frames: 3);
+        await t.binding.handlePopRoute();
+        await pumpFrames(t);
+        expect(find.text(ProfileStrings.discardTitle), findsOne);
+      },
+    ),
+    (
+      'edit profile, photo sheet',
+      (t) async {
+        await _open(t, AppRoutes.editProfile);
+        await _tapShown(t, find.byKey(const ValueKey('edit-photo')));
+        await pumpFrames(t);
+        expect(find.text(ProfileStrings.fromGallery), findsOne);
+      },
+    ),
+    ('change password', (t) => _open(t, AppRoutes.changePassword)),
+    (
+      'change password, errors',
+      (t) async {
+        await _open(t, AppRoutes.changePassword);
+        await _tapShown(t, find.byKey(const ValueKey('password-save')));
+        await pumpFrames(t);
+        expect(find.text(AuthStrings.passwordRequired), findsOne);
+      },
+    ),
+    ('about', (t) => _open(t, AppRoutes.about)),
     ('summary', (t) => _open(t, AppRoutes.eventSummary('event-5'))),
     ('album', (t) => _open(t, AppRoutes.eventAlbum('event-1'))),
-    // Step 8j: the "Öne Çıkanlar" screens.
     ('calendar', (t) => _open(t, AppRoutes.calendar)),
     (
       'calendar, day with an event',
@@ -416,7 +476,6 @@ void main() {
     ('my balances', (t) => _open(t, AppRoutes.myBalances)),
     ('pending polls', (t) => _open(t, AppRoutes.pendingPolls)),
     ('my memories', (t) => _open(t, AppRoutes.myMemories)),
-    // Step 8j: sign-in persistence.
     (
       'splash',
       (t) async {
@@ -449,12 +508,27 @@ void main() {
       for (final (name, open) in screens) {
         testWidgets(name, (tester) async {
           final signedOut = name == 'login' || name == 'sign up';
+          final backend = TestBackend(
+            sessions: name == 'splash' ? _NeverReadStore() : null,
+          );
+          if (name.contains('long name')) {
+            final ece = backend.store.accountById('user-1')!;
+            backend.store.update(
+              FakeAccount(
+                AppUser(
+                  id: ece.user.id,
+                  fullName:
+                      'Ayşegül Karaosmanoğlu Büyükşahinoğulları '
+                      'Abdurrahmanoğulları',
+                  email: ece.user.email,
+                ),
+                ece.password,
+              ),
+            );
+          }
           await pumpTestApp(
             tester,
-            // The saved session is never read: the splash stays.
-            backend: name == 'splash'
-                ? TestBackend(sessions: _NeverReadStore())
-                : null,
+            backend: backend,
             signedInAs: signedOut
                 ? null
                 : name.contains('Berk')
@@ -463,6 +537,14 @@ void main() {
                 ? 'mert@ornek.com'
                 : 'ece@ornek.com',
             overrides: [
+              if (name.contains('Supabase'))
+                capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
+              if (name.contains('no events'))
+                myEventsProvider.overrideWith((ref) => Stream.value(const [])),
+              if (name.contains('failed'))
+                myEventsProvider.overrideWith(
+                  (ref) => Stream.error(Exception('x')),
+                ),
               if (name.contains('loading'))
                 myEventsProvider.overrideWith(
                   (ref) => StreamController<Never>().stream,
@@ -474,7 +556,6 @@ void main() {
           );
           await open(tester);
           expect(tester.takeException(), isNull);
-          // Leave the screen so running timers (story) end with the test.
           await tester.pumpWidget(const SizedBox());
         });
       }

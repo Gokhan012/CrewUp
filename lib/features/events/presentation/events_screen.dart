@@ -17,7 +17,6 @@ import 'events_strings.dart';
 import '../../profile/presentation/widgets/profile_action.dart';
 import 'widgets/event_widgets.dart';
 
-/// "Etkinlikler" tab: all my events with filter chips.
 class EventsScreen extends ConsumerStatefulWidget {
   const EventsScreen({super.key});
 
@@ -32,7 +31,6 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
     EventsFilter.joined => EventsStrings.filterJoined,
   };
 
-  /// Planned before finished (effective status), then upcoming order.
   static int Function(MyEvent, MyEvent) _compare(DateTime now) => (a, b) {
     final byStatus = a.event
         .effectiveStatus(now)
@@ -45,7 +43,6 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
   Widget build(BuildContext context) {
     final events = ref.watch(myEventsProvider);
     final filter = ref.watch(eventsFilterProvider);
-    // Too narrow for the title, the button's label and the avatar.
     final narrow =
         MediaQuery.sizeOf(context).width /
             MediaQuery.textScalerOf(context).scale(1) <
@@ -89,7 +86,6 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                   )
                   .toList()
                 ..sort(_compare(ref.watch(clockProvider)()));
-          // Built lazily: the list can get long.
           return ListView.builder(
             key: const PageStorageKey('events-list'),
             padding: EdgeInsets.fromLTRB(

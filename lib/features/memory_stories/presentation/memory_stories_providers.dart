@@ -11,11 +11,8 @@ import '../../poll/presentation/poll_providers.dart';
 import '../../tasks/presentation/tasks_providers.dart';
 import '../domain/memory_stories_stats.dart';
 
-/// Entrance animations of the cards (fade, slide, count-up). Tests turn
-/// them off.
 final memoryStoryAnimationsProvider = Provider<bool>((ref) => true);
 
-/// A rendered card: PNG bytes and the file name to share it under.
 class MemoryStoryImage {
   const MemoryStoryImage(this.file, this.name);
 
@@ -23,23 +20,18 @@ class MemoryStoryImage {
   final String name;
 }
 
-/// Shares exported cards in one share sheet. Tests replace it to inspect
-/// the images.
 final memoryStorySharerProvider =
     Provider<Future<void> Function(List<MemoryStoryImage>)>(
       (ref) => (images) async {
         await SharePlus.instance.share(
           ShareParams(
             files: [for (final i in images) i.file],
-            // XFile.fromData keeps no name on Android; share_plus writes the
-            // bytes to a temporary file with this name.
             fileNameOverrides: [for (final i in images) i.name],
           ),
         );
       },
     );
 
-/// The event's memory stories, or null while any of its data is loading.
 final memoryStoriesStatsProvider = Provider.autoDispose
     .family<MemoryStoriesStats?, String>((ref, eventId) {
       final event = ref.watch(eventProvider(eventId)).value;
@@ -60,7 +52,6 @@ final memoryStoriesStatsProvider = Provider.autoDispose
           photos == null) {
         return null;
       }
-      // Everyone who appears on a card: members, payers, uploaders.
       final ids = {
         for (final m in members) m.userId,
         for (final e in expenses) e.expense.payerId,
@@ -85,8 +76,6 @@ final memoryStoriesStatsProvider = Provider.autoDispose
       );
     });
 
-/// The data [memoryStoriesStatsProvider] is built from (profiles aside,
-/// which only add names).
 List<ProviderListenable<AsyncValue<Object?>>> _memoryStorySources(
   String eventId,
 ) => [
@@ -100,8 +89,6 @@ List<ProviderListenable<AsyncValue<Object?>>> _memoryStorySources(
   eventPhotosProvider(eventId),
 ];
 
-/// True when some of the event's data failed to load: the stats then stay
-/// null, which alone would look like endless loading.
 final memoryStoriesFailedProvider = Provider.autoDispose.family<bool, String>(
   (ref, eventId) =>
       _memoryStorySources(eventId)
@@ -109,7 +96,6 @@ final memoryStoriesFailedProvider = Provider.autoDispose.family<bool, String>(
           .any((v) => v.hasError && !v.hasValue),
 );
 
-/// "Tekrar dene": reloads every source of the event's memory stories.
 void retryMemoryStories(WidgetRef ref, String eventId) {
   for (final source in _memoryStorySources(eventId)) {
     ref.invalidate(source as ProviderOrFamily);

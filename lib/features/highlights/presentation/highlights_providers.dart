@@ -11,8 +11,6 @@ import '../domain/my_balances.dart';
 import '../domain/my_tasks.dart';
 import '../domain/pending_polls.dart';
 
-/// [read] for every id, combined: an error if any failed, loading while
-/// any is loading, else the values by id.
 AsyncValue<Map<String, T>> _perEvent<T>(
   Iterable<String> ids,
   AsyncValue<T> Function(String id) read,
@@ -33,7 +31,6 @@ AsyncValue<Map<String, T>> _perEvent<T>(
   return loading ? const AsyncLoading() : AsyncData(values);
 }
 
-/// Runs [build] with my events and user id once both are there.
 AsyncValue<R> _withMyEvents<R>(
   Ref ref,
   AsyncValue<R> Function(List<MyEvent> events, String userId) build,
@@ -47,7 +44,6 @@ AsyncValue<R> _withMyEvents<R>(
   return build(events.requireValue, userId);
 }
 
-/// "Görevlerim": tasks assigned to me across my events.
 final myTasksProvider = Provider.autoDispose<AsyncValue<List<EventTasks>>>(
   (ref) => _withMyEvents(ref, (events, userId) {
     final tasks = _perEvent([
@@ -60,12 +56,10 @@ final myTasksProvider = Provider.autoDispose<AsyncValue<List<EventTasks>>>(
   }),
 );
 
-/// "Oylamalar": open polls waiting for my vote.
 final pendingPollsProvider =
     Provider.autoDispose<AsyncValue<List<PendingPoll>>>(
       (ref) => _withMyEvents(ref, (events, userId) {
         final now = ref.watch(clockProvider)();
-        // Only events whose poll is open need their votes.
         final ids = [
           for (final e in events)
             if (hasOpenPoll(e, now)) e.event.id,
@@ -93,10 +87,8 @@ final pendingPollsProvider =
       }),
     );
 
-/// "Hesaplarım": my balances and payments across my events.
 final myBalancesProvider = Provider.autoDispose<AsyncValue<MyBalances>>(
   (ref) => _withMyEvents(ref, (events, userId) {
-    // Pending invitees have no part in the money yet.
     final ids = [
       for (final e in events)
         if (e.membership.rsvp != Rsvp.pending) e.event.id,

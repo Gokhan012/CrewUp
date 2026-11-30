@@ -31,7 +31,6 @@ import '../../highlights/presentation/highlights_strings.dart';
 import '../../profile/presentation/widgets/profile_action.dart';
 import 'home_strings.dart';
 
-/// "Ana Sayfa" as in 03-ana-sayfa.png (without "Anılar" until the album).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -49,18 +48,13 @@ class HomeScreen extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
     final greeting = HomeStrings.greeting(dayPartOf(now));
 
-    // The content scrolls behind the floating bottom navigation and ends
-    // above it.
     return SafeArea(
       bottom: false,
-      // Not a ListView, so every section is built (also in tests).
       child: SingleChildScrollView(
         padding: EdgeInsets.only(bottom: AppSpacing.scrollBottom(context)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Full width: the header applies the screen padding itself
-            // (the same on both sides).
             AppHeader(
               key: HomeScreen.headerKey,
               leading: const AppLogo(
@@ -227,7 +221,6 @@ class _InviteCardState extends ConsumerState<_InviteCard> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      // On success the stream drops this invite and the card disappears.
       await ref
           .read(eventRepositoryProvider)
           .setRsvp(
@@ -287,8 +280,6 @@ class _InviteCardState extends ConsumerState<_InviteCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              // Each button takes at most half the row when space is
-              // short; otherwise its natural size.
               Flexible(
                 child: OutlinedButton.icon(
                   onPressed: _busy ? null : () => _answer(Rsvp.no),
@@ -322,7 +313,6 @@ class _InviteCardState extends ConsumerState<_InviteCard> {
   }
 }
 
-/// Small gradient pill button ("Katıl").
 class _GradientPill extends StatelessWidget {
   const _GradientPill({
     required this.icon,
@@ -423,8 +413,6 @@ class _UpcomingSection extends StatelessWidget {
   }
 }
 
-/// "Öne Çıkanlar": shortcuts to cross-event views. A tile whose feature is
-/// off (Supabase mode, see [Capabilities]) is left out.
 class _HighlightsSection extends ConsumerWidget {
   const _HighlightsSection();
 

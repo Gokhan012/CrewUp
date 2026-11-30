@@ -1,5 +1,3 @@
-/// A candidate start time of an event. Maps 1:1 to a row of the future
-/// `time_options` table (id, event_id, starts_at, created_by, created_at).
 class TimeOption {
   TimeOption({
     required this.id,
@@ -12,12 +10,10 @@ class TimeOption {
   final String id;
   final String eventId;
 
-  /// Local time, minute precision.
   final DateTime startsAt;
   final String createdBy;
   final DateTime createdAt;
 
-  /// Drops seconds and smaller units.
   static DateTime toMinute(DateTime t) =>
       DateTime(t.year, t.month, t.day, t.hour, t.minute);
 
@@ -37,8 +33,6 @@ class TimeOption {
   String toString() => 'TimeOption($id, $startsAt)';
 }
 
-/// A member's approval of an option. Maps 1:1 to a row of the future
-/// `time_votes` table (option_id, user_id, created_at).
 class TimeVote {
   const TimeVote({
     required this.optionId,

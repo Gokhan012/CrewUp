@@ -10,7 +10,6 @@ enum NotificationType {
   photosAdded,
 }
 
-/// Filter chips: "Etkinlikler" and "Anılar".
 enum NotificationGroup { events, memories }
 
 extension NotificationTypeGroup on NotificationType {
@@ -19,31 +18,22 @@ extension NotificationTypeGroup on NotificationType {
       : NotificationGroup.events;
 }
 
-/// Keys of [AppNotification.params].
 abstract final class NotificationParams {
-  /// Rsvp name: yes, maybe, no.
   static const rsvp = 'rsvp';
 
-  /// Chosen time, ISO-8601 local.
   static const time = 'time';
   static const taskTitle = 'taskTitle';
   static const expenseTitle = 'expenseTitle';
 
-  /// Kuruş.
   static const amount = 'amount';
   static const fromUserId = 'fromUserId';
   static const toUserId = 'toUserId';
 
-  /// Number of photos in one upload.
   static const count = 'count';
 
-  /// Comma-separated ids of the uploaded photos.
   static const photoIds = 'photoIds';
 }
 
-/// An in-app notification. Maps 1:1 to a row of the future `notifications`
-/// table (id, recipient_id, event_id, type, actor_id, params jsonb,
-/// created_at, read_at). [params] holds only strings and ints.
 class AppNotification {
   const AppNotification({
     required this.id,
@@ -87,8 +77,6 @@ class AppNotification {
 
 enum NotificationDay { today, yesterday, thisWeek, older }
 
-/// Day group of [time] relative to [now]: same calendar day, the day
-/// before, the last 7 days, or older. Future times count as today.
 NotificationDay notificationDay(DateTime time, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   if (!time.isBefore(today)) return NotificationDay.today;
@@ -99,8 +87,6 @@ NotificationDay notificationDay(DateTime time, DateTime now) {
   return NotificationDay.older;
 }
 
-/// Notifications grouped by day (in day order), newest first inside a
-/// group; empty groups are left out.
 List<(NotificationDay, List<AppNotification>)> groupByDay(
   List<AppNotification> notifications,
   DateTime now,

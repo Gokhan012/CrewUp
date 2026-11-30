@@ -14,10 +14,10 @@ import 'package:etkinlik_organizatoru/features/expenses/domain/expense_failure.d
 import 'package:etkinlik_organizatoru/features/expenses/domain/settle_up.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const ece = 'user-1'; // owner
-const mert = 'user-2'; // yes
-const selin = 'user-3'; // no
-const berk = 'user-4'; // not a member
+const ece = 'user-1';
+const mert = 'user-2';
+const selin = 'user-3';
+const berk = 'user-4';
 
 final now = DateTime(2026, 11, 23, 10);
 
@@ -84,7 +84,6 @@ void main() {
         (mert, 3333),
         (selin, 3333),
       ]);
-      // A member who said "no" may still be a participant.
       expect(repo.balanceOf(event.id, selin), const Money(-3333));
     });
 

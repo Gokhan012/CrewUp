@@ -1,7 +1,5 @@
 import '../domain/time_option.dart';
 
-/// Pure row -> model mapping for `time_options` and `time_votes`.
-/// Timestamps arrive in UTC and become local.
 abstract final class PollRows {
   static DateTime _time(Object? value) =>
       DateTime.parse(value as String).toLocal();

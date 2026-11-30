@@ -1,8 +1,6 @@
 import '../domain/app_user.dart';
 import 'fake_auth_seed.dart';
 
-/// In-memory accounts shared by the fake auth, profile and event
-/// repositories (like the `auth.users` / `profiles` tables of the backend).
 class FakeUserStore {
   FakeUserStore([List<FakeAccount> accounts = fakeAllAccounts])
     : _accounts = [...accounts];
@@ -25,13 +23,11 @@ class FakeUserStore {
     return null;
   }
 
-  /// Replaces the account with the same user id, keeping its place.
   void update(FakeAccount account) {
     final i = _accounts.indexWhere((a) => a.user.id == account.user.id);
     if (i >= 0) _accounts[i] = account;
   }
 
-  /// Every account's user, in store order.
   List<AppUser> get users => [for (final a in _accounts) a.user];
 
   AppUser? byId(String id) => accountById(id)?.user;

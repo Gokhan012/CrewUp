@@ -6,11 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../domain/poll.dart';
 import '../domain/poll_failure.dart';
 
-/// Maps backend errors to [PollFailure]s. The SQL functions raise these
-/// stable codes (keep in sync with the list in 0003_poll.sql):
-///   NOT_AUTHENTICATED, EVENT_NOT_FOUND, OPTION_NOT_FOUND, NOT_OWNER,
-///   NOT_MEMBER, POLL_CLOSED, INVALID_TIME, DUPLICATE_OPTION,
-///   TOO_MANY_OPTIONS.
 PollFailure mapPollError(Object error) {
   if (error is PollFailure) return error;
   if (error is PostgrestException) {
@@ -29,11 +24,9 @@ PollFailure mapPollError(Object error) {
         return const InvalidTimeOption(TimeOptionError.duplicate);
       case 'TOO_MANY_OPTIONS':
         return const InvalidTimeOption(TimeOptionError.tooMany);
-      // A signed-out user never reaches the poll screen.
       case 'NOT_AUTHENTICATED':
         return UnknownPollFailure(error);
     }
-    // .single() found no row (deleted or not visible under RLS).
     if (error.code == 'PGRST116') return const PollItemNotFound();
   }
   if (error is SocketException ||

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  // Placeholder values only; the real ones live in env.json.
   const url = 'https://example.supabase.co';
   const key = 'sb_publishable_test';
 

@@ -7,7 +7,6 @@ import '../data/fake_expense_repository.dart';
 import '../domain/expense.dart';
 import '../domain/settle_up.dart';
 
-/// The expenses backend. The Supabase step replaces the fake here.
 final expenseRepositoryProvider = Provider<ExpenseRepository>((ref) {
   final repository = FakeExpenseRepository(
     events: ref.watch(fakeEventRepositoryProvider),
@@ -28,8 +27,6 @@ final settlementsProvider = StreamProvider.autoDispose
           ref.watch(expenseRepositoryProvider).watchSettlements(eventId),
     );
 
-/// Balances of every member (and anyone in the data), or null while
-/// loading or on error.
 final eventBalancesProvider = Provider.autoDispose
     .family<Map<String, Money>?, String>((ref, eventId) {
       final members = ref.watch(eventMembersProvider(eventId)).value;

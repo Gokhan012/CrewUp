@@ -3,9 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../motion.dart';
 
-/// Shrinks [child] to 97% while a pointer is down on it (100 ms), as tap
-/// feedback on primary cards and buttons. It only listens: taps still go
-/// to the child's own InkWell. Nothing moves with reduced motion.
 class PressScale extends StatefulWidget {
   const PressScale({super.key, required this.child, this.enabled = true});
 

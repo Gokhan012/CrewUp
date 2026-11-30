@@ -4,8 +4,6 @@ import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../core_strings.dart';
 
-/// [ErrorState] for the dark full-screen viewers (photos, memory
-/// stories): white text and a white outlined "Tekrar dene".
 class ViewerErrorState extends StatelessWidget {
   const ViewerErrorState({
     super.key,

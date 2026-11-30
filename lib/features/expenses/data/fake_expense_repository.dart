@@ -15,9 +15,6 @@ import '../domain/settle_up.dart';
 import 'expense_repository.dart';
 import 'fake_expense_seed.dart';
 
-/// In-memory [ExpenseRepository] that enforces the same rules as the
-/// backend. Reads events, memberships and the clock from [events], and
-/// blocks leaving an event with a non-zero balance.
 class FakeExpenseRepository implements ExpenseRepository {
   FakeExpenseRepository({
     required this.events,
@@ -39,7 +36,6 @@ class FakeExpenseRepository implements ExpenseRepository {
 
   final FakeEventRepository events;
 
-  /// Artificial latency on every write, so loading states are visible.
   final Duration delay;
 
   final List<Expense> _expenses = [];
@@ -48,7 +44,6 @@ class FakeExpenseRepository implements ExpenseRepository {
   final _changes = StreamController<void>.broadcast();
   int _nextId = 1;
 
-  /// The user's balance in the event (backend: a view / SQL function).
   Money balanceOf(String eventId, String userId) => computeBalances(
     memberIds: [userId],
     expenses: _withShares(eventId),
@@ -205,9 +200,6 @@ class FakeExpenseRepository implements ExpenseRepository {
 
   void dispose() => _changes.close();
 
-  // --- helpers ---
-
-  /// Emits [read]'s current value on listen and after every change.
   Stream<T> _watch<T>(T Function() read) =>
       watchChanges([_changes.stream], read);
 

@@ -13,10 +13,10 @@ import 'package:etkinlik_organizatoru/features/tasks/domain/task_templates.dart'
 import 'package:etkinlik_organizatoru/features/tasks/domain/task_warnings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const ece = 'user-1'; // owner
-const mert = 'user-2'; // member, yes
-const selin = 'user-3'; // member, no
-const berk = 'user-4'; // not a member
+const ece = 'user-1';
+const mert = 'user-2';
+const selin = 'user-3';
+const berk = 'user-4';
 
 final now = DateTime(2026, 11, 23, 10);
 
@@ -243,7 +243,6 @@ void main() {
         );
       }
 
-      // Applying it again adds nothing.
       expect(
         await tasks.addTasksFromTemplate(event.id, template, userId: ece),
         isEmpty,

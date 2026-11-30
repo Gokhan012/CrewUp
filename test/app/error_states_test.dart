@@ -15,12 +15,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
 
-// Each screen that used to show endless loading or a blank page when a
-// provider failed: now an error with "Tekrar dene", and the retry
-// rebuilds the provider. The failure is a StateError, which Riverpod does
-// not retry on its own, so only the button can bring the data back.
-
-/// The first listen fails; later ones get the real data.
 class _FailFirst {
   int calls = 0;
 
@@ -135,7 +129,6 @@ void main() {
     await pushRouteNoSettle(tester, AppRoutes.eventViewer('event-1'));
     await pumpFrames(tester);
     expect(find.byKey(const ValueKey('viewer-error')), findsOneWidget);
-    // The slide timer is stopped: the error stays instead of closing.
     await pumpFrames(tester, frames: 70);
     expect(find.byKey(const ValueKey('viewer-error')), findsOneWidget);
 

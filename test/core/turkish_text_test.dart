@@ -25,7 +25,6 @@ void main() {
       expect(normalizeTitle('mangal  kömürü!'), 'mangal kömürü');
       expect(normalizeTitle('  MANGAL KÖMÜRÜ. '), 'mangal kömürü');
       expect(normalizeTitle('İçecek'), normalizeTitle('içecek'));
-      // I → ı (not i); "ş" and "s" stay different letters.
       expect(normalizeTitle('ISIK'), 'ısık');
       expect(normalizeTitle('IŞIK'), normalizeTitle('ışık'));
       expect(normalizeTitle('Işık'), normalizeTitle('ışık'));

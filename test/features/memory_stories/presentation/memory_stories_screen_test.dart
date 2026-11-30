@@ -13,8 +13,6 @@ import '../../../helpers/test_app.dart';
 
 Finder _card(int i) => find.byKey(ValueKey('story-card-$i'));
 
-/// Opens the memory stories from the event detail without settling (the progress
-/// animation keeps running).
 Future<void> _openMemoryStories(WidgetTester tester) async {
   final button = find.text(MemoryStoriesStrings.watch);
   await tester.ensureVisible(button);
@@ -56,7 +54,6 @@ void main() {
     expect(_card(1), findsOneWidget);
     expect(find.text(MemoryStoriesStrings.timeHeadline), findsOneWidget);
 
-    // Tap right skips to the money card.
     final center = tester.getCenter(_card(1));
     await tester.tapAt(Offset(center.dx * 1.6, center.dy));
     await tester.pump();
@@ -79,7 +76,6 @@ void main() {
     await _openMemoryStories(tester);
 
     await tester.tap(find.text(MemoryStoriesStrings.share));
-    // Rendering and PNG encoding run in the engine: let real time pass.
     for (var i = 0; i < 50 && !shared.isCompleted; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
@@ -107,7 +103,6 @@ void main() {
   });
 
   testWidgets('home card for a recently finished event', (tester) async {
-    // Ev Partisi was marked finished 2 days ago.
     await pumpTestApp(tester, signedInAs: 'ece@ornek.com');
     expect(find.byKey(const ValueKey('stories-ready-event-5')), findsOneWidget);
     expect(
@@ -122,8 +117,6 @@ void main() {
   });
 
   testWidgets('no home card 14 days after finishing', (tester) async {
-    // 13 days later Ev Partisi finished 15 days ago; Belgrad Ormanı
-    // Pikniği (chosen time + 1 day passed) is the new one.
     await pumpTestApp(
       tester,
       backend: TestBackend(uiClockOffset: const Duration(days: 13)),

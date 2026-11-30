@@ -1,42 +1,24 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Motion constants of the app. Everything animated uses these, and
-/// [Motion.duration] turns them off when the system asks for reduced
-/// motion (MediaQuery.disableAnimations).
 abstract final class Motion {
   static const short = Duration(milliseconds: 150);
   static const medium = Duration(milliseconds: 250);
   static const long = Duration(milliseconds: 400);
 
-  /// Things that appear.
   static const enter = Curves.easeOutCubic;
 
-  /// Things that go away.
   static const exit = Curves.easeInCubic;
 
   static bool reduced(BuildContext context) =>
       MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
-  /// [value], or zero with reduced motion.
   static Duration duration(BuildContext context, Duration value) =>
       reduced(context) ? Duration.zero : value;
 }
 
-/// How a page enters.
-enum PageMotion {
-  /// Shared-axis style: fade with a slight slide from the right, while the
-  /// page below moves a little to the left (pushed screens).
-  push,
+enum PageMotion { push, fadeThrough, modal }
 
-  /// Fade out, then fade and scale in (top-level tab switches).
-  fadeThrough,
-
-  /// Slide up from the bottom (create event, story viewers).
-  modal,
-}
-
-/// The one page type every route in the router uses.
 class MotionPage<T> extends CustomTransitionPage<T> {
   MotionPage({
     required super.key,
@@ -54,7 +36,6 @@ class MotionPage<T> extends CustomTransitionPage<T> {
 
   final PageMotion motion;
 
-  /// How far a page below a pushed one moves left (fraction of its width).
   static const coveredShift = 0.04;
 
   static Duration _durationOf(PageMotion motion) =>
@@ -71,10 +52,6 @@ class MotionPage<T> extends CustomTransitionPage<T> {
       curve: Motion.enter,
       reverseCurve: Motion.exit,
     );
-    // The same page while another page is pushed on top of it: it slides
-    // a little to the left, and back on pop (the reverse of the push), so
-    // it doesn't just sit still underneath. Only page routes drive this
-    // (not sheets or dialogs). Modal pages stay put below others.
     if (motion != PageMotion.modal) {
       child = SlideTransition(
         position: Tween(begin: Offset.zero, end: const Offset(-coveredShift, 0))
@@ -100,8 +77,6 @@ class MotionPage<T> extends CustomTransitionPage<T> {
         ),
       ),
       PageMotion.fadeThrough => FadeTransition(
-        // The incoming page waits for the first 35% (the outgoing one
-        // fades out meanwhile), then fades and scales in.
         opacity: CurvedAnimation(
           parent: animation,
           curve: const Interval(0.35, 1, curve: Motion.enter),
@@ -123,7 +98,6 @@ class MotionPage<T> extends CustomTransitionPage<T> {
   }
 }
 
-/// A [GoRoute.pageBuilder] wrapping [build] in a [MotionPage].
 Page<void> Function(BuildContext, GoRouterState) motionPage(
   Widget Function(GoRouterState state) build, {
   PageMotion motion = PageMotion.push,

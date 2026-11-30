@@ -13,7 +13,6 @@ class SearchFilters {
     this.role = RoleFilter.all,
   });
 
-  /// Empty: every category.
   final Set<EventCategory> categories;
   final StatusFilter status;
   final RoleFilter role;
@@ -49,8 +48,6 @@ class SearchFilters {
       Object.hash(status, role, Object.hashAllUnordered(categories));
 }
 
-/// A search hit; [titleMatch] is the matching part of the title
-/// (start, end), null when the match is in the location or description.
 class SearchResult {
   const SearchResult(this.item, this.titleMatch);
 
@@ -58,11 +55,6 @@ class SearchResult {
   final (int, int)? titleMatch;
 }
 
-/// Searches my events by title, location and description: Turkish-aware
-/// case-insensitive substring match (İ/I/ı/i handled, no diacritic
-/// folding). Ranked: title prefix, title contains, location/description;
-/// ties by chosen time (soonest first, no time last), then title. An empty
-/// query lists every event that passes [filters].
 List<SearchResult> searchEvents(
   List<MyEvent> events,
   String query,

@@ -2,15 +2,11 @@ import '../../../core/money.dart';
 import '../domain/event.dart';
 import '../domain/event_member.dart';
 
-// Seeded users from fake_auth_seed.dart.
 const _ece = 'user-1';
 const _mert = 'user-2';
 const _selin = 'user-3';
 const _berk = 'user-4';
 
-/// Seed events relative to [now]. Every seeded user owns at least one event,
-/// said yes to one and has one pending invite. Events with a chosen time
-/// point at a poll option that fake_poll_seed.dart creates with that time.
 ({List<Event> events, List<EventMember> members}) fakeSeedEvents(DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   DateTime daysAgo(int days) => today.subtract(Duration(days: days));
@@ -74,7 +70,6 @@ const _berk = 'user-4';
       inviteCode: 'EVP3W8',
       createdAt: daysAgo(30),
       status: EventStatus.finished,
-      // Marked finished two days ago, so its memory stories are still "new".
       finishedAt: daysAgo(2),
       chosenOptionId: 'option-5-1',
       chosenTime: daysAgo(20).add(const Duration(hours: 21)),

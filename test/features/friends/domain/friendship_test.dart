@@ -78,7 +78,6 @@ void main() {
       expect(g.isBlocked('a', 'b'), isTrue);
       expect(g.isBlocked('b', 'a'), isTrue);
       expect(g.isBlocked('a', 'd'), isTrue);
-      // Twice is the same.
       expect(g.block('a', 'b', _t).blocks.length, g.blocks.length);
     });
 
@@ -96,7 +95,6 @@ void main() {
         throwsA(isA<FriendBlocked>()),
       );
       expect(() => g.block('a', 'a', _t), throwsA(isA<SelfFriendship>()));
-      // Not friends: no messages either.
       expect(const FriendGraph().canMessage('a', 'c'), isFalse);
     });
   });
@@ -106,15 +104,15 @@ void main() {
       _p('me', 'Arda'),
       _p('f1', 'Bora'),
       _p('f2', 'Cem'),
-      _p('z', 'Zeynep'), // 2 mutual
-      _p('e', 'Emre'), // 1 mutual, 0 shared
-      _p('c', 'Çağla'), // 1 mutual, 0 shared: before Emre by name
-      _p('d', 'Deniz'), // 1 mutual, 2 shared: first among the 1s
-      _p('s', 'Sema'), // 0 mutual, 1 shared
-      _p('x', 'Xavier'), // nothing in common: not suggested
-      _p('in', 'İnci'), // asked me: under requests, not here
-      _p('out', 'Oya'), // I asked: shown as requested
-      _p('bl', 'Burak'), // blocked
+      _p('z', 'Zeynep'),
+      _p('e', 'Emre'),
+      _p('c', 'Çağla'),
+      _p('d', 'Deniz'),
+      _p('s', 'Sema'),
+      _p('x', 'Xavier'),
+      _p('in', 'İnci'),
+      _p('out', 'Oya'),
+      _p('bl', 'Burak'),
     ];
     final graph =
         _friends([
@@ -153,7 +151,6 @@ void main() {
         graph: graph,
         sharedEvents: const {},
       ).first;
-      // A PublicProfile has no e-mail; the row shows name and counts.
       expect(s.profile, isA<PublicProfile>());
       expect(s.profile.fullName, 'Zeynep');
     });
@@ -179,7 +176,7 @@ void main() {
       expect(ids('ip'), ['a']);
       expect(ids('IŞIK'), ['a']);
       expect(ids('ılg'), ['b']);
-      expect(ids('ar'), isEmpty); // never me
+      expect(ids('ar'), isEmpty);
       final ipek = searchPeople(
         me: 'me',
         query: 'ipek',

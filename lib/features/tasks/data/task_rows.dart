@@ -1,7 +1,5 @@
 import '../domain/task.dart';
 
-/// Pure row <-> model mapping for `tasks`. Timestamps arrive in UTC and
-/// become local.
 abstract final class TaskRows {
   static DateTime? _time(Object? value) =>
       value == null ? null : DateTime.parse(value as String).toLocal();
@@ -24,8 +22,6 @@ abstract final class TaskRows {
     createdAt: _time(row['created_at'])!,
   );
 
-  /// Parameters of add_task (with p_event_id) and update_task (with
-  /// p_task_id).
   static Map<String, dynamic> draftParams(TaskDraft draft) => {
     'p_title': draft.title,
     'p_category': draft.category.name,

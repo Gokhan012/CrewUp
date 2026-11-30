@@ -19,8 +19,6 @@ import 'highlight_page.dart';
 import 'highlights_providers.dart';
 import 'highlights_strings.dart';
 
-/// "Hesaplarım": my balance in each event and the simplified payments
-/// that involve me; a payment opens the event's "Ödemeler" tab.
 class MyBalancesScreen extends ConsumerWidget {
   const MyBalancesScreen({super.key});
 

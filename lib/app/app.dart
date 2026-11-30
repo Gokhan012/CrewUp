@@ -16,7 +16,6 @@ class EtkinlikApp extends ConsumerWidget {
       title: CoreStrings.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      // Turkish only: system texts (copy/paste, pickers) follow this locale.
       locale: appLocale,
       supportedLocales: const [appLocale],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

@@ -8,14 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
 
-// Shadows cut into rectangles (step 8f): the test renderer does not blur
-// shadows, so this looks at the render tree instead of pixels. A shadow
-// must not be drawn by an Ink decoration (the Material's ink layer clips
-// it), and a shadowed box must not sit inside a clip (ClipRect/RRect/Oval/
-// Path, a clipping Material or PhysicalModel) that cuts its shadow. Use
-// AppCard: shadow outside, clip inside.
-
-/// The global rectangle the shadows of [box] paint into, or null.
 Rect? _shadowRect(RenderDecoratedBox box) {
   final decoration = box.decoration;
   if (decoration is! BoxDecoration) return null;
@@ -40,7 +32,6 @@ bool _clips(RenderObject o) => switch (o) {
   _ => false,
 };
 
-/// Every cut shadow in the current tree, described.
 List<String> shadowClipViolations(WidgetTester tester) {
   final problems = <String>[];
   for (final ink in tester.widgetList<Ink>(
@@ -150,7 +141,6 @@ void main() {
     });
   });
 
-  // Every screen with cards, as Ece (owner of the picnic, member of more).
   final screens = <(String, Future<void> Function(WidgetTester))>[
     ('home', (t) async {}),
     (
@@ -187,6 +177,17 @@ void main() {
     ('search', (t) => pushRoute(t, AppRoutes.search)),
     ('friend detail', (t) => pushRoute(t, AppRoutes.friend('user-2'))),
     ('blocked', (t) => pushRoute(t, AppRoutes.blockedUsers)),
+    ('profile', (t) => pushRoute(t, AppRoutes.profile)),
+    (
+      'profile, scrolled',
+      (t) async {
+        await pushRoute(t, AppRoutes.profile);
+        await t.ensureVisible(find.byKey(const ValueKey('profile-sign-out')));
+      },
+    ),
+    ('edit profile', (t) => pushRoute(t, AppRoutes.editProfile)),
+    ('change password', (t) => pushRoute(t, AppRoutes.changePassword)),
+    ('about', (t) => pushRoute(t, AppRoutes.about)),
     ('messages', (t) => pushRoute(t, AppRoutes.messages)),
     (
       'chat',

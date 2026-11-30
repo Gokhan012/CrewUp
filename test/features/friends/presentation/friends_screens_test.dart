@@ -22,10 +22,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
 
-// Seed (fake_social_store.dart): Ece is friends with Mert and Selin (both
-// in her group "Piknik ekibi"), Berk asked her, she asked Can; Mert's last
-// message to her is unread. Zeynep has two mutual friends with her.
-
 Finder _key(String key) => find.byKey(ValueKey(key));
 
 Finder _inRow(String key, Finder finder) =>
@@ -73,7 +69,6 @@ void main() {
     for (final key in ['friends-add', 'friends-menu']) {
       expect(_key(key), findsOneWidget, reason: key);
     }
-    // Messages have their own tab; request count on the section.
     expect(_key('friends-messages'), findsNothing);
     expect(find.text(FriendsStrings.myFriendsCount(2)), findsOneWidget);
     expect(_inRow('friends-section-1', find.text('1')), findsOneWidget);
@@ -93,14 +88,13 @@ void main() {
       _inRow('suggestion-user-5', find.text('Mert ve Selin ortak arkadaşın')),
       findsOneWidget,
     );
-    // Only name, avatar and mutual-friend info: no e-mail anywhere.
     expect(find.textContaining('@ornek.com'), findsNothing);
   });
 
   testWidgets('favorites are pinned on top', (tester) async {
     await _openFriends(tester);
     double top(String id) => tester.getTopLeft(_key('friend-$id')).dy;
-    expect(top('user-2'), lessThan(top('user-3'))); // Mert, Selin by name
+    expect(top('user-2'), lessThan(top('user-3')));
     await tapVisible(tester, _key('favorite-user-3'));
     expect(top('user-3'), lessThan(top('user-2')));
     await tapVisible(tester, _key('friends-filter-favorites'));
@@ -112,7 +106,6 @@ void main() {
     final b = await _openFriends(tester);
     await _section(tester, 1);
 
-    // Reddet, then "Geri al": the request stays.
     await tapVisible(
       tester,
       _inRow('incoming-user-4', find.text(FriendsStrings.decline)),
@@ -122,7 +115,6 @@ void main() {
     expect(_key('incoming-user-4'), findsOneWidget);
     expect(b.social.graph.incoming('user-1'), hasLength(1));
 
-    // İptal without undo: gone once the snack bar closes.
     await tapVisible(
       tester,
       _inRow('outgoing-user-8', find.text(FriendsStrings.cancel)),
@@ -130,7 +122,6 @@ void main() {
     expect(_key('outgoing-user-8'), findsNothing);
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
-    // The request is withdrawn after the snack bar has closed.
     await tester.pump();
     await tester.pumpAndSettle();
     expect(b.social.graph.outgoing('user-1'), isEmpty);
@@ -171,7 +162,6 @@ void main() {
       await send(code);
       expect(find.text(FriendsStrings.failure(failure)), findsOneWidget);
     }
-    // Zeynep's code, typed in lower case with a space.
     final zeynep = FriendCode.forUser('user-5');
     await send(
       '${zeynep.substring(0, 4).toLowerCase()} ${zeynep.substring(4)}',
@@ -196,7 +186,6 @@ void main() {
     });
     await _openFriends(tester, backend: backend);
     await tapVisible(tester, _key('invite-user-2'));
-    // Mert is already in the picnic: only the new event is offered.
     expect(_key('invite-event-event-1'), findsNothing);
     await tapVisible(tester, _key('invite-event-$bbq'));
     await tapVisible(tester, _key('invite-send'));
@@ -220,7 +209,6 @@ void main() {
     expect(groups.map((g) => g.name), ['Kahve ekibi', 'Piknik ekibi']);
     expect(groups.first.memberIds, ['user-2']);
 
-    // The wizard's friends step: one tap selects the whole group.
     await openWizardAt(tester, WizardStep.people, invites: const []);
     await tapVisible(tester, _key('pick-group-group-1'));
     expect(find.text(CreateStrings.chosenCount(2)), findsOneWidget);
@@ -284,7 +272,6 @@ void main() {
     await tapVisible(tester, find.text('Mert Kaya'));
     expect(_key('shared-event-1'), findsOneWidget);
     expect(_key('mutual-user-3'), findsOneWidget);
-    // A mutual friend who is my friend opens their page.
     await tapVisible(tester, _key('mutual-user-3'));
     expect(find.text('Selin Aydın'), findsWidgets);
     await tester.binding.handlePopRoute();
@@ -293,7 +280,6 @@ void main() {
     await tapVisible(tester, _key('detail-unfriend'));
     await _confirm(tester, FriendsStrings.unfriend);
     expect(b.social.graph.areFriends('user-1', 'user-2'), isFalse);
-    // Also out of the group.
     expect(b.social.graph.groupsOf('user-1').single.memberIds, ['user-3']);
   });
 
@@ -335,7 +321,6 @@ void main() {
     await _confirm(tester, FriendsStrings.unblock);
     expect(_key('blocked-user-3'), findsNothing);
     expect(find.text(FriendsStrings.noBlocked), findsOneWidget);
-    // The friendship does not come back.
     expect(b.social.graph.areFriends('user-1', 'user-3'), isFalse);
   });
 

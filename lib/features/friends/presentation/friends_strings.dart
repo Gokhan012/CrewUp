@@ -2,20 +2,17 @@ import '../domain/friend.dart';
 import '../domain/friend_groups.dart';
 import '../domain/friendship.dart';
 
-/// All user-visible strings of the friends tab.
 abstract final class FriendsStrings {
   static const title = 'Arkadaşlar';
   static const addFriend = 'Arkadaş ekle';
   static const moreActions = 'Diğer işlemler';
   static const blockedList = 'Engellenenler';
 
-  // Sections.
   static const myFriends = 'Arkadaşlarım';
   static const requests = 'İstekler';
   static const discover = 'Keşfet';
   static String myFriendsCount(int n) => '$myFriends ($n)';
 
-  // Arkadaşlarım.
   static const searchHint = 'Arkadaşlarında ara';
   static const clearSearch = 'Aramayı temizle';
   static String filter(FriendFilter filter) => switch (filter) {
@@ -46,7 +43,6 @@ abstract final class FriendsStrings {
   static const inviteToEvent = 'Etkinliğe davet et';
   static const planEvent = 'Etkinlik planla';
 
-  // Gruplar.
   static const groups = 'Gruplar';
   static const newGroup = 'Yeni grup';
   static const editGroup = 'Grubu düzenle';
@@ -68,7 +64,6 @@ abstract final class FriendsStrings {
   static const groupDeleted = 'Grup silindi.';
   static const pickByGroup = 'Gruba göre seç';
 
-  // İstekler.
   static const incoming = 'Sana gelen';
   static const outgoing = 'Gönderdiğin';
   static const accept = 'Kabul';
@@ -79,7 +74,6 @@ abstract final class FriendsStrings {
   static const cancelled = 'İstek geri çekildi.';
   static const undo = 'Geri al';
 
-  // Keşfet.
   static const suggestions = 'Tanıyor olabileceğin kişiler';
   static const noSuggestions = 'Şimdilik öneri yok.';
   static const add = 'Ekle';
@@ -90,8 +84,6 @@ abstract final class FriendsStrings {
   static const friendLabel = 'Arkadaşın';
   static const reply = 'Yanıtla';
 
-  /// "Selin ortak arkadaşın", "Selin ve Mert ortak arkadaşın",
-  /// "Selin ve 2 kişi daha ortak arkadaşın", or the shared event.
   static String reason(Suggestion s) {
     final names = s.mutualNames;
     if (names.isNotEmpty) {
@@ -109,7 +101,6 @@ abstract final class FriendsStrings {
     return sharedCount(s.sharedEvents);
   }
 
-  // Arkadaş ekle.
   static const byName = 'İsimle ara';
   static const byNameHint = 'Ad soyad';
   static const myCode = 'Arkadaş kodun';
@@ -134,7 +125,6 @@ abstract final class FriendsStrings {
       'oylaması, kim ne getiriyor, masraf paylaşımı ve fotoğraflar tek '
       'yerde. Uygulamayı kurunca arkadaş kodum: ${FriendCode.display(code)}';
 
-  // Detail.
   static const sendMessage = message;
   static const sharedEvents = 'Ortak etkinlikler';
   static const noSharedEvents = 'Henüz ortak bir etkinliğiniz yok.';
@@ -150,7 +140,6 @@ abstract final class FriendsStrings {
       'Kaydedilmemiş bir taslağın var. Yeni plan başlatırsan taslak silinir.';
   static const replacePlan = 'Yeni başlat';
 
-  // Etkinliğe davet et.
   static const inviteTitle = 'Etkinliğe davet et';
   static String inviteBody(String name) =>
       'Hangi etkinliklerine davet edeceksin? $name, cevabı beklenen üye '
@@ -163,7 +152,6 @@ abstract final class FriendsStrings {
   static String inviteFailed(String title, String reason) => '$title: $reason';
   static const close = 'Kapat';
 
-  // Engellenenler.
   static const noBlocked = 'Engellediğin kimse yok.';
   static const unblock = 'Engeli kaldır';
   static String unblockTitle(String name) => '$name engeli kaldırılsın mı?';

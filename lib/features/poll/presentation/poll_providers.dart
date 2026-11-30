@@ -9,7 +9,6 @@ import '../data/poll_repository.dart';
 import '../data/supabase_poll_repository.dart';
 import '../domain/time_option.dart';
 
-/// The poll backend: Supabase in Supabase mode, the fake otherwise.
 final pollRepositoryProvider = Provider<PollRepository>((ref) {
   if (ref.watch(appConfigProvider).isSupabase) {
     return SupabasePollRepository(Supabase.instance.client);

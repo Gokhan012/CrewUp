@@ -3,7 +3,6 @@ import '../../events/domain/event.dart';
 import 'friend_groups.dart';
 import 'friendship.dart';
 
-/// An accepted friend as the friends tab shows them.
 class Friend {
   const Friend({
     required this.profile,
@@ -15,20 +14,15 @@ class Friend {
 
   final PublicProfile profile;
 
-  /// Starred: pinned on top of "Arkadaşlarım".
   final bool favorite;
 
-  /// Title of our most recent shared event ("Son: Ev Partisi").
   final String? lastSharedEventTitle;
 
-  /// Events we are both members of, in the order of my event list.
   final List<String> sharedEventIds;
 
-  /// Friends we have in common, by name.
   final List<PublicProfile> mutualFriends;
 }
 
-/// A pending request with the other person's limited profile.
 class FriendRequest {
   const FriendRequest({required this.profile, required this.sentAt});
 
@@ -36,8 +30,6 @@ class FriendRequest {
   final DateTime sentAt;
 }
 
-/// "Tanıyor olabileceğin kişiler": only the name/avatar ([profile]) and
-/// counts are shown, never other details.
 class Suggestion {
   const Suggestion({
     required this.profile,
@@ -52,21 +44,15 @@ class Suggestion {
   final int mutualFriends;
   final int sharedEvents;
 
-  /// First names of the mutual friends, Turkish order (for the reason
-  /// line: "Selin ve 2 kişi daha ortak arkadaşın").
   final List<String> mutualNames;
 
-  /// A shared event's title when there is no mutual friend ("Ev Partisi
-  /// etkinliğinde birliktesiniz").
   final String? sharedEventTitle;
 
-  /// I already sent a request ("İstek gönderildi", can be undone).
   final bool requested;
 }
 
 enum Relation { none, friend, outgoing, incoming }
 
-/// A "Kullanıcı ara" result.
 class UserMatch {
   const UserMatch({
     required this.profile,
@@ -79,7 +65,6 @@ class UserMatch {
   final Relation relation;
 }
 
-/// Someone I blocked ("Engellenenler").
 class BlockedUser {
   const BlockedUser({required this.profile, required this.since});
 
@@ -87,7 +72,6 @@ class BlockedUser {
   final DateTime since;
 }
 
-/// Everything the friends tab shows for one user.
 class FriendsOverview {
   const FriendsOverview({
     this.friends = const [],
@@ -99,17 +83,14 @@ class FriendsOverview {
     this.hiddenSuggestions = 0,
   });
 
-  /// Favorites first, then by name ([sortFriends]).
   final List<Friend> friends;
   final List<FriendRequest> incoming;
   final List<FriendRequest> outgoing;
   final List<Suggestion> suggestions;
 
-  /// My groups, by name.
   final List<FriendGroup> groups;
   final List<BlockedUser> blocked;
 
-  /// How many suggestions I hid ("Gizlenenleri göster").
   final int hiddenSuggestions;
 
   Friend? friend(String userId) {
@@ -123,13 +104,6 @@ class FriendsOverview {
 int _byName(PublicProfile a, PublicProfile b) =>
     compareTurkish(a.fullName, b.fullName);
 
-/// People [me] might know, best first: most mutual friends, then most
-/// shared events, then name (Turkish order). Only people with a mutual
-/// friend or a shared event, plus those I already asked (shown as
-/// "İstek gönderildi"). Never me, my friends, people who asked me (they
-/// are under "İstekler") or anyone blocked either way.
-/// People I hid ("Gizle") are left out too. [firstName] and
-/// [sharedEventTitles] fill the reason line.
 List<Suggestion> rankSuggestions({
   required String me,
   required Iterable<PublicProfile> people,
@@ -149,7 +123,7 @@ List<Suggestion> rankSuggestions({
       continue;
     }
     final link = graph.between(me, p.id);
-    if (link != null && link.addresseeId == me) continue; // asked me
+    if (link != null && link.addresseeId == me) continue;
     final requested = link != null;
     final mutualIds = graph.mutualFriends(me, p.id);
     final mutual = mutualIds.length;
@@ -175,12 +149,8 @@ List<Suggestion> rankSuggestions({
   });
 }
 
-/// Minimum query length for "Kullanıcı ara".
 const userSearchMinLength = 2;
 
-/// Users whose name contains [query] (Turkish case-insensitive), by name;
-/// none below [userSearchMinLength] characters. Never me or anyone blocked
-/// either way.
 List<UserMatch> searchPeople({
   required String me,
   required String query,
@@ -209,8 +179,6 @@ Relation _relation(String me, String other, FriendGraph graph) {
   return f.requesterId == me ? Relation.outgoing : Relation.incoming;
 }
 
-/// Friends whose name contains [query], ignoring case the Turkish way
-/// ("İ"/"i", "I"/"ı"); an empty query keeps everyone.
 List<Friend> filterFriends(List<Friend> friends, String query) {
   final q = turkishLowerCase(query.trim());
   if (q.isEmpty) return friends;
@@ -220,24 +188,19 @@ List<Friend> filterFriends(List<Friend> friends, String query) {
   ];
 }
 
-/// [ids] as profiles by name, skipping unknown ones.
 List<PublicProfile> profilesByName(
   Iterable<String> ids,
   PublicProfile? Function(String id) lookup,
 ) => [for (final id in ids) ?lookup(id)]..sort(_byName);
 
-/// Favorites first, then everyone by name (Turkish order).
 List<Friend> sortFriends(Iterable<Friend> friends) =>
     [...friends]..sort((a, b) {
       if (a.favorite != b.favorite) return a.favorite ? -1 : 1;
       return _byName(a.profile, b.profile);
     });
 
-/// The chips of "Arkadaşlarım". [FriendFilter.groups] shows groups instead
-/// of people.
 enum FriendFilter { all, favorites, sharedEvents, groups }
 
-/// [friends] for a person filter ([FriendFilter.groups] keeps everyone).
 List<Friend> applyFriendFilter(List<Friend> friends, FriendFilter filter) =>
     switch (filter) {
       FriendFilter.favorites => [
@@ -251,8 +214,6 @@ List<Friend> applyFriendFilter(List<Friend> friends, FriendFilter filter) =>
       FriendFilter.all || FriendFilter.groups => friends,
     };
 
-/// Whether [me] can invite [friendId] to [event]: my own event, not
-/// finished at [now], and the friend is not a member yet.
 bool canInviteFriend({
   required Event event,
   required String me,
@@ -264,7 +225,6 @@ bool canInviteFriend({
     !event.isFinished(now) &&
     !memberIds.contains(friendId);
 
-/// The most recent of [events] (chosen time, else creation), or null.
 Event? latestEvent(Iterable<Event> events) {
   Event? best;
   for (final e in events) {

@@ -3,39 +3,11 @@ import '../../events/domain/event.dart';
 import '../domain/expense.dart';
 import '../domain/settle_up.dart';
 
-// Seeded users from fake_auth_seed.dart (user ids sort in this order).
 const _ece = 'user-1';
 const _mert = 'user-2';
 const _selin = 'user-3';
 const _berk = 'user-4';
 
-/// Expenses matching fake_event_seed.dart.
-///
-/// Belgrad Ormanı Pikniği (event-1):
-///   1. Market alışverişi  ₺900,00  Ece pays, equal among all 4 → 225,00 each
-///   2. Mangal kömürü      ₺240,00  Mert pays, equal among Ece, Mert, Berk
-///                                  (Selin left out) → 80,00 each
-///   3. İçecekler          ₺350,00  Berk pays, custom: Ece 100,00,
-///                                  Mert 150,00, Berk 100,00
-///   4. Otopark            ₺100,00  Selin pays, equal among Ece, Mert, Selin
-///                                  (Berk left out) → Ece 33,34 (first id),
-///                                  Mert 33,33, Selin 33,33
-///   Settlement: Mert → Ece ₺100,00 (partial).
-///   Paid:   Ece 900,00 · Mert 240,00 · Berk 350,00 · Selin 100,00
-///   Owed:   Ece 438,34 · Mert 488,33 · Berk 405,00 · Selin 258,33
-///   Balances (incl. settlement):
-///     Ece +361,66 · Mert -148,33 · Selin -158,33 · Berk -55,00 (sum 0)
-///   Suggested transfers:
-///     Selin → Ece 158,33 · Mert → Ece 148,33 · Berk → Ece 55,00
-///
-/// Selin'in Doğum Günü (event-3): Pasta ₺1.200 (Selin; Selin, Ece, Berk),
-///   Süsleme ₺450 (Ece; Ece, Selin) → Selin +575, Ece -175, Berk -400.
-///
-/// Ev Partisi (event-5): Pizza ₺900 (Mert), Buz ve içecek ₺300 (Ece), both
-///   equal among Ece, Mert, Berk; settled by Berk → Mert ₺400 and
-///   Ece → Mert ₺100, so every balance is zero.
-///
-/// Abant Kampı and Film Gecesi have no expenses.
 ({
   List<Expense> expenses,
   List<ExpenseShare> shares,

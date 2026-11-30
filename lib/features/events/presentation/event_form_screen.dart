@@ -18,8 +18,6 @@ import 'events_providers.dart';
 import 'events_strings.dart';
 import 'widgets/event_widgets.dart';
 
-/// Edits an event (owner only). New events are made in the create wizard
-/// (features/create).
 class EventFormScreen extends ConsumerWidget {
   const EventFormScreen({super.key, required this.eventId});
 
@@ -113,7 +111,6 @@ class _EventFormState extends ConsumerState<_EventForm> {
       body: SafeArea(
         child: Form(
           key: _formKey,
-          // Not a ListView: every field must stay built to be validated.
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             child: Column(

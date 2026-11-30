@@ -2,14 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../motion.dart';
 
-/// Holds every tab's navigator alive (like an IndexedStack, so each tab
-/// keeps its state and scroll position) and switches between them with a
-/// fade-through: the old tab fades out during the first 35%, then the new
-/// one fades and scales in. Instant with reduced motion.
-///
-/// Every child always sits under the same wrappers, so switching never
-/// rebuilds a tab's state; hidden tabs are offstage and their tickers
-/// stopped.
 class FadeThroughBranches extends StatefulWidget {
   const FadeThroughBranches({
     super.key,

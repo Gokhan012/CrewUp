@@ -4,8 +4,6 @@ enum MemberRole { owner, member }
 
 enum Rsvp { pending, yes, no, maybe }
 
-/// Membership of a user in an event. Maps 1:1 to a row of the future
-/// `event_members` table (event_id, user_id, role, rsvp, joined_at).
 class EventMember {
   const EventMember({
     required this.eventId,
@@ -47,7 +45,6 @@ class EventMember {
   String toString() => 'EventMember($eventId, $userId, $role, $rsvp)';
 }
 
-/// An event together with the current user's membership in it.
 class MyEvent {
   const MyEvent(this.event, this.membership);
 
@@ -64,13 +61,10 @@ class MyEvent {
   int get hashCode => Object.hash(event, membership);
 }
 
-/// Events I was invited to and haven't answered ("Etkinlik Davetleri").
 List<MyEvent> pendingInvites(List<MyEvent> events) =>
     events.where((e) => e.membership.rsvp == Rsvp.pending).toList()
       ..sort((a, b) => compareByUpcoming(a.event, b.event));
 
-/// Planned events (effective status at [now]) I said yes or maybe to
-/// ("Yaklaşan Etkinlikler").
 List<MyEvent> upcomingEvents(List<MyEvent> events, DateTime now) =>
     events
         .where(

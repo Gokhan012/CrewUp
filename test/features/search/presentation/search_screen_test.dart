@@ -17,7 +17,6 @@ Future<void> _openSearch(WidgetTester tester, String email) async {
 
 Future<void> _type(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField), text);
-  // Debounce is zero in tests; the code lookup has fake latency.
   for (var i = 0; i < 3; i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
@@ -37,11 +36,8 @@ void main() {
     final card = tester.widget<EventCard>(_result('event-1'));
     expect(card.titleHighlight, (0, 7));
 
-    // Turkish capital İ: "İÇECEK" is not in a title; "SELİN" matches
-    // "Selin'in Doğum Günü".
     await _type(tester, 'SELİN');
     expect(_result('event-3'), findsOneWidget);
-    // By location.
     await _type(tester, 'moda');
     expect(_result('event-3'), findsOneWidget);
     expect(tester.widget<EventCard>(_result('event-3')).titleHighlight, isNull);
@@ -50,13 +46,12 @@ void main() {
   testWidgets('an invite code of an event I am not in shows "Katıl"', (
     tester,
   ) async {
-    // Selin is not in Film Gecesi (FMG9Q6).
     await _openSearch(tester, 'selin@ornek.com');
     await _type(tester, 'fmg9q6');
 
     expect(find.byKey(const Key('code-card')), findsOneWidget);
     expect(find.text(SearchStrings.codeFound), findsOneWidget);
-    expect(find.text('Film Gecesi'), findsWidgets); // title and category
+    expect(find.text('Film Gecesi'), findsWidgets);
     await tapVisible(tester, find.text(SearchStrings.join));
     expect(find.byType(JoinEventScreen), findsOneWidget);
     expect(find.text('FMG9Q6'), findsOneWidget);
@@ -76,7 +71,6 @@ void main() {
     await tapVisible(tester, find.byKey(const ValueKey('role-owned')));
     await tapVisible(tester, find.text(SearchStrings.apply));
 
-    // Ece owns only Belgrad Ormanı Pikniği.
     expect(_result('event-1'), findsOneWidget);
     expect(_result('event-3'), findsNothing);
 

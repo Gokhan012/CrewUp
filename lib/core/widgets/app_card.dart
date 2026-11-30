@@ -5,15 +5,6 @@ import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_spacing.dart';
 import 'press_scale.dart';
 
-/// The app's rounded card (white by default) with the soft shadow. With
-/// [onTap] it gets a ripple clipped to its corners and the press-scale
-/// feedback.
-///
-/// The one place for "a shadowed card with a ripple": the shadow is drawn
-/// by a DecoratedBox OUTSIDE the clipping Material, which clips only the
-/// ripple and the content. Never draw a card's shadow with an `Ink`
-/// decoration or inside a Material/ClipRRect: the ink layer and clips cut
-/// the shadow at the card's rectangle (test/lint/shadow_clip_test.dart).
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -32,14 +23,11 @@ class AppCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Color color;
 
-  /// Instead of [color] (e.g. the memory stories card).
   final Gradient? gradient;
 
-  /// Defaults to the card radius.
   final BorderRadius? borderRadius;
   final BoxBorder? border;
 
-  /// Off for cards on a colored surface, where a shadow would look muddy.
   final bool shadow;
 
   @override

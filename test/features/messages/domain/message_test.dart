@@ -18,7 +18,6 @@ void main() {
     expect(MessageRules.validate(' merhaba '), isNull);
     expect(MessageRules.validate('ş' * 1000), isNull);
     expect(MessageRules.validate('ş' * 1001), MessageTextError.tooLong);
-    // Surrounding spaces don't count.
     expect(MessageRules.validate('  ${'a' * 1000}  '), isNull);
   });
 
@@ -57,7 +56,6 @@ void main() {
 
   test('same time: sending order is kept (stable)', () {
     final t = DateTime(2026, 11, 23, 10);
-    // Many equal times, so an unstable sort would shuffle them.
     final sent = [for (var i = 0; i < 40; i++) _m('m$i', t)];
     final earlier = _m('first', t.subtract(const Duration(minutes: 1)));
     expect(

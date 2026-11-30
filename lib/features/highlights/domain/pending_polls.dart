@@ -2,7 +2,6 @@ import '../../events/domain/event.dart';
 import '../../events/domain/event_member.dart';
 import '../../poll/domain/time_option.dart';
 
-/// An open poll waiting for my vote.
 class PendingPoll {
   const PendingPoll(this.event, this.optionCount);
 
@@ -10,9 +9,6 @@ class PendingPoll {
   final int optionCount;
 }
 
-/// Events whose time poll can still be voted on (open at [now]; see
-/// [hasOpenPoll]) where [userId] has no vote yet, in upcoming order.
-/// [pollsByEvent]: event id → its options and votes.
 List<PendingPoll> pendingPolls({
   required List<MyEvent> events,
   required Map<String, (List<TimeOption>, List<TimeVote>)> pollsByEvent,
@@ -29,8 +25,6 @@ List<PendingPoll> pendingPolls({
   ];
 }
 
-/// The event's time is still open (no chosen time, not finished) and I
-/// haven't declined it.
 bool hasOpenPoll(MyEvent e, DateTime now) =>
     e.membership.rsvp != Rsvp.no &&
     e.event.chosenTime == null &&

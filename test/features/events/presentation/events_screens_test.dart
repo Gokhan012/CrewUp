@@ -51,14 +51,12 @@ void main() {
       await wizardNext(tester);
       await tester.enterText(_key('wizard-title'), 'Bisiklet Turu');
       await wizardNext(tester);
-      // The time is decided later.
       await tapVisible(tester, _key('wizard-poll-switch'));
       await wizardToSummary(tester);
       await wizardCreate(tester);
 
       expect(find.text('Bisiklet Turu'), findsOneWidget);
       expect(find.text(EventsStrings.timeBeingVoted), findsOneWidget);
-      // The invite code card shows a fresh, valid code.
       final codes = find.byWidgetPredicate(
         (w) => w is Text && RegExp(r'^[A-Z2-9]{6}$').hasMatch(w.data ?? ''),
       );
@@ -117,7 +115,6 @@ void main() {
 
       await tapVisible(tester, _button(EventsStrings.join));
 
-      // Detail screen: 4 members, Selin's answer is pending.
       expect(find.text('FMG9Q6'), findsOneWidget);
       expect(find.text('${EventsStrings.members} (4)'), findsOneWidget);
       expect(find.text('2 Bekliyor'), findsOneWidget);

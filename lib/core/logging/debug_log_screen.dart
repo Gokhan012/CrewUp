@@ -5,8 +5,6 @@ import '../../app/theme/app_text_styles.dart';
 import '../core_strings.dart';
 import 'app_logger.dart';
 
-/// Debug builds only (route registered under kDebugMode): the recent
-/// redacted log lines, with a copy button for pasting them elsewhere.
 class DebugLogScreen extends StatelessWidget {
   const DebugLogScreen({super.key});
 

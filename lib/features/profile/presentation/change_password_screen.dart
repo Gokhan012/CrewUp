@@ -15,7 +15,6 @@ import '../../auth/presentation/widgets/auth_layout.dart';
 import '../../auth/presentation/widgets/auth_text_field.dart';
 import 'profile_strings.dart';
 
-/// Sets a new password, with the sign-up rules.
 class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
 
@@ -30,8 +29,6 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   final _repeat = TextEditingController();
   bool _saving = false;
 
-  /// A password the backend refused, and why: shown under the field until
-  /// another one is typed.
   (String, AuthFailure)? _refused;
 
   @override
@@ -59,7 +56,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       showMessage(context, ProfileStrings.passwordSaved);
       context.pop();
     } on SessionEnded {
-      // The router goes to login, which says why.
+      return;
     } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);

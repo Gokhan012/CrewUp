@@ -24,11 +24,9 @@ import 'album_screen.dart';
 import 'album_strings.dart';
 import 'photo_image.dart';
 
-/// Home "Anılar" row as in 03-ana-sayfa.png; hidden without recent photos.
 class MemoriesRow extends ConsumerWidget {
   const MemoriesRow({super.key, required this.header});
 
-  /// Section header built by the home screen (icon, title, "Tüm Anılar").
   final Widget header;
 
   @override
@@ -169,7 +167,6 @@ class _StoryCard extends ConsumerWidget {
   }
 }
 
-/// "Tüm Anılar": my events that have photos, with cover and count.
 class MemoriesScreen extends ConsumerWidget {
   const MemoriesScreen({super.key});
 
@@ -225,7 +222,6 @@ class MemoriesScreen extends ConsumerWidget {
                           dimension: 72,
                           child: ClipRRect(
                             borderRadius: AppRadii.tileRadius,
-                            // newest first: the cover is the latest
                             child: PhotoImage(
                               photo: list.first,
                               thumbnail: true,

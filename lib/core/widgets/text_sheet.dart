@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/app_text_styles.dart';
 import 'app_sheet.dart';
 
-/// A sheet with a longer text: the legal texts, a short explanation.
 Future<void> showTextSheet(
   BuildContext context, {
   required String title,

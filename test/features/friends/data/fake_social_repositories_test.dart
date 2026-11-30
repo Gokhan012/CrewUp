@@ -64,7 +64,6 @@ void main() {
         ]);
         expect(o.incoming.single.profile.id, berk);
         expect(o.outgoing.single.profile.id, can);
-        // Zeynep: 2 mutual; Elif and Emre: 1 each (by name); Can: requested.
         expect(o.suggestions.map((s) => s.profile.fullName), [
           'Zeynep Kaya',
           'Elif Demir',
@@ -72,7 +71,6 @@ void main() {
           'Can Arslan',
         ]);
         expect(o.suggestions.last.requested, isTrue);
-        // Mert's detail: events and mutual friends.
         final m = o.friend(mert)!;
         expect(
           m.sharedEventIds,
@@ -132,7 +130,6 @@ void main() {
       await friends.block(mert, userId: ece);
       final o = await overview(ece);
       expect(o.friends.map((f) => f.profile.id), [selin]);
-      // Zeynep now has one mutual friend (Selin); Mert is gone for good.
       expect(
         o.suggestions.firstWhere((s) => s.profile.id == zeynep).mutualFriends,
         1,
@@ -161,18 +158,15 @@ void main() {
     test(
       'invite friends to my event as pending members (owner only)',
       () async {
-        // Selin is already in the picnic.
         await expectLater(
           friends.inviteToEvent('event-1', [selin], userId: ece),
           throwsA(isA<AlreadyEventMember>()),
         );
         await friends.acceptRequest(berk, userId: ece);
-        // Event 4 is Berk's: Ece can't invite there.
         await expectLater(
           friends.inviteToEvent('event-4', [mert], userId: ece),
           throwsA(isA<NotEventOwnerToInvite>()),
         );
-        // Not a friend.
         await expectLater(
           friends.inviteToEvent('event-1', [zeynep], userId: ece),
           throwsA(isA<NotFriends>()),

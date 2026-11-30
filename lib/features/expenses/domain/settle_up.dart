@@ -1,9 +1,6 @@
 import '../../../core/money.dart';
 import 'expense.dart';
 
-/// Equal split: amount / n; the remaining kuruş go one each to the
-/// participants in user-id order, so the shares always sum to [amount].
-/// "₺100 among 3" → 33,34 / 33,33 / 33,33. Keys are sorted by user id.
 Map<String, Money> equalSplit(Money amount, Iterable<String> participantIds) {
   final ids = participantIds.toSet().toList()..sort();
   if (ids.isEmpty) throw ArgumentError('No participants');
@@ -16,11 +13,6 @@ Map<String, Money> equalSplit(Money amount, Iterable<String> participantIds) {
   };
 }
 
-/// balance = paid − owed + settlements sent − settlements received.
-/// Positive: the member gets money back; negative: the member owes.
-/// Every member gets an entry (0 without activity); anyone else who appears
-/// in the data is included too, so the balances always sum to zero.
-/// Keys are sorted by user id.
 Map<String, Money> computeBalances({
   required Iterable<String> memberIds,
   required List<ExpenseWithShares> expenses,
@@ -44,7 +36,6 @@ Map<String, Money> computeBalances({
   return {for (final id in ids) id: Money(balances[id]!)};
 }
 
-/// A suggested payment.
 class Transfer {
   const Transfer(this.fromUserId, this.toUserId, this.amount);
 
@@ -66,10 +57,6 @@ class Transfer {
   String toString() => 'Transfer($fromUserId → $toUserId, ${amount.kurus})';
 }
 
-/// Simplified ("sadeleştirilmiş", not optimal) settle-up: repeatedly the
-/// largest debtor pays the largest creditor as much as possible. Ties go to
-/// the smaller user id. At most n−1 transfers, none of zero. The balances
-/// must sum to zero.
 List<Transfer> simplifyDebts(Map<String, Money> balances) {
   final open = <String, int>{
     for (final e in balances.entries)
@@ -79,7 +66,6 @@ List<Transfer> simplifyDebts(Map<String, Money> balances) {
     throw ArgumentError('Balances must sum to zero');
   }
 
-  /// The id with the largest [score]; ties to the smaller id.
   String pick(bool Function(int) where, int Function(int) score) {
     String? best;
     for (final id in open.keys) {

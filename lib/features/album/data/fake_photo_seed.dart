@@ -1,16 +1,10 @@
 import '../domain/photo.dart';
 
-// Seeded users from fake_auth_seed.dart.
 const _ece = 'user-1';
 const _mert = 'user-2';
 const _selin = 'user-3';
 const _berk = 'user-4';
 
-/// Seed photos relative to [now]. They have no real image: the source is
-/// `generated:<seed>` and the app paints an original abstract placeholder.
-/// Belgrad Ormanı Pikniği: 8 photos by Ece, Mert and Berk; Ev Partisi: 12;
-/// Selin'in Doğum Günü: 4. Spread over the last days so relative times
-/// differ ("12 dk önce", "22 sa önce", "3 gün önce").
 List<Photo> fakeSeedPhotos(DateTime now) {
   final photos = <Photo>[];
   var seed = 0;

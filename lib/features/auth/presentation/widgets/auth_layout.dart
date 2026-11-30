@@ -8,8 +8,6 @@ import '../../../../core/widgets/forest_illustration.dart';
 import '../../domain/auth_failure.dart';
 import '../auth_strings.dart';
 
-/// Scrollable auth page with the forest illustration pinned to the bottom of
-/// the content (it moves up only when the content is taller than the screen).
 class AuthLayout extends StatelessWidget {
   const AuthLayout({super.key, required this.children});
 
@@ -46,7 +44,6 @@ class AuthLayout extends StatelessWidget {
   }
 }
 
-/// "Hesabın yok mu? Kayıt Ol" style line with thin rules on both sides.
 class AuthSwitchLink extends StatelessWidget {
   const AuthSwitchLink({
     super.key,
@@ -85,8 +82,6 @@ class AuthSwitchLink extends StatelessWidget {
   }
 }
 
-/// A link in the auth screens' running text: looks like [AppTextStyles.link]
-/// but is a real button (screen readers say so) with a 48 dp tap target.
 class AuthLinkButton extends StatelessWidget {
   const AuthLinkButton({
     super.key,
@@ -95,7 +90,6 @@ class AuthLinkButton extends StatelessWidget {
     this.underline = false,
   });
 
-  /// Minimum tap target, also when the text is short or small.
   static const target = 48.0;
 
   final String label;
@@ -107,7 +101,6 @@ class AuthLinkButton extends StatelessWidget {
     onPressed: onPressed,
     style: TextButton.styleFrom(
       minimumSize: const Size(target, target),
-      // No side padding: the suffix ("'nı ve") follows the link directly.
       padding: EdgeInsets.zero,
       tapTargetSize: MaterialTapTargetSize.padded,
     ),
@@ -123,7 +116,6 @@ class AuthLinkButton extends StatelessWidget {
   );
 }
 
-/// Shows an auth error as a snack bar. Never shows raw exception text.
 void showAuthError(BuildContext context, Object error) {
   final failure = error is AuthFailure ? error : UnknownAuthFailure(error);
   showFailureMessage(

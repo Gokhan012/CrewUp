@@ -11,9 +11,6 @@ import '../domain/time_option.dart';
 import 'fake_poll_seed.dart';
 import 'poll_repository.dart';
 
-/// In-memory [PollRepository] that enforces the same rules as the backend.
-/// Reads events, memberships and the clock from [events] and writes the
-/// chosen time back to it, like the backend does on the events table.
 class FakePollRepository implements PollRepository {
   FakePollRepository({
     required this.events,
@@ -25,20 +22,17 @@ class FakePollRepository implements PollRepository {
       _options.addAll(data.options);
       _votes.addAll(data.votes);
     }
-    // Leaving removes the member's votes (leave_event in 0004_tasks.sql).
     events.addLeaveListener((eventId, userId) {
       final ids = {
         for (final o in _options.where((o) => o.eventId == eventId)) o.id,
       };
       _votes.removeWhere((v) => v.userId == userId && ids.contains(v.optionId));
-      // A disposed repository may still be registered.
       if (!_changes.isClosed) _notify();
     });
   }
 
   final FakeEventRepository events;
 
-  /// Artificial latency on every write, so loading states are visible.
   final Duration delay;
 
   final List<TimeOption> _options = [];
@@ -156,9 +150,6 @@ class FakePollRepository implements PollRepository {
 
   void dispose() => _changes.close();
 
-  // --- helpers ---
-
-  /// Emits [read]'s current value on listen and after every change.
   Stream<T> _watch<T>(T Function() read) =>
       watchChanges([_changes.stream], read);
 

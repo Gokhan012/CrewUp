@@ -7,16 +7,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
 
-/// Seeded "Abant Kampı" poll (owner Mert), relative to TestBackend.now:
-/// option-2-1 (+12 days 10:00): Mert, Selin; option-2-2 (+19 days): Mert,
-/// Berk; option-2-3 (+26 days): Selin. 1 and 2 tie, 1 is earlier.
 const _camp = 'event-2';
 
 Finder _card(String optionId) => find.byKey(ValueKey(optionId));
 Finder _inCard(String optionId, Finder finder) =>
     find.descendant(of: _card(optionId), matching: finder);
 
-/// Option card ids from top to bottom.
 List<String> _optionOrder(WidgetTester tester) {
   final cards = find.byWidgetPredicate(
     (w) =>
@@ -58,7 +54,6 @@ void main() {
     );
     expect(_inCard('option-2-1', find.text(PollStrings.leader)), findsNothing);
 
-    // Tapping again removes the vote; the tie goes back to the earlier one.
     await tapVisible(
       tester,
       _inCard('option-2-2', find.byTooltip(PollStrings.removeMyVote)),
@@ -91,14 +86,12 @@ void main() {
       _inCard('option-2-2', find.text(PollStrings.chosenBadge)),
       findsOneWidget,
     );
-    // The chosen option moves to the top; the rest stay chronological.
     expect(_optionOrder(tester), ['option-2-2', 'option-2-1', 'option-2-3']);
     expect(find.text(PollStrings.addOption), findsNothing);
     expect(find.text(PollStrings.clearChoice), findsOneWidget);
 
     await tapVisible(tester, find.byType(BackButton));
     expect(find.text(EventsStrings.timeBeingVoted), findsNothing);
-    // Header and poll card both show the chosen time.
     expect(find.text(label), findsNWidgets(2));
   });
 
@@ -114,7 +107,6 @@ void main() {
   });
 
   testWidgets('a member sees a closed poll read-only', (tester) async {
-    // "Belgrad Ormanı Pikniği": owner Ece, Mert is a member; time chosen.
     await pumpTestApp(tester, signedInAs: 'mert@ornek.com');
     await pushRoute(tester, AppRoutes.eventPoll('event-1'));
 

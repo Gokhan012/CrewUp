@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 final _t0 = DateTime(2026, 11, 1);
 var _n = 0;
 
-/// An expense with shares from [shares] (kuruş per user).
 ExpenseWithShares _expense(String payer, int amount, Map<String, int> shares) {
   final id = 'x${_n++}';
   return ExpenseWithShares(
@@ -30,7 +29,6 @@ ExpenseWithShares _expense(String payer, int amount, Map<String, int> shares) {
   );
 }
 
-/// An equally split expense.
 ExpenseWithShares _equal(String payer, int amount, List<String> among) =>
     _expense(payer, amount, {
       for (final e in equalSplit(Money(amount), among).entries)
@@ -182,7 +180,6 @@ void main() {
         errors(draft(split: SplitType.custom, custom: {'a': 10001, 'b': -1})),
         [ExpenseFieldError.shareNegative],
       );
-      // A participant without an amount counts as 0.
       expect(
         errors(draft(split: SplitType.custom, custom: {'a': 10000})),
         isEmpty,
@@ -340,7 +337,6 @@ void main() {
             among,
           ).map((k, v) => MapEntry(k, v.kurus));
         } else {
-          // Random custom split: cut [0, amount] at random points.
           final cuts = [
             0,
             for (var i = 1; i < among.length; i++) random.nextInt(amount + 1),

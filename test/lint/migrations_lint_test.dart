@@ -2,31 +2,20 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-// Static checks of supabase/migrations/*.sql against the project's Supabase
-// conventions. Nothing is executed.
-
 const _eventErrors = 'lib/features/events/data/supabase_event_errors.dart';
 const _pollErrors = 'lib/features/poll/data/supabase_poll_errors.dart';
 const _taskErrors = 'lib/features/tasks/data/supabase_task_errors.dart';
 
-/// Which Dart mapper handles the codes a migration's functions raise.
 const _mapperByFile = {
   '0002_events.sql': _eventErrors,
   '0003_poll.sql': _pollErrors,
   '0004_tasks.sql': _taskErrors,
 };
 
-/// Functions that belong to another feature than the file they're in.
 const _mapperByFunction = {'leave_event': _eventErrors};
 
-/// Codes mapped in Dart before SQL raises them.
 const _mappedAhead = {
-  _eventErrors: {
-    'NON_ZERO_BALANCE', // leave_event, step 7c
-    // Owner checks of 0002 are RLS plus a Dart pre-check; no 0002
-    // function raises it yet.
-    'NOT_OWNER',
-  },
+  _eventErrors: {'NON_ZERO_BALANCE', 'NOT_OWNER'},
 };
 
 class _Function {

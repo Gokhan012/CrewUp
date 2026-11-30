@@ -1,16 +1,11 @@
 import '../../events/domain/event.dart';
 import '../domain/task.dart';
 
-// Seeded users from fake_auth_seed.dart.
 const _ece = 'user-1';
 const _mert = 'user-2';
 const _selin = 'user-3';
 const _berk = 'user-4';
 
-/// Tasks matching fake_event_seed.dart. "Film Gecesi" has none (to show the
-/// template button). "Belgrad Ormanı Pikniği" has a duplicate item
-/// (Mangal kömürü: Ece and Mert) and an unclaimed category (Yiyecek).
-/// "Ev Partisi" is fully done.
 List<Task> fakeSeedTasks(Event? Function(String eventId) findEvent) {
   final tasks = <Task>[];
 
@@ -48,7 +43,6 @@ List<Task> fakeSeedTasks(Event? Function(String eventId) findEvent) {
   const transport = TaskCategory.transport;
   const other = TaskCategory.other;
 
-  // Belgrad Ormanı Pikniği (owner Ece).
   add(
     'event-1',
     [
@@ -62,7 +56,6 @@ List<Task> fakeSeedTasks(Event? Function(String eventId) findEvent) {
     ],
     notes: {0: '2 torba yeter', 1: 'Yaklaşık 2 kg'},
   );
-  // Abant Kampı (owner Mert).
   add('event-2', [
     ('Çadır', equipment, _mert, _mert, true),
     ('Uyku tulumu ve mat', equipment, _mert, _selin, false),
@@ -71,7 +64,6 @@ List<Task> fakeSeedTasks(Event? Function(String eventId) findEvent) {
     ('Su', drinks, _selin, _selin, false),
     ('Araç ve yakıt', transport, _mert, _mert, false),
   ]);
-  // Selin'in Doğum Günü (owner Selin; Mert answered "no").
   add('event-3', [
     ('Pasta', food, _selin, _selin, false),
     ('Süsleme ve balon', equipment, _selin, _ece, false),
@@ -79,7 +71,6 @@ List<Task> fakeSeedTasks(Event? Function(String eventId) findEvent) {
     ('Hediye', other, _selin, null, false),
     ('Fotoğraf makinesi', equipment, _mert, null, false),
   ]);
-  // Ev Partisi (owner Mert; finished, everything done).
   add('event-5', [
     ('Cips ve kuruyemiş', food, _mert, _ece, true),
     ('Meşrubat', drinks, _mert, _berk, true),

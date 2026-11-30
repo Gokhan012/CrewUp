@@ -1,7 +1,6 @@
 import '../domain/poll.dart';
 import '../domain/poll_failure.dart';
 
-/// All user-visible strings of the time poll.
 abstract final class PollStrings {
   static const title = 'Zaman Oylaması';
   static const vote = 'Oyla';

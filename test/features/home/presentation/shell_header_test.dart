@@ -15,9 +15,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
 
-// Step 8e: the home header and the bottom navigation, at the three layout
-// configurations, with and without badges.
-
 Finder _key(String key) => find.byKey(ValueKey(key));
 
 final _badges = [
@@ -26,7 +23,6 @@ final _badges = [
 ];
 
 void main() {
-  // Real fonts: label and title widths are checked as on a device.
   setUpAll(loadAppFonts);
 
   for (final config in layoutConfigs) {
@@ -71,13 +67,11 @@ void main() {
             reason: key,
           );
         }
-        // Visual 8 dp gaps: targets are adjacent.
         expect(
           tester.getTopRight(_key('header-search')).dx,
           closeTo(tester.getTopLeft(_key('header-notifications')).dx, 0.5),
         );
 
-        // The badge is capped and lies inside its action's bounds.
         final badge = find.descendant(
           of: _key('header-notifications'),
           matching: find.text('9+'),
@@ -91,7 +85,6 @@ void main() {
         );
         expect(bounds.intersect(badgeRect), badgeRect);
 
-        // The app name stays on one line.
         final title = tester.widget<Text>(
           find.descendant(
             of: find.byKey(HomeScreen.logoKey),
@@ -166,7 +159,6 @@ void main() {
           expect(paragraph.didExceedMaxLines, isFalse, reason: label);
           bottoms.add(tester.getRect(text).bottom.toStringAsFixed(1));
         }
-        // All labels, "Oluştur" included, on one line.
         expect(bottoms, hasLength(1));
 
         Color? iconColor(int tab) => tester
@@ -179,7 +171,6 @@ void main() {
         expect(iconColor(3), AppBottomNav.unselectedColor);
         expect(iconColor(4), AppBottomNav.unselectedColor);
 
-        // The button: centered on its slot, inside the bar.
         final button = tester.getRect(_key('nav-create-button'));
         final bar = tester.getRect(_key('bottom-nav-bar'));
         expect(button.center.dx, closeTo(tester.getCenter(tabs[2]).dx, 0.5));
@@ -187,7 +178,6 @@ void main() {
         expect(button.bottom, lessThan(bar.bottom));
         expect(button.width, AppBottomNav.createSize);
 
-        // The badge: capped, inside the bar.
         expect(
           find.descendant(of: tabs[4], matching: find.text('9+')),
           findsOneWidget,
@@ -250,7 +240,6 @@ void main() {
             reason: label,
           );
         }
-        // The pill wraps the icon only; the label stays below it.
         final home = _key('nav-0');
         final icon = tester.getRect(
           find.descendant(of: home, matching: find.byType(Icon)),
@@ -260,7 +249,6 @@ void main() {
         );
         expect(indicator().center.dy, closeTo(icon.center.dy, 0.5));
         expect(indicator().bottom, lessThanOrEqualTo(label.top));
-        // On "Oluştur" the pill fades out; the button shows a ring.
         await tester.tap(find.byTooltip(HomeStrings.createEvent));
         await tester.pumpAndSettle();
         final opacity = tester.widget<AnimatedOpacity>(
@@ -287,10 +275,8 @@ void main() {
         expect(bar.right, size.width - AppBottomNav.sideMargin);
         expect(bar.bottom, size.height - inset - AppBottomNav.bottomMargin);
         expect(bar.height, AppBottomNav.barHeight);
-        // The fade behind the bar reaches the screen's bottom edge.
         expect(tester.getRect(_key('bottom-nav')).bottom, size.height);
 
-        // Inside a tab, the page's bottom padding is the whole nav.
         await tester.tap(find.text(HomeStrings.navEvents));
         await tester.pumpAndSettle();
         final page = tester.element(

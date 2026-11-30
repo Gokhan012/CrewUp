@@ -14,7 +14,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
 
-/// Sign-out fails on the backend, like Supabase offline.
 class _OfflineSignOut extends FakeAuthRepository {
   _OfflineSignOut() : super(delay: Duration.zero);
 
@@ -92,7 +91,6 @@ void main() {
         tester,
         find.widgetWithText(AuthLinkButton, AuthStrings.termsOfUse),
       );
-      // The terms open in a sheet with their title.
       expect(find.text(AuthStrings.termsOfUse), findsWidgets);
       handle.dispose();
     });
@@ -105,7 +103,6 @@ void main() {
     await tapVisible(tester, find.byTooltip(HomeStrings.notifications));
     const key = ValueKey('notification-notification-8');
     expect(find.byKey(key), findsOneWidget);
-    // Gone on the backend without the list hearing of it: the delete fails.
     backend.notificationStore.rows.removeWhere((n) => n.id == 'notification-8');
 
     await tester.drag(find.byKey(key), const Offset(-600, 0));
@@ -126,7 +123,6 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     await pumpTestApp(tester, signedInAs: 'ece@ornek.com');
-    // Home "Anılar": event title, uploader, date.
     expect(
       find.bySemanticsLabel(RegExp(r'^Belgrad Ormanı Pikniği, \w+, \d+ \w+$')),
       findsWidgets,
@@ -157,12 +153,10 @@ void main() {
     final next = find.byKey(const ValueKey('calendar-day-2026-11-25'));
     final size = tester.getSize(day);
     expect(size.height, greaterThanOrEqualTo(48));
-    // Neighbouring days touch: no dead space between hit areas.
     expect(
       tester.getTopRight(day).dx,
       closeTo(tester.getTopLeft(next).dx, 0.5),
     );
-    // A tap near the cell's corner still selects the day.
     await tester.tapAt(tester.getTopLeft(day) + const Offset(2, 2));
     await tester.pumpAndSettle();
     expect(find.text('24 Kasım, Salı'), findsOneWidget);

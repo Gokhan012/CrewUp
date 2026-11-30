@@ -4,7 +4,6 @@ import '../core/core_strings.dart';
 import '../core/widgets/empty_state.dart';
 import 'theme/app_theme.dart';
 
-/// Shown when only one of SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY is set.
 class ConfigErrorApp extends StatelessWidget {
   const ConfigErrorApp({super.key});
 

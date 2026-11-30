@@ -7,12 +7,6 @@ import '../../friends/domain/friendship.dart';
 import '../domain/message.dart';
 import 'message_repository.dart';
 
-/// In-memory [MessageRepository]: one store for everybody (like the
-/// future `messages` table), so a message Ece sends is in Mert's inbox
-/// when the app switches to Mert in the same run. Read state is per
-/// message and belongs to its recipient. Messages are only ever created
-/// by [send] (and the seed); nothing answers on its own. Who may message
-/// whom comes from [social] (friends, blocks).
 class FakeMessageRepository implements MessageRepository {
   FakeMessageRepository({
     required this.social,
@@ -29,15 +23,12 @@ class FakeMessageRepository implements MessageRepository {
 
   final Map<String, Conversation> _conversations = {};
 
-  /// In sending order; [oldestFirst] keeps it for equal times.
   final List<Message> _messages = [];
   final _changes = StreamController<void>.broadcast();
   int _nextId = 1;
 
   DateTime get _now => social.now();
 
-  /// Demo conversations, consistent for both sides: a message is read
-  /// (readAt set) or unread for its recipient only.
   void _seed(DateTime now) {
     void add(
       String from,
@@ -61,8 +52,6 @@ class FakeMessageRepository implements MessageRepository {
       );
     }
 
-    // Ece (user-1) and Mert (user-2): Mert's last message is unread for
-    // Ece; for Mert it is his own ("Gönderildi").
     add(
       'user-1',
       'user-2',
@@ -82,7 +71,6 @@ class FakeMessageRepository implements MessageRepository {
       const Duration(minutes: 25),
       read: false,
     );
-    // Ece and Selin (user-3): all read on both sides.
     add(
       'user-3',
       'user-1',
@@ -115,8 +103,6 @@ class FakeMessageRepository implements MessageRepository {
   List<Message> _of(String conversationId) =>
       oldestFirst(_messages.where((m) => m.conversationId == conversationId));
 
-  /// Conversations with at least one message, newest last message first.
-  /// One that was only opened stays out of both lists until someone writes.
   List<ConversationPreview> _previews(String userId) {
     final list = <(int, ConversationPreview)>[];
     for (final c in _conversations.values) {
@@ -133,7 +119,6 @@ class FakeMessageRepository implements MessageRepository {
         ),
       ));
     }
-    // Ties (same time) by sending order, newest first.
     list.sort((a, b) {
       final byTime = b.$2.lastMessage!.sentAt.compareTo(
         a.$2.lastMessage!.sentAt,
@@ -184,7 +169,6 @@ class FakeMessageRepository implements MessageRepository {
   }) async {
     await Future<void>.delayed(delay);
     if (!social.graph.canMessage(userId, otherId)) throw const CannotMessage();
-    // The id names the pair, whoever starts: never a second conversation.
     final c = Conversation(userId, otherId);
     _conversations.putIfAbsent(c.id, () => c);
     return c.id;
@@ -221,7 +205,6 @@ class FakeMessageRepository implements MessageRepository {
     var changed = false;
     for (var i = 0; i < _messages.length; i++) {
       final m = _messages[i];
-      // Only messages to me: my own are read by the other person.
       if (m.conversationId == conversationId && m.isUnreadFor(userId)) {
         _messages[i] = m.read(_now);
         changed = true;

@@ -26,7 +26,6 @@ Future<void> main() async {
       runApp(const ConfigErrorApp());
       return;
     case AppMode.supabase:
-      // Default session persistence: the session survives restarts.
       await Supabase.initialize(
         url: config.supabaseUrl,
         publishableKey: config.publishableKey,
@@ -41,7 +40,6 @@ Future<void> main() async {
     ),
   );
   if (kDebugMode) {
-    // After the first frame, so the self-check never delays startup.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(runBootCheck(config)),
     );

@@ -17,16 +17,12 @@ import '../data/supabase_profile_repository.dart';
 import '../domain/app_user.dart';
 import '../domain/auth_failure.dart';
 
-/// Accounts shared by all fake repositories (fake mode and tests).
 final fakeUserStoreProvider = Provider<FakeUserStore>((ref) => FakeUserStore());
 
-/// Where fake mode remembers the signed-in user between runs. Tests
-/// override the auth repository, so they never reach the plugin.
 final sessionStoreProvider = Provider<SessionStore>(
   (ref) => SharedPreferencesSessionStore(),
 );
 
-/// The auth backend: Supabase Auth in Supabase mode, the fake otherwise.
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   if (ref.watch(appConfigProvider).isSupabase) {
     return SupabaseAuthRepository(Supabase.instance.client.auth);
@@ -39,19 +35,13 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return repository;
 });
 
-/// The signed-in user, or null. Drives the router's auth redirect.
-///
-/// The auth session only knows the name given at sign-up; the profile row
-/// (loaded after sign-in, replaced by an edit) wins over it.
 final currentUserProvider = NotifierProvider<CurrentUserNotifier, AppUser?>(
   CurrentUserNotifier.new,
 );
 
 class CurrentUserNotifier extends Notifier<AppUser?> {
-  /// My profile row, once known.
   AppUser? _profile;
 
-  /// Bumped by every load and save: an older load must not win.
   int _version = 0;
 
   @override
@@ -91,13 +81,10 @@ class CurrentUserNotifier extends Notifier<AppUser?> {
       _profile = profile;
       state = _withProfile(state);
     } catch (error, stack) {
-      // Offline: the name of the session stays.
       AppLogger.error('PROFILE', 'profile.load', error, stack);
     }
   }
 
-  /// Saves my profile; the new name and photo show everywhere at once.
-  /// Throws an `AuthFailure`.
   Future<void> updateProfile({
     required String fullName,
     String? Function()? avatarUrl,
@@ -114,10 +101,6 @@ class CurrentUserNotifier extends Notifier<AppUser?> {
     ref.invalidate(profileProvider(me.id));
   }
 
-  /// "Çıkış Yap": signs out on the backend. If that fails (e.g. offline)
-  /// the failure is logged and the user is still signed out here, so the
-  /// router goes to login; Supabase has already removed its local session
-  /// before the failing server call.
   Future<void> signOut() async {
     try {
       await ref.read(authRepositoryProvider).signOut();
@@ -129,8 +112,6 @@ class CurrentUserNotifier extends Notifier<AppUser?> {
   }
 }
 
-/// False until the saved session has been restored at app start; the
-/// router shows the splash until then.
 final authReadyProvider = NotifierProvider<AuthReadyNotifier, bool>(
   AuthReadyNotifier.new,
 );
@@ -139,7 +120,6 @@ class AuthReadyNotifier extends Notifier<bool> {
   @override
   bool build() {
     final repository = ref.watch(authRepositoryProvider);
-    // Always called: Supabase also checks the restored user on the server.
     repository.restoreSession().whenComplete(() {
       if (ref.mounted) state = true;
     });
@@ -147,8 +127,6 @@ class AuthReadyNotifier extends Notifier<bool> {
   }
 }
 
-/// True after the session ended on its own (expired, user deleted) until
-/// the next sign-in: the login screen says so once.
 final sessionExpiredProvider = NotifierProvider<SessionExpiredNotifier, bool>(
   SessionExpiredNotifier.new,
 );
@@ -168,7 +146,6 @@ class SessionExpiredNotifier extends Notifier<bool> {
   }
 }
 
-/// Latency of a profile save in fake mode; tests set it to zero.
 final fakeProfileDelayProvider = Provider<Duration>(
   (ref) => const Duration(milliseconds: 500),
 );
@@ -182,7 +159,6 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
         ),
 );
 
-/// A user's profile, or null if it isn't visible.
 final profileProvider = FutureProvider.autoDispose.family<AppUser?, String>(
   (ref, userId) => ref.watch(profileRepositoryProvider).getProfile(userId),
 );

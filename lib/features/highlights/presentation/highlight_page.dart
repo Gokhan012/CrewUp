@@ -6,9 +6,6 @@ import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/skeleton.dart';
 import 'highlights_strings.dart';
 
-/// The frame of an "Öne Çıkanlar" screen: an app bar with [title] and
-/// [value] as a list (skeleton while loading, an error card with retry).
-/// Opened inside the tabs, so the list ends above the bottom navigation.
 class HighlightPage<T> extends StatelessWidget {
   const HighlightPage({
     super.key,

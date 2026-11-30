@@ -24,7 +24,6 @@ void main() {
     });
 
     test('an unknown remembered id is forgotten; nobody signs in', () async {
-      // E.g. a user who signed up in an earlier run (fake data is in memory).
       final sessions = InMemorySessionStore('new-user-1');
       final auth = _auth(sessions);
 
@@ -54,7 +53,6 @@ void main() {
       await auth.signIn(email: 'mert@ornek.com', password: fakeSeedPassword);
       expect(sessions.userId, 'user-2');
 
-      // The debug user switcher signs in as another user.
       await auth.signIn(email: 'ece@ornek.com', password: fakeSeedPassword);
       expect(sessions.userId, 'user-1');
 

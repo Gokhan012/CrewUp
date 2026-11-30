@@ -38,8 +38,6 @@ class EventDetailScreen extends ConsumerWidget {
 
   final String eventId;
 
-  /// Tag of the list card's category badge this page was opened from
-  /// ([eventHeroTag]); the header's badge flies from it.
   final String? heroTag;
 
   @override
@@ -60,8 +58,6 @@ class EventDetailScreen extends ConsumerWidget {
       );
     }
     if (!event.hasValue || !members.hasValue) {
-      // The list the page was opened from already has the event: its
-      // header shows (and the badge can fly) while the rest loads.
       final cached = ref
           .watch(myEventsProvider)
           .value
@@ -73,7 +69,6 @@ class EventDetailScreen extends ConsumerWidget {
     final me = members.requireValue
         .where((m) => m.userId == userId)
         .firstOrNull;
-    // Like RLS: only members see the event.
     if (event.requireValue == null || me == null) {
       return const _Message(
         title: EventsStrings.notFound,
@@ -120,8 +115,6 @@ class _Message extends StatelessWidget {
   }
 }
 
-/// While the event loads: its header if the event is already known (from
-/// the list), otherwise a placeholder, and skeleton rows below.
 class _Loading extends StatelessWidget {
   const _Loading({required this.event, required this.heroTag});
 
@@ -306,7 +299,6 @@ class _EventDetail extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        // Not a ListView: the page is short and every section stays built.
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
           child: Column(
@@ -335,7 +327,6 @@ class _EventDetail extends ConsumerWidget {
                   label: const Text(EventsStrings.seeSummary),
                 ),
               ],
-              // Features without a Supabase backend yet are hidden (7b-7d).
               if (can.poll) ...[
                 const SizedBox(height: 16),
                 PollSummaryCard(event: event),
@@ -416,18 +407,14 @@ class _Header extends StatelessWidget {
   final bool finished;
   final String? heroTag;
 
-  /// Off while loading: the total needs the member count.
   final bool showBudget;
 
-  /// Members who said yes; the total budget uses at least 1.
   final int attending;
 
   @override
   Widget build(BuildContext context) {
     const onColor = Colors.white;
     final heroTag = this.heroTag;
-    // A rounded square like the list card's badge, so the hero flight
-    // between them is a plain cross-fade.
     final badge = Container(
       width: 48,
       height: 48,

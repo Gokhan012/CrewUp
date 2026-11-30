@@ -1,8 +1,6 @@
 import '../domain/auth_failure.dart';
 
-/// All user-visible strings of the auth feature.
 abstract final class AuthStrings {
-  // Login
   static const loginHeadline1 = 'Planla, Organize Et,';
   static const loginHeadline2 = 'Birlikte Yaşa.';
   static const loginSubtitle =
@@ -19,7 +17,6 @@ abstract final class AuthStrings {
   static const noAccount = 'Hesabın yok mu? ';
   static const signUpLink = 'Kayıt Ol';
 
-  // Sign up
   static const signUpTitle1 = 'Hesap ';
   static const signUpTitle2 = 'Oluştur';
   static const signUpSubtitle =
@@ -37,7 +34,6 @@ abstract final class AuthStrings {
   static const signInLink = 'Giriş Yap';
   static const back = 'Geri';
 
-  // Forgot password
   static const forgotTitle = 'Şifremi Unuttum';
   static const forgotBody =
       'Hesabına kayıtlı e-posta adresini yaz, sana şifre sıfırlama '
@@ -49,7 +45,6 @@ abstract final class AuthStrings {
       'Gelen kutunu (ve gereksiz klasörünü) kontrol et.';
   static const backToLogin = 'Girişe Dön';
 
-  // Validation
   static const fullNameRequired = 'Ad soyad gerekli.';
   static const emailRequired = 'E-posta gerekli.';
   static const emailInvalid = 'Geçerli bir e-posta adresi gir.';
@@ -62,7 +57,6 @@ abstract final class AuthStrings {
   static const passwordsDontMatch = 'Şifreler eşleşmiyor.';
   static const termsRequired = 'Devam etmek için koşulları kabul etmelisin.';
 
-  // Failures
   static String failure(AuthFailure failure) => switch (failure) {
     InvalidCredentials() => 'E-posta veya şifre hatalı.',
     EmailAlreadyUsed() => 'Bu e-posta adresiyle zaten bir hesap var.',

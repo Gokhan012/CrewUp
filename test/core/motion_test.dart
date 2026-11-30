@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
 
-/// Every GoRoute below [routes], depth first.
 Iterable<GoRoute> _goRoutes(List<RouteBase> routes) sync* {
   for (final route in routes) {
     if (route is GoRoute) yield route;
@@ -24,7 +23,6 @@ GoRouterState _state(GoRouter router, String path) => GoRouterState(
   pageKey: ValueKey(path),
 );
 
-/// Builds a page of [motion] under a MediaQuery with [disableAnimations].
 Future<MotionPage<void>> _page(
   WidgetTester tester, {
   required bool disableAnimations,

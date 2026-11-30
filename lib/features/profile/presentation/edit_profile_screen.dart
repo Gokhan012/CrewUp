@@ -19,14 +19,12 @@ import 'profile_providers.dart';
 import 'profile_strings.dart';
 import 'widgets/profile_hero.dart';
 
-/// Edits my name and, where photos can be stored, my profile photo.
 class EditProfileScreen extends ConsumerWidget {
   const EditProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
-    // Signed out: the router is leaving this page.
     if (user == null) return const Scaffold();
     return _EditForm(key: ValueKey(user.id), user: user);
   }

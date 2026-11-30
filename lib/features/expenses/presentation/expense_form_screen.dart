@@ -23,7 +23,6 @@ import 'expense_sheets.dart';
 import 'expenses_providers.dart';
 import 'expenses_strings.dart';
 
-/// Adds an expense, or edits [expenseId] (creator only).
 class ExpenseFormScreen extends ConsumerWidget {
   const ExpenseFormScreen({super.key, required this.eventId, this.expenseId});
 
@@ -103,7 +102,6 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
   late String _payerId = widget.initial?.expense.payerId ?? widget.userId;
   late SplitType _split = widget.initial?.expense.splitType ?? SplitType.equal;
 
-  /// Default: members who said yes or maybe, plus the payer.
   late final Set<String> _participants = widget.initial != null
       ? {for (final s in widget.initial!.shares) s.userId}
       : {
@@ -112,7 +110,6 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
           _payerId,
         };
 
-  /// Custom amount per member.
   late final Map<String, TextEditingController> _custom = {
     for (final m in widget.members)
       m.userId: TextEditingController(
@@ -149,8 +146,6 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
 
   Money? get _amountValue => Money.tryParse(_amount.text);
 
-  /// Custom shares of the selected participants; empty fields count as 0,
-  /// null if any field can't be parsed.
   Map<String, Money>? get _customShares {
     final shares = <String, Money>{};
     for (final id in _participants) {
@@ -182,7 +177,6 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
 
   bool get _canSave => _draft != null && _errors.isEmpty && !_saving;
 
-  /// Amount minus the custom shares (unparseable fields count as 0).
   Money? get _remaining {
     final amount = _amountValue;
     if (amount == null) return null;
@@ -230,7 +224,6 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
     }
   }
 
-  /// Errors not shown on a single field.
   String? get _listError {
     for (final error in _errors) {
       switch (error) {

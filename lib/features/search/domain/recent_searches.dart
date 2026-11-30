@@ -2,9 +2,6 @@ import '../../../core/turkish_text.dart';
 
 const maxRecentSearches = 8;
 
-/// [query] on top of [recents]: trimmed, case-insensitive duplicates
-/// removed (Turkish-aware), at most [maxRecentSearches]. Blank queries
-/// change nothing.
 List<String> addRecentSearch(List<String> recents, String query) {
   final text = query.trim();
   if (text.isEmpty) return recents;

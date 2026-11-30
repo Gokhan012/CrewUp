@@ -7,8 +7,6 @@ import '../domain/auth_failure.dart';
 import 'profile_repository.dart';
 import 'supabase_auth_mapping.dart';
 
-/// [ProfileRepository] on the `profiles` table. RLS shows my own profile
-/// and those of people I share an event with; others read as null.
 class SupabaseProfileRepository implements ProfileRepository {
   SupabaseProfileRepository(this._client);
 
@@ -34,7 +32,6 @@ class SupabaseProfileRepository implements ProfileRepository {
     }
   }
 
-  /// [avatarUrl] is ignored: there is no avatar storage yet.
   @override
   Future<AppUser> updateProfile({
     required String userId,
@@ -45,7 +42,6 @@ class SupabaseProfileRepository implements ProfileRepository {
     try {
       final me = _client.auth.currentUser;
       if (me == null) throw const SessionEnded();
-      // Always my own row, whatever the caller passed (RLS agrees).
       final row = await _client
           .from('profiles')
           .update(profileUpdateRow(fullName: fullName))

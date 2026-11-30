@@ -11,17 +11,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
 
-// Seeded unread notifications for Mert: Ece's photos (12 min ago) and
-// Selin's rsvp (yesterday).
-
-/// The bell's count badge on the home header.
 const _bellBadge = ValueKey('header-badge-${HomeStrings.notifications}');
 
 Finder _badge(String text) =>
     find.descendant(of: find.byKey(_bellBadge), matching: find.text(text));
 
-/// Lets chained async work (fake latency, stream reads) finish; plain
-/// pumpAndSettle stops as soon as no frame is scheduled.
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 5; i++) {
     await tester.pump(const Duration(milliseconds: 50));
@@ -41,7 +35,6 @@ void main() {
     tester,
   ) async {
     await pumpTestApp(tester, signedInAs: 'selin@ornek.com');
-    // Abant Kampı (owner Mert): "Kamp ocağı ve tüp" is unassigned.
     await pushRoute(tester, AppRoutes.eventTasks('event-2'));
     await tapVisible(
       tester,
@@ -99,8 +92,6 @@ void main() {
     expect(photos, findsOneWidget);
     expect(rsvp, findsNothing);
 
-    // "Etkinlikler" is also a bottom navigation label now (the screen is
-    // inside the shell, as in 05-bildirimler.png): tap the chip.
     await tapVisible(
       tester,
       find.widgetWithText(ChoiceChip, NotificationStrings.events),
@@ -114,7 +105,6 @@ void main() {
       const Offset(-600, 0),
     );
     await _settle(tester);
-    // The delete starts when the dismiss animation ends.
     await _settle(tester);
     expect(rsvp, findsNothing);
     expect(find.text(NotificationStrings.deleted), findsOneWidget);
@@ -122,8 +112,6 @@ void main() {
 
   testWidgets('a deleted event shows the no-access message', (tester) async {
     final backend = TestBackend();
-    // A row whose event no longer exists (as after a delete on the server
-    // before the cascade reaches the client).
     backend.notificationStore.rows.add(
       AppNotification(
         id: 'stale',

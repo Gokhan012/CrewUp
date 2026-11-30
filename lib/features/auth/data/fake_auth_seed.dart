@@ -1,6 +1,5 @@
 import '../domain/app_user.dart';
 
-/// Password of every seeded fake account. Lives only here.
 const fakeSeedPassword = 'Test1234';
 
 class FakeAccount {
@@ -29,8 +28,6 @@ const fakeSeedAccounts = [
   ),
 ];
 
-/// More people for the friends demo (friends of friends, suggestions,
-/// search). Not in the debug user switcher; same password.
 const fakeExtraAccounts = [
   FakeAccount(
     AppUser(id: 'user-5', fullName: 'Zeynep Kaya', email: 'zeynep@ornek.com'),
@@ -58,5 +55,4 @@ const fakeExtraAccounts = [
   ),
 ];
 
-/// Everyone in the fake user store by default.
 const fakeAllAccounts = [...fakeSeedAccounts, ...fakeExtraAccounts];

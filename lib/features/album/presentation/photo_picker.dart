@@ -4,19 +4,12 @@ import 'package:image_picker/image_picker.dart';
 
 import '../domain/photo.dart';
 
-/// Picks photos on the device. Tests replace it through
-/// `photoPickerProvider`.
 abstract interface class PhotoPicker {
-  /// Several photos from the gallery (Android photo picker); [] if cancelled.
   Future<List<PickedPhoto>> pickFromGallery();
 
-  /// One photo from the camera; [] if cancelled.
   Future<List<PickedPhoto>> pickFromCamera();
 }
 
-/// image_picker with the album's sizes: max 1600 px wide, quality 80.
-/// No extra permissions: the Android photo picker and the camera app's
-/// capture intent are used.
 class ImagePickerPhotoPicker implements PhotoPicker {
   final _picker = ImagePicker();
 
@@ -43,7 +36,6 @@ class ImagePickerPhotoPicker implements PhotoPicker {
     return file == null ? const [] : [await _describe(file.path)];
   }
 
-  /// Reads the pixel size from the file header without decoding the image.
   Future<PickedPhoto> _describe(String path) async {
     final buffer = await ui.ImmutableBuffer.fromFilePath(path);
     final descriptor = await ui.ImageDescriptor.encoded(buffer);

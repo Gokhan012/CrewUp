@@ -17,8 +17,6 @@ import '../domain/my_memories.dart';
 import 'highlight_page.dart';
 import 'highlights_strings.dart';
 
-/// "Anılarım": my finished events with shortcuts to their memory stories
-/// and album (each only where that feature is available).
 class MyMemoriesScreen extends ConsumerWidget {
   const MyMemoriesScreen({super.key});
 

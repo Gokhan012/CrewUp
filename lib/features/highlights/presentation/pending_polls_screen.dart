@@ -14,8 +14,6 @@ import 'highlight_page.dart';
 import 'highlights_providers.dart';
 import 'highlights_strings.dart';
 
-/// "Oylamalar": open time polls where I haven't voted yet; a card opens
-/// the event's poll.
 class PendingPollsScreen extends ConsumerWidget {
   const PendingPollsScreen({super.key});
 

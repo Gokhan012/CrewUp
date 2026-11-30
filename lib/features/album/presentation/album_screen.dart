@@ -23,7 +23,6 @@ import 'album_strings.dart';
 import 'photo_image.dart';
 import 'photo_viewer_screen.dart';
 
-/// Opens the viewer on [photos] starting at [index].
 void openViewer(
   BuildContext context,
   String eventId,
@@ -37,7 +36,6 @@ void openViewer(
   ),
 );
 
-/// Row of up to [max] square thumbnails; tapping opens the album.
 class PhotoStrip extends StatelessWidget {
   const PhotoStrip({super.key, required this.photos, required this.max});
 
@@ -61,7 +59,6 @@ class PhotoStrip extends StatelessWidget {
             ),
           ),
         ],
-        // Keep thumbnails the same size when there are fewer photos.
         for (var i = photos.length; i < max; i++) ...[
           const SizedBox(width: 6),
           const Expanded(child: SizedBox()),
@@ -71,7 +68,6 @@ class PhotoStrip extends StatelessWidget {
   }
 }
 
-/// "Albüm" card on the event detail.
 class AlbumSummaryCard extends ConsumerWidget {
   const AlbumSummaryCard({super.key, required this.eventId});
 
@@ -136,7 +132,6 @@ class AlbumScreen extends ConsumerStatefulWidget {
 class _AlbumScreenState extends ConsumerState<AlbumScreen> {
   _Filter _filter = _Filter.all;
 
-  /// Number of photos being uploaded; 0 when idle.
   int _uploading = 0;
 
   Future<void> _chooseSource() async {
@@ -305,8 +300,6 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen> {
   }
 }
 
-/// A grid cell: the photo as a button that screen readers announce with
-/// its number and uploader.
 class _GridPhoto extends ConsumerWidget {
   const _GridPhoto({
     super.key,

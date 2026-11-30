@@ -1,6 +1,5 @@
 import 'time_option.dart';
 
-/// An option with its votes and rank.
 class RankedOption {
   const RankedOption({
     required this.option,
@@ -10,10 +9,8 @@ class RankedOption {
 
   final TimeOption option;
 
-  /// Users who voted for this option, in vote order.
   final List<String> voterIds;
 
-  /// Top of the ranking with at least one vote ("Önde").
   final bool isLeader;
 
   int get voteCount => voterIds.length;
@@ -21,8 +18,6 @@ class RankedOption {
   bool hasVoteFrom(String userId) => voterIds.contains(userId);
 }
 
-/// Approval voting: most votes first, ties broken by the earlier start.
-/// The first option is the leader if it has any votes.
 List<RankedOption> rankOptions(List<TimeOption> options, List<TimeVote> votes) {
   final sortedVotes = [...votes]
     ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
@@ -55,7 +50,6 @@ enum TimeOptionError { inPast, duplicate, tooMany }
 abstract final class PollRules {
   static const maxOptions = 10;
 
-  /// Checks a new option against the event's [existing] options.
   static TimeOptionError? validateNewOption(
     DateTime startsAt,
     List<TimeOption> existing, {

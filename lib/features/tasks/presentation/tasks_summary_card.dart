@@ -11,7 +11,6 @@ import '../domain/task_warnings.dart';
 import 'tasks_providers.dart';
 import 'tasks_strings.dart';
 
-/// "Görevler" card on the event detail; opens the tasks screen.
 class TasksSummaryCard extends ConsumerWidget {
   const TasksSummaryCard({super.key, required this.eventId});
 

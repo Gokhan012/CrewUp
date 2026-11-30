@@ -4,13 +4,8 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_text_styles.dart';
 
-/// "1".."9", then "9+": badges stay small enough to sit inside their
-/// corner.
 String badgeLabel(int count) => count > 9 ? '9+' : '$count';
 
-/// Small rounded count badge with a white ring (so it reads on any
-/// background); nothing for 0. Its text never scales with the system font
-/// (a fixed-size marker).
 class CountBadge extends StatelessWidget {
   const CountBadge(this.count, {super.key, this.color = AppColors.error});
 

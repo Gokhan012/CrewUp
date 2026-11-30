@@ -9,7 +9,6 @@ import '../../expenses/domain/settle_up.dart';
 import '../../poll/domain/time_option.dart';
 import '../../tasks/domain/task.dart';
 
-/// A member shown on a card: id (for the avatar color) and first name.
 class MemoryStoryPerson {
   const MemoryStoryPerson(this.userId, this.name);
 
@@ -33,7 +32,6 @@ sealed class MemoryStoryCard {
   const MemoryStoryCard();
 }
 
-/// 1. Kapak.
 final class CoverCard extends MemoryStoryCard {
   const CoverCard({
     required this.title,
@@ -50,7 +48,6 @@ final class CoverCard extends MemoryStoryCard {
   final int participantCount;
 }
 
-/// 2. Kazanan zaman.
 final class WinningTimeCard extends MemoryStoryCard {
   const WinningTimeCard({
     required this.time,
@@ -65,7 +62,6 @@ final class WinningTimeCard extends MemoryStoryCard {
   final int memberCount;
 }
 
-/// 3. Toplam harcama.
 final class TotalSpendCard extends MemoryStoryCard {
   const TotalSpendCard({
     required this.total,
@@ -84,7 +80,6 @@ final class TotalSpendCard extends MemoryStoryCard {
   final MemoryStoryPerson biggestPayer;
 }
 
-/// 4. En cömert: everyone tied for the most paid.
 final class GenerousCard extends MemoryStoryCard {
   const GenerousCard({required this.people, required this.amount});
 
@@ -92,7 +87,6 @@ final class GenerousCard extends MemoryStoryCard {
   final Money amount;
 }
 
-/// 5. Fotoğraf ustası: everyone tied for the most uploads.
 final class PhotoCard extends MemoryStoryCard {
   const PhotoCard({
     required this.people,
@@ -103,11 +97,9 @@ final class PhotoCard extends MemoryStoryCard {
 
   final List<MemoryStoryPerson> people;
 
-  /// Uploads of each top person.
   final int count;
   final int totalPhotos;
 
-  /// Up to 3 of their newest photos.
   final List<Photo> collage;
 }
 
@@ -119,16 +111,13 @@ class BroughtEntry {
   final bool isTop;
 }
 
-/// 6. Kim ne getirdi.
 final class BroughtCard extends MemoryStoryCard {
   const BroughtCard({required this.entries, required this.totalDone});
 
-  /// Count descending, then name.
   final List<BroughtEntry> entries;
   final int totalDone;
 }
 
-/// 7. Kapanış.
 final class ClosingCard extends MemoryStoryCard {
   const ClosingCard({
     required this.title,
@@ -139,7 +128,6 @@ final class ClosingCard extends MemoryStoryCard {
   final String title;
   final List<MemoryStoryPerson> participants;
 
-  /// Suggested payments still open (0 when every balance is zero).
   final int pendingTransfers;
 
   bool get settled => pendingTransfers == 0;
@@ -150,12 +138,9 @@ class MemoryStoriesStats {
 
   final Event event;
 
-  /// In display order; cards without data are left out.
   final List<MemoryStoryCard> cards;
 }
 
-/// Builds the memory story cards of [event] from plain lists. [firstNames] maps
-/// user ids to first names (missing names show as empty).
 MemoryStoriesStats buildMemoryStoriesStats({
   required Event event,
   required List<EventMember> members,
@@ -189,7 +174,6 @@ MemoryStoriesStats buildMemoryStoriesStats({
     ),
   ];
 
-  // 2. Kazanan zaman.
   final chosenId = event.chosenOptionId;
   final chosen = options.where((o) => o.id == chosenId).firstOrNull;
   if (chosen != null) {
@@ -206,7 +190,6 @@ MemoryStoriesStats buildMemoryStoriesStats({
     );
   }
 
-  // 3 and 4: expenses.
   if (expenses.isNotEmpty) {
     final total = expenses.fold(Money.zero, (a, e) => a + e.expense.amount);
     final biggest =
@@ -249,7 +232,6 @@ MemoryStoriesStats buildMemoryStoriesStats({
     );
   }
 
-  // 5. Fotoğraf ustası.
   if (photos.isNotEmpty) {
     final counts = <String, int>{};
     for (final p in photos) {
@@ -272,7 +254,6 @@ MemoryStoriesStats buildMemoryStoriesStats({
     );
   }
 
-  // 6. Kim ne getirdi.
   final done = tasks.where((t) => t.done).toList();
   final doneBy = <String, int>{};
   for (final t in done) {
@@ -292,7 +273,6 @@ MemoryStoriesStats buildMemoryStoriesStats({
     cards.add(BroughtCard(entries: entries, totalDone: done.length));
   }
 
-  // 7. Kapanış.
   final balances = computeBalances(
     memberIds: [for (final m in members) m.userId],
     expenses: expenses,

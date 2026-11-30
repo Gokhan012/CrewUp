@@ -4,8 +4,6 @@ import 'package:etkinlik_organizatoru/core/logging/app_logger.dart';
 import 'package:etkinlik_organizatoru/core/supabase_realtime.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Stands in for a Realtime channel: counts opens and releases and keeps
-/// the refresh callback the channel would call on changes and reconnects.
 class _FakeChannels {
   var opened = 0;
   var released = 0;
@@ -35,10 +33,10 @@ void main() {
     ).listen(seen.add);
     await _settle();
     value = 2;
-    channels.refresh!(); // a change
+    channels.refresh!();
     await _settle();
     value = 3;
-    channels.refresh!(); // subscribed again after a reconnect
+    channels.refresh!();
     await _settle();
     expect(seen, [1, 2, 3]);
     expect(channels.opened, 1, reason: 'a reconnect reuses the channel');
@@ -57,7 +55,6 @@ void main() {
     expect(channels.open, 0);
     expect(done, isFalse, reason: 'a cancelled listener gets no done event');
 
-    // The controller is closed: a late refresh adds nothing and throws nothing.
     channels.refresh!();
     await _settle();
   });
@@ -110,7 +107,6 @@ void main() {
     ).listen(null, onError: (Object e) => received = e);
     await _settle();
     expect(received, same(failure));
-    // One error entry (its stack lines carry the same prefix).
     expect(
       AppLogger.recent.where((l) => l.contains('op=realtime.refresh')),
       hasLength(1),

@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_colors.dart';
 
-/// Asks for confirmation; true only if the user taps [action].
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,

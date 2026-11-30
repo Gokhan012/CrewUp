@@ -13,12 +13,8 @@ import '../../events/presentation/event_styles.dart';
 import '../domain/memory_stories_stats.dart';
 import 'memory_stories_strings.dart';
 
-/// Logical size of a card; exported at 3x = 1080×1920.
 const memoryStoryCardSize = Size(360, 640);
 
-/// One 9:16 memory story card at [memoryStoryCardSize]. With [animate] the content
-/// fades and slides in and the main number counts up; without it the card
-/// is drawn in its final state (tests, export).
 class MemoryStoryCardView extends StatelessWidget {
   const MemoryStoryCardView({
     super.key,
@@ -48,9 +44,6 @@ class MemoryStoryCardView extends StatelessWidget {
       final ClosingCard c => (MemoryStoriesStrings.closingKicker, _closing(c)),
     };
 
-    // A fixed 9:16 poster (exported as an image): laid out the same on
-    // every device, so the system text scale doesn't apply inside it. The
-    // whole card is scaled to the screen instead.
     return MediaQuery.withNoTextScaling(
       child: SizedBox.fromSize(
         size: memoryStoryCardSize,
@@ -68,7 +61,6 @@ class MemoryStoryCardView extends StatelessWidget {
                     _Pill(kicker),
                     const SizedBox(height: 20),
                     Expanded(
-                      // Scales down instead of overflowing on long texts.
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.topLeft,
@@ -482,7 +474,6 @@ class _Avatars extends StatelessWidget {
   );
 }
 
-/// Up to three tilted photos.
 class _Collage extends StatelessWidget {
   const _Collage(this.card);
 
@@ -525,7 +516,6 @@ class _Collage extends StatelessWidget {
   }
 }
 
-/// Fade and slide in, once per card.
 class _Entrance extends StatelessWidget {
   const _Entrance({super.key, required this.animate, required this.child});
 
@@ -551,7 +541,6 @@ class _Entrance extends StatelessWidget {
   }
 }
 
-/// The main number counting up from 0 (integers: people, kuruş).
 class _CountUp extends StatelessWidget {
   const _CountUp({
     required this.value,
@@ -582,7 +571,6 @@ class _CountUp extends StatelessWidget {
   }
 }
 
-/// White decorations, different per card: confetti, circles or waves.
 class _DecorationPainter extends CustomPainter {
   _DecorationPainter(this.index);
 
@@ -594,7 +582,7 @@ class _DecorationPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     switch (index % 3) {
-      case 0: // confetti
+      case 0:
         const shades = [0.35, 0.25, 0.18];
         for (var i = 0; i < 46; i++) {
           final paint = Paint()
@@ -617,7 +605,7 @@ class _DecorationPainter extends CustomPainter {
           );
           canvas.restore();
         }
-      case 1: // circles
+      case 1:
         final stroke = Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
@@ -628,7 +616,7 @@ class _DecorationPainter extends CustomPainter {
         for (var i = 1; i <= 4; i++) {
           canvas.drawCircle(Offset(w * 0.85, h * 0.78), 30.0 * i, stroke);
         }
-      default: // waves
+      default:
         for (var layer = 0; layer < 3; layer++) {
           final base = h * (0.72 + layer * 0.09);
           final amplitude = 14.0 + layer * 6;

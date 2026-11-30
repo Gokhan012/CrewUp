@@ -1,11 +1,9 @@
 import '../domain/profile_name.dart';
 import '../domain/profile_stats.dart';
 
-/// All user-visible strings of the profile feature.
 abstract final class ProfileStrings {
   static const title = 'Profilim';
 
-  /// Screen readers: the avatar with a photo.
   static const photoLabel = 'Profil fotoğrafı';
 
   static const edit = 'Profili düzenle';
@@ -18,7 +16,6 @@ abstract final class ProfileStrings {
     ProfileStat.friends => 'Arkadaş',
   };
 
-  /// Screen readers: "Etkinlik, 5".
   static String statLabel(ProfileStat stat, int count) =>
       '${ProfileStrings.stat(stat)}, $count';
 
@@ -51,11 +48,9 @@ abstract final class ProfileStrings {
       'Tekrar kullanmak için e-posta ve şifrenle giriş yapman gerekir.';
   static const cancel = 'Vazgeç';
 
-  // Debug builds only.
   static const developer = 'Geliştirici';
   static const switchUser = 'Kullanıcı değiştir (debug)';
 
-  // Edit.
   static const nameLabel = 'Ad soyad';
   static const nameHint = 'Adın ve soyadın';
   static String nameCounter(int length) => '$length/${ProfileName.max}';
@@ -76,7 +71,6 @@ abstract final class ProfileStrings {
   static const discard = 'Kaydetmeden çık';
   static const keepEditing = 'Düzenlemeye dön';
 
-  // Password.
   static const newPassword = 'Yeni şifre';
   static const newPasswordRepeat = 'Yeni şifre (tekrar)';
   static const passwordBody =

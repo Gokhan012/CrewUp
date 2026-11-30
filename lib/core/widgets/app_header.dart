@@ -7,20 +7,12 @@ import '../../app/theme/app_text_styles.dart';
 import 'count_badge.dart';
 import 'press_scale.dart';
 
-/// The header of the tab roots (home, Etkinlikler, Oluştur, Arkadaşlar):
-/// [leading] (the logo or the tab title) takes the free width, [actions]
-/// sit on the right. The visible content keeps the same screen padding on
-/// both sides: the round actions' 48 dp tap targets reach 4 dp into the
-/// right padding, so their 40 dp circles line up with it.
 class AppHeader extends StatelessWidget {
   const AppHeader({super.key, required this.leading, this.actions = const []});
 
-  /// A tab title as [leading]: one line, ellipsis.
   AppHeader.title(String title, {Key? key, List<Widget> actions = const []})
     : this(
         key: key,
-        // One line; shrinks a little on narrow screens instead of being
-        // cut.
         leading: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -38,7 +30,6 @@ class AppHeader extends StatelessWidget {
   final Widget leading;
   final List<Widget> actions;
 
-  /// As a Scaffold app bar: below the status bar, on the page background.
   PreferredSizeWidget asAppBar() => PreferredSize(
     preferredSize: const Size.fromHeight(height),
     child: SafeArea(bottom: false, child: this),
@@ -69,14 +60,8 @@ class AppHeader extends StatelessWidget {
   }
 }
 
-/// Marks an action that draws a [HeaderAction] (or is one): its circle
-/// lines up with the screen padding when it is the last one.
 abstract interface class RoundHeaderAction {}
 
-/// A round header action: a 40 dp white circle with a soft shadow (or
-/// [child] such as the avatar, without the circle) inside a 48 dp tap
-/// target, so neighbours have an 8 dp visual gap. The shadow and the
-/// [badge] are painted outside any clip.
 class HeaderAction extends StatelessWidget implements RoundHeaderAction {
   const HeaderAction({
     super.key,
@@ -91,14 +76,12 @@ class HeaderAction extends StatelessWidget implements RoundHeaderAction {
   static const visual = 40.0;
   static const target = 48.0;
 
-  /// How far the tap target reaches beyond the circle on each side.
   static const inset = (target - visual) / 2;
 
   final String tooltip;
   final VoidCallback onTap;
   final IconData? icon;
 
-  /// Drawn as is (e.g. a 40 dp avatar), without the white circle.
   final Widget? child;
   final int badge;
   final Color badgeColor;
@@ -127,7 +110,6 @@ class HeaderAction extends StatelessWidget implements RoundHeaderAction {
             alignment: Alignment.center,
             children: [
               circle,
-              // The ripple above the circle, in the full tap target.
               Positioned.fill(
                 child: Material(
                   type: MaterialType.transparency,

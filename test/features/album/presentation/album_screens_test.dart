@@ -30,14 +30,10 @@ class _FakePicker implements PhotoPicker {
   Future<List<PickedPhoto>> pickFromCamera() async => const [];
 }
 
-// Seeded Belgrad Ormanı Pikniği album, newest first: photo-1-3, 1-2, 1-1
-// (Ece, 12/20/30 min ago), 1-6, 1-5, 1-4 (Mert), 1-8, 1-7 (Berk).
 const _picnic = 'event-1';
 
 Finder _viewerPhoto(String id) => find.byKey(ValueKey('viewer-$id'));
 
-/// Taps a grid photo and lets the viewer open without settling (its
-/// progress animation would run through every photo).
 Future<void> _openFromGrid(WidgetTester tester, String photoId) async {
   final finder = find.byKey(ValueKey('grid-$photoId'));
   await tester.ensureVisible(finder);
@@ -69,7 +65,6 @@ void main() {
     expect(find.byKey(const ValueKey('grid-new-photo-1')), findsOneWidget);
     expect(find.byKey(const ValueKey('grid-new-photo-2')), findsOneWidget);
 
-    // "Benimkiler": Ece's 3 seed photos and the 2 new ones.
     await tapVisible(tester, find.text(AlbumStrings.filterMine));
     expect(find.byKey(const ValueKey('grid-photo-1-6')), findsNothing);
     expect(find.byKey(const ValueKey('grid-new-photo-2')), findsOneWidget);
@@ -87,8 +82,6 @@ void main() {
     expect(_viewerPhoto('photo-1-3'), findsOneWidget);
     expect(find.byTooltip(AlbumStrings.menu), findsOneWidget);
 
-    // Without pumpAndSettle: the viewer keeps animating. The first pump
-    // starts the menu/dialog animation, the second finishes it.
     await tester.tap(find.byTooltip(AlbumStrings.menu));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -130,16 +123,14 @@ void main() {
     await tester.pump(const Duration(seconds: 8));
     expect(_viewerPhoto('photo-1-2'), findsOneWidget);
     await gesture.up();
-    await tester.pump(); // the resumed animation starts on this frame
+    await tester.pump();
 
-    // A slide completes just after its 5 seconds.
     await tester.pump(
       PhotoViewerScreen.slideDuration + const Duration(milliseconds: 100),
     );
     await tester.pump();
     expect(_viewerPhoto('photo-1-1'), findsOneWidget);
 
-    // Tapping the right side skips ahead.
     await tester.tapAt(Offset(center.dx * 1.8, center.dy));
     await tester.pump();
     expect(_viewerPhoto('photo-1-6'), findsOneWidget);
@@ -151,11 +142,8 @@ void main() {
     await pumpTestApp(tester, signedInAs: 'ece@ornek.com');
     expect(find.byKey(const Key('home-memories')), findsOneWidget);
     expect(find.text(AlbumStrings.memories), findsOneWidget);
-    // Newest pair first: Ece's own picnic photos ("12 dk önce").
     expect(find.text('12 dk önce'), findsOneWidget);
 
-    // The row sits below the memory stories card; bring it above the
-    // bottom navigation first.
     await tester.ensureVisible(find.text('12 dk önce'));
     await tester.pump();
     await tester.tap(find.text('12 dk önce'));
@@ -179,7 +167,6 @@ void main() {
     );
     expect(find.byKey(const Key('event-finished')), findsOneWidget);
 
-    // Reopen is offered for an event the owner marked.
     await tapVisible(tester, find.byTooltip(EventsStrings.menu));
     expect(find.text(EventsStrings.reopen), findsOneWidget);
     expect(find.text(EventsStrings.complete), findsNothing);
@@ -194,7 +181,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    // 900 + 240 + 350 + 100 = ₺1.590,00 among 3 "yes" members.
     expect(find.text('₺1.590,00'), findsOneWidget);
     expect(find.text('₺530,00'), findsOneWidget);
     expect(find.text('₺361,66 alacaklısın'), findsOneWidget);
@@ -209,7 +195,6 @@ void main() {
     expect(brought('user-2', SummaryStrings.broughtNothing), findsOneWidget);
     expect(find.text(AlbumStrings.photoCount(8)), findsOneWidget);
 
-    // Finished events leave "Yaklaşan Etkinlikler".
     await tapVisible(tester, find.byType(BackButton));
     await tapVisible(tester, find.byType(BackButton));
     expect(

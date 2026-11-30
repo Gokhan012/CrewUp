@@ -15,8 +15,6 @@ import '../../domain/profile_stats.dart';
 import '../profile_providers.dart';
 import '../profile_strings.dart';
 
-/// The stat cards: in one row when each gets enough room, else two per
-/// row.
 class ProfileStatsRow extends ConsumerWidget {
   const ProfileStatsRow({super.key});
 
@@ -75,7 +73,6 @@ class ProfileStatsRow extends ConsumerWidget {
 class _StatGrid extends StatelessWidget {
   const _StatGrid({required this.cards});
 
-  /// In unscaled text units: fits the longest word of the labels.
   static const _minCardWidth = 100.0;
   static const _gap = AppSpacing.sm;
 

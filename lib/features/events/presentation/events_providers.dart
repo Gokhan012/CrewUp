@@ -11,8 +11,6 @@ import '../data/supabase_event_repository.dart';
 import '../domain/event.dart';
 import '../domain/event_member.dart';
 
-/// In-memory events "database", shared with the other fakes (the poll
-/// writes the chosen time into it). Gone in the Supabase step.
 final fakeEventRepositoryProvider = Provider<FakeEventRepository>((ref) {
   final repository = FakeEventRepository(
     users: ref.watch(fakeUserStoreProvider),
@@ -22,14 +20,12 @@ final fakeEventRepositoryProvider = Provider<FakeEventRepository>((ref) {
   return repository;
 });
 
-/// The events backend: Supabase in Supabase mode, the fake otherwise.
 final eventRepositoryProvider = Provider<EventRepository>(
   (ref) => ref.watch(appConfigProvider).isSupabase
       ? SupabaseEventRepository(Supabase.instance.client)
       : ref.watch(fakeEventRepositoryProvider),
 );
 
-/// The signed-in user's events; follows user switches.
 final myEventsProvider = StreamProvider.autoDispose<List<MyEvent>>((ref) {
   final userId = ref.watch(currentUserProvider.select((u) => u?.id));
   if (userId == null) return Stream.value(const []);
@@ -46,11 +42,8 @@ final eventMembersProvider = StreamProvider.autoDispose
           ref.watch(eventRepositoryProvider).watchMembers(eventId),
     );
 
-/// The chips of the "Etkinlikler" tab.
 enum EventsFilter { all, owned, joined }
 
-/// The chosen chip; the profile stats set it before opening the tab.
-/// Reset on user switch.
 final eventsFilterProvider =
     NotifierProvider<EventsFilterNotifier, EventsFilter>(
       EventsFilterNotifier.new,

@@ -6,12 +6,8 @@ import 'package:etkinlik_organizatoru/features/friends/domain/friendship.dart';
 import 'package:etkinlik_organizatoru/features/friends/presentation/friends_strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Step 8f: favorites, groups, friend codes, hidden suggestions, unblock
-// and invite eligibility.
-
 final _t = DateTime(2026, 11, 23, 10);
 
-/// a-b, a-c, a-d friends; b-c friends; e only knows b and c.
 FriendGraph _graph() {
   var g = const FriendGraph();
   for (final (x, y) in [
@@ -185,7 +181,6 @@ void main() {
       expect(FriendCode.normalize('ABCDEFG'), isNull);
       expect(FriendCode.normalize('ABCDEFG0'), isNull, reason: 'no 0');
       expect(FriendCode.normalize('ABCDEFGI'), isNull, reason: 'no I');
-      // Turkish letters are never touched, just invalid.
       expect(FriendCode.normalize('ABCDEFGı'), isNull);
       expect(FriendCode.display('ABCDEFGH'), 'ABCD EFGH');
     });

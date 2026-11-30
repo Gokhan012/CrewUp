@@ -1,9 +1,3 @@
-# Tag configuration for `flutter test`.
 tags:
-  # test/tools/screenshots_test.dart is a tool that writes PNGs to
-  # build/screenshots/, not a test: the default run skips it. Run it with
-  #   flutter test --tags screenshots --run-skipped
-  # (a command-line --tags can't undo an exclude_tags here, so it is a
-  # skip instead).
   screenshots:
     skip: "Tool: flutter test --tags screenshots --run-skipped"

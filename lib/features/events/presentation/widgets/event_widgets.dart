@@ -19,7 +19,6 @@ import '../event_styles.dart';
 import '../events_providers.dart';
 import '../events_strings.dart';
 
-/// Shows an event error as a snack bar. Never shows raw exception text.
 void showEventError(BuildContext context, Object error) {
   final failure = error is EventFailure ? error : UnknownEventFailure(error);
   showFailureMessage(
@@ -29,7 +28,6 @@ void showEventError(BuildContext context, Object error) {
   );
 }
 
-/// "20 Eyl, Cmt • 11:00", "Tarih oylanıyor" or "Tamamlandı".
 String eventTimeLabel(Event event) {
   final time = event.chosenTime;
   if (time != null) return formatEventTime(time);
@@ -38,7 +36,6 @@ String eventTimeLabel(Event event) {
       : EventsStrings.timeBeingVoted;
 }
 
-/// Rounded square in the category color with the category icon.
 class CategoryBadge extends StatelessWidget {
   const CategoryBadge({super.key, required this.category, this.size = 56});
 
@@ -59,7 +56,6 @@ class CategoryBadge extends StatelessWidget {
   }
 }
 
-/// Small pill with the RSVP status.
 class RsvpChip extends StatelessWidget {
   const RsvpChip({super.key, required this.rsvp});
 
@@ -88,7 +84,6 @@ class RsvpChip extends StatelessWidget {
   }
 }
 
-/// Icon + text line (date, place) inside cards.
 class IconLine extends StatelessWidget {
   const IconLine({
     super.key,
@@ -111,7 +106,6 @@ class IconLine extends StatelessWidget {
           : CrossAxisAlignment.start,
       children: [
         Padding(
-          // Centers the icon on the first line when the text wraps.
           padding: EdgeInsets.only(top: maxLines == 1 ? 0 : 2),
           child: Icon(icon, size: 16, color: color),
         ),
@@ -129,8 +123,6 @@ class IconLine extends StatelessWidget {
   }
 }
 
-/// White rounded card for an event: category badge, title, time, place and
-/// an optional trailing widget.
 class EventCard extends StatelessWidget {
   TextSpan _title() {
     final range = titleHighlight;
@@ -168,10 +160,8 @@ class EventCard extends StatelessWidget {
   final Widget? trailing;
   final Widget? footer;
 
-  /// Part of the title to emphasize (start, end), e.g. a search match.
   final (int, int)? titleHighlight;
 
-  /// Hero tag of the category badge ([eventHeroTag]); null for none.
   final String? heroTag;
 
   @override
@@ -214,8 +204,6 @@ class EventCard extends StatelessWidget {
                     ],
                   ),
                   trailing: trailing,
-                  // Narrow screen / large text: the chip or avatars go
-                  // under the title instead of squeezing it.
                   wrapBelow: 200,
                 ),
               ),
@@ -231,9 +219,6 @@ class EventCard extends StatelessWidget {
   }
 }
 
-/// The event's category badge flying from a list card to the event
-/// detail header. Tags are unique per list section
-/// ([eventHeroTag]), so the same event in two sections never clashes.
 class CategoryHero extends StatelessWidget {
   const CategoryHero({super.key, required this.tag, required this.child});
 
@@ -243,8 +228,6 @@ class CategoryHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Hero(
     tag: tag,
-    // Both ends are rounded squares of the same size; the flight shows a
-    // cross-fade between them instead of stretching one into the other.
     flightShuttleBuilder: (_, animation, direction, fromContext, toContext) {
       final from = (fromContext.widget as Hero).child;
       final to = (toContext.widget as Hero).child;
@@ -260,12 +243,9 @@ class CategoryHero extends StatelessWidget {
   );
 }
 
-/// Hero tag of an event's category badge in a list [section] ("home",
-/// "events", "search", ...).
 String eventHeroTag(String section, String eventId) =>
     'event-card-$section-$eventId';
 
-/// Display name of a user, resolved from their profile.
 class UserName extends ConsumerWidget {
   const UserName(this.userId, {super.key, this.style});
 
@@ -284,7 +264,6 @@ class UserName extends ConsumerWidget {
   }
 }
 
-/// Avatar of a user, resolved from their profile.
 class MemberAvatar extends ConsumerWidget {
   const MemberAvatar(
     this.userId, {
@@ -310,7 +289,6 @@ class MemberAvatar extends ConsumerWidget {
   }
 }
 
-/// Up to three overlapping avatars of the members who said yes, plus "+N".
 class AttendeeAvatars extends ConsumerWidget {
   const AttendeeAvatars({super.key, required this.eventId});
 
@@ -329,7 +307,6 @@ class AttendeeAvatars extends ConsumerWidget {
   }
 }
 
-/// Up to [max] overlapping member avatars, plus "+N" for the rest.
 class AvatarStack extends StatelessWidget {
   const AvatarStack({super.key, required this.userIds, required this.max});
 

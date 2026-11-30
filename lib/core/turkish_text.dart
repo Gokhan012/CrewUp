@@ -1,5 +1,3 @@
-/// Initials of a name for avatars: first letter of the first and the last
-/// word, kept exactly as written (no case conversion, so "ş" stays "ş").
 String initialsOf(String fullName) {
   final words = fullName.trim().split(RegExp(r'\s+'));
   if (words.first.isEmpty) return '?';
@@ -8,16 +6,12 @@ String initialsOf(String fullName) {
   return first(words.first) + first(words.last);
 }
 
-/// Turkish-aware lower case: "İ" → "i" and "I" → "ı" (plain toLowerCase
-/// turns "I" into "i" and "İ" into "i̇").
 String turkishLowerCase(String text) =>
     text.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase();
 
 final _punctuation = RegExp(r'[^\p{L}\p{N}\s]', unicode: true);
 final _spaces = RegExp(r'\s+');
 
-/// Key for comparing titles: Turkish lower case, punctuation removed,
-/// spaces trimmed and collapsed. "Mangal  Kömürü!" → "mangal kömürü".
 String normalizeTitle(String title) =>
     turkishLowerCase(title)
         .replaceAll(_punctuation, '')
@@ -26,9 +20,6 @@ String normalizeTitle(String title) =>
 
 const _turkishAlphabet = 'abcçdefgğhıijklmnoöprsştuüvyz';
 
-/// Compares names in Turkish alphabetical order ("Çağla" after "Ceren",
-/// "Ilgın" before "İpek"), case-insensitively; ties fall back to the raw
-/// strings so the order is total.
 int compareTurkish(String a, String b) {
   final x = turkishLowerCase(a);
   final y = turkishLowerCase(b);
@@ -56,8 +47,6 @@ const _transliteration = {
   'û': 'u',
 };
 
-/// ASCII file-name part: "Selin'in Doğum Günü" → "selinin-dogum-gunu".
-/// Apostrophes vanish, other non-letters become single dashes.
 String asciiSlug(String text, {String fallback = 'etkinlik'}) {
   final lower = turkishLowerCase(text).replaceAll(RegExp("['’]"), '');
   final buffer = StringBuffer();

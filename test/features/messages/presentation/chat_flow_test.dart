@@ -12,10 +12,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
 
-// The fake is one shared backend for every user of the run: no message
-// appears unless someone presses send, read state belongs to the
-// recipient, and each pair has exactly one conversation.
-
 const _ece = 'user-1';
 const _mert = 'user-2';
 final _chat = Conversation.idFor(_ece, _mert);
@@ -28,7 +24,6 @@ final _tabBadge = find.byKey(
 Future<List<Message>> _messages(WidgetTester t, TestBackend b) async => (await t
     .runAsync(() => b.messages.watchMessages(_chat, userId: _ece).first))!;
 
-/// Signs in as [email] in the running app, like the debug user switcher.
 Future<void> _switchTo(WidgetTester t, TestBackend b, String email) async {
   await t.runAsync(
     () => b.auth.signIn(email: email, password: fakeSeedPassword),
@@ -55,7 +50,6 @@ double _offset(WidgetTester t) => t
       find
           .descendant(
             of: find.byKey(const ValueKey('chat-list')),
-            // The list's own; each SelectableText has one too.
             matching: find.byType(Scrollable),
           )
           .first,
@@ -74,7 +68,6 @@ void main() {
     await tester.tap(find.byTooltip(MessagesStrings.send));
     await tester.pumpAndSettle();
 
-    // A long wait: no delayed message may appear (test-zone timers run).
     await tester.pump(const Duration(minutes: 1));
     await tester.pumpAndSettle();
     final after = await _messages(tester, backend);
@@ -87,7 +80,6 @@ void main() {
     tester,
   ) async {
     final backend = await pumpTestApp(tester, signedInAs: 'ece@ornek.com');
-    // Ece writes to Mert.
     await pushRoute(tester, AppRoutes.chat(_chat));
     await _type(tester, 'Pikniğe geliyor musun?');
     await tester.tap(find.byTooltip(MessagesStrings.send));
@@ -96,8 +88,6 @@ void main() {
     _router(tester).pop();
     await tester.pumpAndSettle();
 
-    // Ece's own message is never unread for her (the badge is the
-    // seeded message from Mert, read now that she opened the chat).
     await _openMessagesTab(tester);
     expect(_tabBadge, findsNothing);
     expect(
@@ -108,7 +98,6 @@ void main() {
       findsOneWidget,
     );
 
-    // Mert, in the same run: one unread on the tab and in the list.
     await _switchTo(tester, backend, 'mert@ornek.com');
     await _openMessagesTab(tester);
     expect(_tabBadge, findsOneWidget);
@@ -128,7 +117,6 @@ void main() {
       findsOneWidget,
     );
 
-    // Mert opens it: read at once, badges gone; he answers.
     await tapVisible(tester, _row(_chat));
     expect(find.text('Pikniğe geliyor musun?'), findsOneWidget);
     await _type(tester, 'Evet, geliyorum!');
@@ -144,7 +132,6 @@ void main() {
       0,
     );
 
-    // Back to Ece: Mert's answer is unread for her.
     await _switchTo(tester, backend, 'ece@ornek.com');
     await _openMessagesTab(tester);
     expect(
@@ -153,7 +140,6 @@ void main() {
     );
     await tapVisible(tester, _row(_chat));
     expect(find.text('Evet, geliyorum!'), findsOneWidget);
-    // Her last own message was seen by Mert.
     expect(find.text(MessagesStrings.seen), findsOneWidget);
     expect(find.text(MessagesStrings.sent), findsNothing);
   });
@@ -171,15 +157,12 @@ void main() {
       expect(find.byType(ChatScreen), findsNothing);
     }
 
-    // The list.
     await _openMessagesTab(tester);
     await tapVisible(tester, _row(_chat));
     await expectChat();
-    // "Yeni mesaj".
     await tapVisible(tester, find.byTooltip(MessagesStrings.newMessage));
     await tapVisible(tester, find.byKey(const ValueKey('pick-user-2')));
     await expectChat();
-    // Friend detail, with a double tap on "Mesaj gönder".
     _router(tester).push(AppRoutes.friend(_mert));
     await tester.pumpAndSettle();
     final detail = find.byKey(const ValueKey('detail-message'));
@@ -247,7 +230,6 @@ void main() {
     expect(find.text('Mesaj 30'), findsOneWidget);
     expect(_offset(tester), 0);
 
-    // Read older messages.
     await tester.drag(
       find.byKey(const ValueKey('chat-list')),
       const Offset(0, 600),
@@ -256,14 +238,12 @@ void main() {
     final reading = _offset(tester);
     expect(reading, greaterThan(0));
 
-    // Mert writes meanwhile: the list doesn't jump to the bottom.
     await tester.runAsync(
       () => backend.messages.send(_chat, 'Yeni gelen', userId: _mert),
     );
     await tester.pumpAndSettle();
     expect(_offset(tester), reading);
 
-    // My own send: back at the newest message.
     await _type(tester, 'Benim cevabım');
     await tester.tap(find.byTooltip(MessagesStrings.send));
     await tester.pumpAndSettle();

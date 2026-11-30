@@ -1,5 +1,3 @@
-/// A user profile. Maps 1:1 to a row of the future `profiles` table
-/// (id, full_name, email, avatar_url).
 class AppUser {
   const AppUser({
     required this.id,
@@ -12,11 +10,8 @@ class AppUser {
   final String fullName;
   final String email;
 
-  /// The profile photo: a local file path in fake mode, a URL once there is
-  /// a storage bucket; null without a photo.
   final String? avatarUrl;
 
-  /// First word of [fullName], used in greetings.
   String get firstName => fullName.trim().split(RegExp(r'\s+')).first;
 
   AppUser copyWith({String? fullName, String? Function()? avatarUrl}) =>

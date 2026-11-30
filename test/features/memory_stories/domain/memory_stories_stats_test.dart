@@ -23,7 +23,6 @@ final names = {
   for (final a in fakeSeedAccounts) a.user.id: a.user.fullName.split(' ').first,
 };
 
-/// Stats of a seeded event, read from the fakes.
 Future<MemoryStoriesStats> seeded(String eventId) async {
   final events = FakeEventRepository(
     users: FakeUserStore(),
@@ -136,7 +135,6 @@ void main() {
       expect(time.optionCount, 3);
       expect(time.voteCount, 3);
       expect(time.memberCount, 4);
-      // Selin only said "Bekliyor": 3 participants.
       expect(card<CoverCard>(stats).participantCount, 3);
     });
 
@@ -253,7 +251,6 @@ void main() {
       final generous = card<GenerousCard>(stats);
       expect(namesOf(generous.people), ['Ayşe', 'Can']);
       expect(generous.amount, const Money.lira(100));
-      // Biggest single expense: ₺100 by Can.
       expect(card<TotalSpendCard>(stats).biggestPayer.name, 'Can');
     });
 

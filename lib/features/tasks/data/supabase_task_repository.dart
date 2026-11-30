@@ -10,16 +10,11 @@ import 'supabase_task_errors.dart';
 import 'task_repository.dart';
 import 'task_rows.dart';
 
-/// [TaskRepository] on Supabase: RLS-checked selects for reading, the
-/// functions of 0004_tasks.sql for every write. Templates are applied here
-/// in Dart, one add_task call per new task.
 class SupabaseTaskRepository implements TaskRepository {
   SupabaseTaskRepository(this._client);
 
   final SupabaseClient _client;
 
-  /// Runs [action]; logs and maps any error. [operation] names it in the
-  /// log, e.g. `tasks.claim`.
   Future<T> _guard<T>(String operation, Future<T> Function() action) async {
     try {
       return await action();
@@ -61,7 +56,6 @@ class SupabaseTaskRepository implements TaskRepository {
           ),
           callback: (_) => refresh(),
         )
-        // Updates of the event row (e.g. the chosen time).
         .onPostgresChanges(
           event: PostgresChangeEvent.update,
           schema: 'public',

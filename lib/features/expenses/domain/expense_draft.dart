@@ -16,10 +16,7 @@ enum ExpenseFieldError {
   noteTooLong,
 }
 
-/// User input for adding or editing an expense.
 class ExpenseDraft {
-  /// [participantIds] share an equal split; with [SplitType.custom] each of
-  /// them needs an entry in [customShares].
   ExpenseDraft({
     required String title,
     required this.amount,
@@ -42,13 +39,10 @@ class ExpenseDraft {
   final String payerId;
   final SplitType splitType;
 
-  /// Sorted by user id, without duplicates.
   final List<String> participantIds;
   final Map<String, Money> customShares;
   final String? note;
 
-  /// Shares per participant, sorted by user id. Only valid when [validate]
-  /// returns no errors.
   Map<String, Money> shares() => switch (splitType) {
     SplitType.equal => equalSplit(amount, participantIds),
     SplitType.custom => {
@@ -86,7 +80,6 @@ class ExpenseDraft {
     for (final id in participantIds) customShares[id] ?? Money.zero,
   ];
 
-  // Lengths are counted in code points, like Postgres char_length().
   static ExpenseFieldError? validateTitle(String? value) {
     final length = (value ?? '').trim().runes.length;
     if (length == 0) return ExpenseFieldError.titleRequired;

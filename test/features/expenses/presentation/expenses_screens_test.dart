@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
 
-// Seeded users.
 const ece = 'user-1';
 const mert = 'user-2';
 const selin = 'user-3';
@@ -29,8 +28,6 @@ void main() {
   testWidgets('equal expense updates total, my balance and Bakiyeler', (
     tester,
   ) async {
-    // "Abant Kampı" (event-2, owner Mert): Selin yes, Berk maybe, Ece
-    // pending; no expenses yet.
     await pumpTestApp(tester, signedInAs: 'mert@ornek.com');
     await pushRoute(tester, AppRoutes.event('event-2'));
     expect(find.text(ExpensesStrings.noExpenses), findsOneWidget);
@@ -40,7 +37,6 @@ void main() {
     await tester.enterText(_field(ExpensesStrings.titleHint), 'Benzin');
     await tester.enterText(_field(ExpensesStrings.amountHint), '300');
     await tester.pumpAndSettle();
-    // Default participants: Mert, Selin, Berk (not the pending Ece).
     expect(find.text(m(10000)), findsNWidgets(3));
     await tapVisible(tester, _button(ExpensesStrings.add));
 
@@ -104,7 +100,6 @@ void main() {
     expect(find.text(ExpensesStrings.remaining(Money.zero)), findsOneWidget);
     expect(_saveEnabled(tester), isTrue);
 
-    // "Eşit dağıt" fills the fields and keeps it valid.
     await tester.enterText(_field(ExpensesStrings.amountHint), '100');
     await tapVisible(tester, find.text(ExpensesStrings.distribute));
     expect(find.text(ExpensesStrings.remaining(Money.zero)), findsOneWidget);
@@ -115,7 +110,6 @@ void main() {
   });
 
   testWidgets('"Ödendi" as the debtor: partial, then full', (tester) async {
-    // Belgrad Ormanı Pikniği: Mert → Ece ₺148,33 is suggested.
     await pumpTestApp(tester, signedInAs: 'mert@ornek.com');
     await pushRoute(tester, AppRoutes.eventExpenses('event-1'));
     await tapVisible(tester, find.text(ExpensesStrings.tabPayments));
@@ -124,7 +118,6 @@ void main() {
 
     await tapVisible(tester, _inKey(key, find.text(ExpensesStrings.markPaid)));
     expect(find.widgetWithText(TextFormField, '148,33'), findsOneWidget);
-    // More than suggested is rejected.
     await tester.enterText(find.widgetWithText(TextFormField, '148,33'), '200');
     await tapVisible(tester, _button(ExpensesStrings.save));
     expect(
@@ -140,12 +133,10 @@ void main() {
     await tapVisible(tester, _inKey(key, find.text(ExpensesStrings.markPaid)));
     await tapVisible(tester, _button(ExpensesStrings.save));
     expect(find.byKey(const ValueKey(key)), findsNothing);
-    // History: the seeded ₺100 and both new payments.
     expect(find.text('Mert → Ece · ${m(10000)}'), findsNWidgets(2));
   });
 
   testWidgets('a member who is not involved sees no "Ödendi"', (tester) async {
-    // Selin'in Doğum Günü: Berk → Selin and Ece → Selin; Mert is at zero.
     await pumpTestApp(tester, signedInAs: 'mert@ornek.com');
     await pushRoute(tester, AppRoutes.eventExpenses('event-3'));
     await tapVisible(tester, find.text(ExpensesStrings.tabPayments));
@@ -153,7 +144,6 @@ void main() {
     expect(find.text('Berk → Selin · ${m(40000)}'), findsOneWidget);
     expect(find.text('Ece → Selin · ${m(17500)}'), findsOneWidget);
     expect(find.text(ExpensesStrings.markPaid), findsNothing);
-    // Mert answered "no": he can't add expenses either.
     expect(find.text(ExpensesStrings.addExpense), findsNothing);
   });
 
@@ -169,7 +159,6 @@ void main() {
   testWidgets('leaving with a non-zero balance shows the Turkish message', (
     tester,
   ) async {
-    // Selin owes ₺158,33 in Belgrad Ormanı Pikniği.
     await pumpTestApp(tester, signedInAs: 'selin@ornek.com');
     await pushRoute(tester, AppRoutes.event('event-1'));
     await tapVisible(tester, find.byTooltip(EventsStrings.menu));

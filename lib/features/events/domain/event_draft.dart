@@ -9,7 +9,6 @@ enum EventFieldError {
   locationTooLong,
 }
 
-/// User input for creating or editing an event.
 class EventDraft {
   EventDraft({
     required String title,
@@ -31,7 +30,6 @@ class EventDraft {
   final String? location;
   final EventCategory category;
 
-  /// Estimated budget per person; null for none.
   final Money? budgetPerPerson;
 
   List<EventFieldError> validate() => [
@@ -40,7 +38,6 @@ class EventDraft {
     ?validateLocation(location),
   ];
 
-  // Lengths are counted in code points, like Postgres char_length().
   static EventFieldError? validateTitle(String? value) {
     final length = (value ?? '').trim().runes.length;
     if (length == 0) return EventFieldError.titleRequired;

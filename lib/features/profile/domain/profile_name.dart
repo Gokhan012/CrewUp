@@ -1,7 +1,5 @@
 enum ProfileNameError { required, tooLong }
 
-/// The full-name rule of the `profiles` table: 1 to [max] characters once
-/// trimmed, counted in code points like Postgres char_length().
 abstract final class ProfileName {
   static const max = 100;
 

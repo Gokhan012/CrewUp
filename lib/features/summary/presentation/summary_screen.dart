@@ -31,7 +31,6 @@ import '../../tasks/presentation/tasks_providers.dart';
 import '../../memory_stories/presentation/memory_stories_strings.dart';
 import 'summary_strings.dart';
 
-/// "Özet": who came, what was spent, who brought what, and the album.
 class SummaryScreen extends ConsumerWidget {
   const SummaryScreen({super.key, required this.eventId});
 
@@ -360,7 +359,6 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// Done tasks grouped by assignee; attendees without any are listed last.
 class _WhoBroughtWhat extends ConsumerWidget {
   const _WhoBroughtWhat({required this.tasks, required this.attending});
 

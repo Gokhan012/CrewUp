@@ -16,8 +16,6 @@ import 'friend_sheet_parts.dart';
 import 'friends_providers.dart';
 import 'friends_strings.dart';
 
-/// My personal friend code with copy and share buttons, in [color]. A
-/// failed load shows a retry button instead.
 class FriendCodeRow extends ConsumerWidget {
   const FriendCodeRow({
     super.key,
@@ -28,7 +26,6 @@ class FriendCodeRow extends ConsumerWidget {
 
   final Color color;
 
-  /// Null: the theme's icon color.
   final Color? iconColor;
   final double fontSize;
 
@@ -99,7 +96,6 @@ class FriendCodeRow extends ConsumerWidget {
   }
 }
 
-/// [FriendCodeRow] on a light blue card, with what the code is for.
 class MyFriendCodeCard extends StatelessWidget {
   const MyFriendCodeCard({super.key});
 
@@ -121,7 +117,6 @@ class MyFriendCodeCard extends StatelessWidget {
   );
 }
 
-/// "Arkadaş kodum" on the profile.
 Future<void> showMyFriendCodeSheet(BuildContext context) => showAppSheet<void>(
   context: context,
   builder: (_) => friendSheetBody(const [

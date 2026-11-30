@@ -1,12 +1,10 @@
 import '../../../core/turkish_text.dart';
 import 'task.dart';
 
-/// Light hints over an event's tasks (no blocking rules).
 sealed class TaskWarning {
   const TaskWarning();
 }
 
-/// A category has tasks, but nobody claimed any of them.
 final class UnclaimedCategory extends TaskWarning {
   const UnclaimedCategory(this.category);
 
@@ -23,14 +21,11 @@ final class UnclaimedCategory extends TaskWarning {
   String toString() => 'UnclaimedCategory($category)';
 }
 
-/// Tasks with the same normalized title are claimed by different people.
 final class DuplicateItem extends TaskWarning {
   const DuplicateItem(this.title, this.assigneeIds);
 
-  /// Title as written in the first of these tasks.
   final String title;
 
-  /// Distinct assignees, in task creation order.
   final List<String> assigneeIds;
 
   @override
@@ -46,9 +41,6 @@ final class DuplicateItem extends TaskWarning {
   String toString() => 'DuplicateItem($title, $assigneeIds)';
 }
 
-/// Warnings in a fixed order: unclaimed categories (in category order),
-/// then duplicate items (by normalized title). Exact normalized matches
-/// only, no fuzzy matching.
 List<TaskWarning> taskWarnings(List<Task> tasks) {
   final sorted = [...tasks]
     ..sort((a, b) {

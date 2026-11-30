@@ -122,7 +122,6 @@ void main() {
         event(time: DateTime(2026, 11, 22, 11, 59)).effectiveStatus(now),
         EventStatus.finished,
       );
-      // Exactly one day ago is not yet "past".
       expect(
         event(time: DateTime(2026, 11, 22, 12)).effectiveStatus(now),
         EventStatus.planned,

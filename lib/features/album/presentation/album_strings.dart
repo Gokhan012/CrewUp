@@ -1,7 +1,6 @@
 import '../domain/photo.dart';
 import '../domain/photo_failure.dart';
 
-/// All user-visible strings of the album feature.
 abstract final class AlbumStrings {
   static const album = 'Albüm';
   static const memories = 'Anılar';
@@ -27,12 +26,10 @@ abstract final class AlbumStrings {
   static const back = 'Geri';
   static const close = 'Kapat';
 
-  /// Screen readers, album grid: "Fotoğraf 3, Mert yükledi".
   static String photoSemantics(int number, String uploader) => uploader.isEmpty
       ? 'Fotoğraf $number'
       : 'Fotoğraf $number, $uploader yükledi';
 
-  /// Screen readers, home "Anılar" card: "Ev Partisi, Mert, 21 Kas".
   static String storySemantics(String event, String uploader, String date) =>
       [event, uploader, date].where((p) => p.isNotEmpty).join(', ');
   static const menu = 'Fotoğraf menüsü';

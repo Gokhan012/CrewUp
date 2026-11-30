@@ -7,8 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Shared widgets of the design-consistency pass (step 8c).
-
 Widget _app(Widget child, {bool disableAnimations = false}) => MediaQuery(
   data: MediaQueryData(disableAnimations: disableAnimations),
   child: MaterialApp(home: Scaffold(body: child)),
@@ -58,7 +56,6 @@ void main() {
         ),
       ),
     );
-    // Long enough for the first automatic retry to start.
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -66,7 +63,6 @@ void main() {
     expect(find.text('Yüklenemedi.'), findsOneWidget);
     await tester.tap(find.text(CoreStrings.retry));
     expect(retried, 1);
-    // Dispose the scope so no retry timer outlives the test.
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -106,7 +102,6 @@ void main() {
         ),
       ),
     );
-    // 300 - 40 (trailing) - 8 (gap); an even split would leave ~146.
     expect(tester.getSize(find.byKey(const Key('main'))).width, 252);
   });
 }

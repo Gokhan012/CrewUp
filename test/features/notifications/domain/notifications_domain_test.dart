@@ -65,7 +65,6 @@ void main() {
         NotificationRecipients.taskClaimed(members, 'a', taskCreatorId: 'a'),
         isEmpty,
       );
-      // A creator who left the event isn't notified.
       expect(
         NotificationRecipients.taskClaimed(members, 'c', taskCreatorId: 'x'),
         ['a'],

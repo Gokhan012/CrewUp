@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_colors.dart';
 
-/// Original vector drawing of a sun, layered mountains and pine trees, used
-/// at the bottom of the auth screens.
 class ForestIllustration extends StatelessWidget {
   const ForestIllustration({super.key, this.height = 170});
 
@@ -30,7 +28,6 @@ class _ForestPainter extends CustomPainter {
     final h = size.height;
     final paint = Paint()..isAntiAlias = true;
 
-    // Sun with a soft glow.
     final sunCenter = Offset(w * 0.62, h * 0.42);
     paint.shader = RadialGradient(
       colors: [
@@ -43,7 +40,6 @@ class _ForestPainter extends CustomPainter {
     paint.color = AppColors.illustrationSun;
     canvas.drawCircle(sunCenter, h * 0.3, paint);
 
-    // Mountain ranges, far to near.
     _ridge(canvas, size, AppColors.illustrationFar, const [
       0.0,
       0.55,
@@ -87,19 +83,22 @@ class _ForestPainter extends CustomPainter {
       0.78,
     ]);
 
-    // Pine trees on both sides.
     paint.color = AppColors.illustrationTrees;
     const trees = [
-      // x, base y, height (fractions of the size)
-      [0.04, 0.9, 0.62], [0.11, 0.92, 0.85], [0.18, 0.95, 0.5],
-      [0.26, 0.98, 0.35], [0.74, 0.98, 0.32], [0.8, 0.95, 0.5],
-      [0.87, 0.92, 0.88], [0.94, 0.9, 0.62], [0.99, 0.93, 0.45],
+      [0.04, 0.9, 0.62],
+      [0.11, 0.92, 0.85],
+      [0.18, 0.95, 0.5],
+      [0.26, 0.98, 0.35],
+      [0.74, 0.98, 0.32],
+      [0.8, 0.95, 0.5],
+      [0.87, 0.92, 0.88],
+      [0.94, 0.9, 0.62],
+      [0.99, 0.93, 0.45],
     ];
     for (final t in trees) {
       _pine(canvas, paint, Offset(w * t[0], h * t[1]), h * t[2]);
     }
 
-    // Ground.
     paint.color = AppColors.illustrationGround;
     final ground = Path()
       ..moveTo(0, h * 0.9)
@@ -110,7 +109,6 @@ class _ForestPainter extends CustomPainter {
     canvas.drawPath(ground, paint);
   }
 
-  /// Draws a filled ridge through the given (x, y) fraction pairs.
   void _ridge(Canvas canvas, Size size, Color color, List<double> points) {
     final path = Path()..moveTo(0, size.height);
     for (var i = 0; i < points.length; i += 2) {
@@ -122,7 +120,6 @@ class _ForestPainter extends CustomPainter {
     canvas.drawPath(path, Paint()..color = color);
   }
 
-  /// A pine tree made of three stacked triangles and a trunk.
   void _pine(Canvas canvas, Paint paint, Offset base, double height) {
     final width = height * 0.42;
     canvas.drawRect(

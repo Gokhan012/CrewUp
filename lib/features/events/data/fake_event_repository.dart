@@ -14,8 +14,6 @@ import '../domain/invite_code.dart';
 import 'event_repository.dart';
 import 'fake_event_seed.dart';
 
-/// In-memory [EventRepository] that enforces the same rules as the backend
-/// (RLS policies and SQL functions). Data is lost on restart.
 class FakeEventRepository implements EventRepository {
   FakeEventRepository({
     required this.users,
@@ -33,14 +31,10 @@ class FakeEventRepository implements EventRepository {
     }
   }
 
-  /// Artificial latency on every write, so loading states are visible.
   final Duration delay;
 
-  /// Accounts, for the owner name in invite previews.
   final FakeUserStore users;
 
-  /// Notifications table written after mutations (the SQL triggers in the
-  /// Supabase step); null in tests that don't need it.
   final FakeNotificationStore? notifications;
   final Random _random;
   final DateTime Function() _now;
@@ -234,13 +228,8 @@ class FakeEventRepository implements EventRepository {
 
   void dispose() => _changes.close();
 
-  // --- Shared with the other fakes (in the backend these are tables of the
-  // same database, so e.g. the poll can update the event row). ---
-
-  /// The fake backend's clock.
   DateTime now() => _now();
 
-  /// Writes one notification per recipient, like a SQL trigger.
   void notify(
     NotificationType type,
     String eventId,
@@ -256,7 +245,6 @@ class FakeEventRepository implements EventRepository {
     params: params,
   );
 
-  /// Fires after every change to events or memberships.
   Stream<void> get changes => _changes.stream;
 
   Event? findEvent(String eventId) => _eventById(eventId);
@@ -264,7 +252,6 @@ class FakeEventRepository implements EventRepository {
   EventMember? findMembership(String eventId, String userId) =>
       _membership(eventId, userId);
 
-  /// Ids of the events [userId] is a member of.
   List<String> memberEventIds(String userId) => [
     for (final m in _members)
       if (m.userId == userId) m.eventId,
@@ -273,9 +260,6 @@ class FakeEventRepository implements EventRepository {
   List<EventMember> membersOf(String eventId) =>
       _members.where((m) => m.eventId == eventId).toList();
 
-  /// Adds [userId] as a member who hasn't answered yet (rsvp pending), as
-  /// when they join by code. Used by the fake friends feature to invite
-  /// friends; does nothing for existing members.
   void addInvitedMember(String eventId, String userId) {
     if (_eventById(eventId) == null || _membership(eventId, userId) != null) {
       return;
@@ -292,17 +276,12 @@ class FakeEventRepository implements EventRepository {
     _notify();
   }
 
-  /// Checks run before a member leaves; a guard throws an [EventFailure]
-  /// to block it (the expenses fake blocks a non-zero balance).
   void addLeaveGuard(void Function(String eventId, String userId) guard) =>
       _leaveGuards.add(guard);
 
-  /// Runs after a member left, like the cleanup in leave_event
-  /// (0004_tasks.sql): the poll drops their votes, tasks get unassigned.
   void addLeaveListener(void Function(String eventId, String userId) l) =>
       _leaveListeners.add(l);
 
-  /// Sets or clears the chosen poll option and its time together.
   void setChosenOption(String eventId, {String? optionId, DateTime? time}) {
     final event = _eventById(eventId);
     if (event == null) return;
@@ -313,9 +292,6 @@ class FakeEventRepository implements EventRepository {
     _notify();
   }
 
-  // --- helpers ---
-
-  /// Emits [read]'s current value on listen and after every change.
   Stream<T> _watch<T>(T Function() read) =>
       watchChanges([_changes.stream], read);
 

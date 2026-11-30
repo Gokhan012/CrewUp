@@ -18,39 +18,30 @@ import '../domain/create_template.dart';
 import '../domain/create_wizard.dart';
 import 'create_strings.dart';
 
-/// The create wizard's draft: one per signed-in user, kept in memory while
-/// the app lives (closing the wizard keeps it for "Taslağım"); null when
-/// there is none.
 final createWizardProvider =
     NotifierProvider<CreateWizardController, WizardDraft?>(
       CreateWizardController.new,
     );
 
-/// All state of the wizard. Steps read the draft and change it only
-/// through here, so going back and forth never loses anything.
 class CreateWizardController extends Notifier<WizardDraft?> {
   @override
   WizardDraft? build() {
-    // A draft belongs to its user: switching users drops it.
     ref.watch(currentUserProvider.select((user) => user?.id));
     return null;
   }
 
   DateTime get _now => ref.read(clockProvider)();
 
-  /// The draft, or an empty one (e.g. the wizard opened by a link).
   WizardDraft get draft => state ?? WizardDraft.scratch;
 
   void startScratch() => state = WizardDraft.scratch;
 
-  /// A "Hızlı başlat" template: everything prefilled, on the details step.
   void startFromTemplate(CreateTemplate template) {
     state = WizardDraft.scratch
         .applyTemplate(template, _now)
         .copyWith(step: WizardStep.details, furthest: WizardStep.details);
   }
 
-  /// A past event (details step) or chosen friends (type step).
   void startFromPrefill(
     CreatePrefill prefill,
     WizardSource source, {
@@ -67,9 +58,6 @@ class CreateWizardController extends Notifier<WizardDraft?> {
   void update(WizardDraft Function(WizardDraft draft) change) =>
       state = change(draft);
 
-  /// [draft] without what this mode can't create: no poll (time decided
-  /// later), no tasks, no invitations when those features are off. So a
-  /// step never asks for something that would be dropped anyway.
   WizardDraft _fitted(WizardDraft draft) {
     final can = ref.read(capabilitiesProvider);
     return draft.copyWith(
@@ -79,14 +67,12 @@ class CreateWizardController extends Notifier<WizardDraft?> {
     );
   }
 
-  /// Moves on if the current step is valid; returns its issues otherwise.
   List<WizardIssue> next() {
     final (moved, issues) = _fitted(draft).next(now: _now);
     state = moved;
     return issues;
   }
 
-  /// The first step that still has an issue (checked before creating).
   WizardStep? firstInvalidStep() {
     state = _fitted(draft);
     return draft.firstInvalidStep(now: _now);
@@ -96,7 +82,6 @@ class CreateWizardController extends Notifier<WizardDraft?> {
 
   void goTo(WizardStep step) => state = draft.goTo(step);
 
-  /// Adds a poll option (the poll's rules); the reason when it can't.
   TimeOptionError? addOption(DateTime startsAt) {
     final (added, error) = draft.addOption(startsAt, now: _now);
     state = added;
@@ -106,20 +91,14 @@ class CreateWizardController extends Notifier<WizardDraft?> {
   void discard() => state = null;
 }
 
-/// A created event and what could not be added to it.
 class CreatedEvent {
   const CreatedEvent(this.event, this.notAdded);
 
   final Event event;
 
-  /// Turkish names of the failed extras ("2 görev", "davetler").
   final List<String> notAdded;
 }
 
-/// Creates the event of [draft]: the event first (its failure is the
-/// caller's error), then its tasks, poll options and invitations through
-/// the given repositories (null: that feature is off). A failing extra
-/// never undoes the event; it is listed in [CreatedEvent.notAdded].
 Future<CreatedEvent> createFromDraft(
   WizardDraft draft, {
   required String userId,
@@ -146,7 +125,6 @@ Future<CreatedEvent> createFromDraft(
 
   if (poll != null && draft.pollEnabled) {
     var failed = 0;
-    // Options that passed while the wizard was open are skipped.
     for (final option in draft.futureOptions(now)) {
       try {
         await poll.addOption(event.id, option, userId: userId);
@@ -167,8 +145,6 @@ Future<CreatedEvent> createFromDraft(
   return CreatedEvent(event, notAdded);
 }
 
-/// [createFromDraft] with the app's repositories; only the features that
-/// are on in this mode (capability flags).
 Future<CreatedEvent> createFromWizard(
   WidgetRef ref,
   WizardDraft draft, {

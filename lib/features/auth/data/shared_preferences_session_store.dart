@@ -2,7 +2,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'session_store.dart';
 
-/// [SessionStore] on the device's shared preferences.
 class SharedPreferencesSessionStore implements SessionStore {
   SharedPreferencesSessionStore([SharedPreferencesAsync? preferences])
     : _preferences = preferences ?? SharedPreferencesAsync();

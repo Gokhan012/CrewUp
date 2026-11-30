@@ -47,7 +47,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     if (_submitting || !_formKey.currentState!.validate()) return;
     setState(() => _submitting = true);
     try {
-      // On success the user is signed in and the router goes home.
       await ref
           .read(authRepositoryProvider)
           .signUp(
@@ -271,8 +270,6 @@ class _FeatureTiles extends StatelessWidget {
   }
 }
 
-/// Terms checkbox as a form field, so `validate()` reports it like the
-/// text fields.
 class _TermsField extends StatelessWidget {
   const _TermsField();
 
@@ -297,7 +294,6 @@ class _TermsField extends StatelessWidget {
                 onChanged: field.didChange,
                 isError: field.hasError,
               ),
-              // Links as 48 dp buttons; the words wrap between them.
               Expanded(
                 child: Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,

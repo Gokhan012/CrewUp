@@ -1,17 +1,3 @@
-// Tool, not a test: renders every top-level screen and its important states
-// to build/screenshots/<screen>_<config>.png with the real bundled fonts,
-// for looking at the UI without a device. Skipped in the default run
-// (dart_test.yaml); run it with:
-//
-//   flutter test --tags screenshots --run-skipped
-//
-// SCREENSHOT_ONLY=home,chat (environment) renders only shots whose name
-// contains one of the parts. Layout errors are printed as "LAYOUT ...".
-// Uses the fake backends and the fixed test clock (TestBackend.now).
-//
-// Known differences from a device: the test renderer draws shadows
-// without blur (cards seem to stand on a hard grey slab, FABs get a black
-// rim) and emoji as boxes. Judge elevation on the device.
 @Tags(['screenshots'])
 library;
 
@@ -30,6 +16,8 @@ import 'package:etkinlik_organizatoru/features/friends/presentation/friends_prov
 import 'package:etkinlik_organizatoru/features/notifications/presentation/notifications_providers.dart';
 import 'package:etkinlik_organizatoru/core/money.dart';
 import 'package:etkinlik_organizatoru/core/widgets/gradient_button.dart';
+import 'package:etkinlik_organizatoru/core/widgets/user_avatar.dart';
+import 'package:etkinlik_organizatoru/features/auth/data/fake_auth_seed.dart';
 import 'package:etkinlik_organizatoru/features/create/domain/create_wizard.dart';
 import 'package:etkinlik_organizatoru/features/create/presentation/create_strings.dart';
 import 'package:etkinlik_organizatoru/features/events/domain/event.dart';
@@ -41,6 +29,7 @@ import 'package:etkinlik_organizatoru/features/expenses/domain/expense_draft.dar
 import 'package:etkinlik_organizatoru/features/home/presentation/home_strings.dart';
 import 'package:etkinlik_organizatoru/features/messages/domain/message.dart';
 import 'package:etkinlik_organizatoru/features/messages/presentation/messages_strings.dart';
+import 'package:etkinlik_organizatoru/features/profile/presentation/profile_strings.dart';
 import 'package:etkinlik_organizatoru/features/search/presentation/search_strings.dart';
 import 'package:etkinlik_organizatoru/features/tasks/domain/task.dart';
 import 'package:flutter/rendering.dart';
@@ -50,13 +39,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
 
-/// A saved session that never finishes loading: the splash stays.
 class _NeverReadStore extends InMemorySessionStore {
   @override
   Future<String?> readUserId() => Completer<String?>().future;
 }
 
-/// Output resolution: logical pixels × this.
 const _pixelRatio = 1.25;
 
 const _longName = 'Ayşegül Karaosmanoğlu Büyükşahinoğulları';
@@ -64,7 +51,6 @@ const _longTitle = 'Karadeniz Yaylalarında Kamp ve Uzun Doğa Yürüyüşü Haf
 const _longPlace =
     'Uzungöl Tabiat Parkı, Çaykara, Trabzon (otoparkın yanındaki büyük çayırlık alan)';
 
-/// Set by a setup: the event a long-text screen opens.
 String? _eventId;
 
 class _Shot {
@@ -79,11 +65,8 @@ class _Shot {
 
   final String name;
 
-  /// The saved session the app starts with (fake mode restart).
   final SessionStore? sessions;
 
-  /// Seeded user to sign in as; null stays signed out (unless [setup]
-  /// signs someone up).
   final String? user;
   final Future<void> Function(TestBackend backend)? setup;
   final List<Override> overrides;
@@ -95,7 +78,6 @@ Future<void> _push(WidgetTester t, String location) async {
   await pumpFrames(t);
 }
 
-/// Drags the main vertical list of the screen to its end.
 Future<void> _scrollToEnd(WidgetTester t) async {
   final scrollables = find.byWidgetPredicate(
     (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
@@ -113,7 +95,6 @@ Future<void> _tap(WidgetTester t, Finder finder) async {
   await pumpFrames(t);
 }
 
-/// A long-named user with a long event, many tasks and an expense.
 Future<void> _longSetup(TestBackend b) async {
   final user = await b.auth.signUp(
     fullName: _longName,
@@ -171,7 +152,49 @@ Future<void> _longSetup(TestBackend b) async {
   );
 }
 
-/// Ece with many more events.
+Future<void> _photoSetup(TestBackend b) async {
+  final file = File('build/screenshots/avatar_source.png');
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  canvas.drawRect(
+    const Rect.fromLTWH(0, 0, 256, 320),
+    Paint()..color = const Color(0xFFFFC98B),
+  );
+  canvas.drawCircle(
+    const Offset(128, 130),
+    70,
+    Paint()..color = const Color(0xFF8A5A3C),
+  );
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(256, 320);
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  file
+    ..createSync(recursive: true)
+    ..writeAsBytesSync(data!.buffer.asUint8List());
+  final loaded = Completer<void>();
+  UserAvatar.imageOf(file.absolute.path)!
+      .resolve(ImageConfiguration.empty)
+      .addListener(
+        ImageStreamListener((_, _) {
+          if (!loaded.isCompleted) loaded.complete();
+        }),
+      );
+  await loaded.future;
+  final ece = b.store.accountById('user-1')!;
+  b.store.update(
+    FakeAccount(
+      ece.user.copyWith(avatarUrl: () => file.absolute.path),
+      ece.password,
+    ),
+  );
+}
+
+Future<void> _profileEnd(WidgetTester t) async {
+  await _push(t, AppRoutes.profile);
+  await t.ensureVisible(find.byKey(const ValueKey('profile-sign-out')));
+  await pumpFrames(t, frames: 4);
+}
+
 Future<void> _manySetup(TestBackend b) async {
   final ece = b.store.byEmail('ece@ornek.com')!.user;
   for (var i = 1; i <= 14; i++) {
@@ -187,7 +210,6 @@ Future<void> _manySetup(TestBackend b) async {
 }
 
 final _shots = <_Shot>[
-  // Auth.
   const _Shot('login', user: null),
   _Shot(
     'login_errors',
@@ -212,8 +234,6 @@ final _shots = <_Shot>[
     open: (t) => _push(t, AppRoutes.forgotPassword),
   ),
 
-  // Step 8j: app start with a saved session that is still loading, and
-  // a session that ended on its own.
   _Shot('splash', user: null, sessions: _NeverReadStore()),
   _Shot(
     'login_session_expired',
@@ -226,7 +246,6 @@ final _shots = <_Shot>[
     },
   ),
 
-  // Home.
   const _Shot('home'),
   const _Shot('home_end', open: _scrollToEnd),
   _Shot(
@@ -246,7 +265,6 @@ final _shots = <_Shot>[
     overrides: [myEventsProvider.overrideWith((ref) => Stream.value(const []))],
   ),
   const _Shot('home_long', user: null, setup: _longSetup),
-  // Step 8e: the header and the bottom navigation.
   const _Shot('home_mert', user: 'mert@ornek.com'),
   _Shot(
     'home_badges',
@@ -280,12 +298,118 @@ final _shots = <_Shot>[
     overrides: [friendsBadgeProvider.overrideWithValue(15)],
     open: (t) => _tap(t, find.text(HomeStrings.navFriends)),
   ),
+
+  _Shot('profile', open: (t) => _push(t, AppRoutes.profile)),
+  const _Shot('profile_end', open: _profileEnd),
   _Shot(
-    'account_sheet',
-    open: (t) => _tap(t, find.byTooltip(HomeStrings.account)),
+    'profile_middle',
+    open: (t) async {
+      await _push(t, AppRoutes.profile);
+      await t.ensureVisible(find.text(ProfileStrings.about));
+      await pumpFrames(t, frames: 3);
+    },
+  ),
+  _Shot(
+    'profile_photo',
+    setup: _photoSetup,
+    open: (t) => _push(t, AppRoutes.profile),
+  ),
+  _Shot(
+    'profile_long',
+    user: null,
+    setup: _longSetup,
+    open: (t) => _push(t, AppRoutes.profile),
+  ),
+  _Shot(
+    'profile_no_events',
+    overrides: [myEventsProvider.overrideWith((ref) => Stream.value(const []))],
+    open: (t) async {
+      await _push(t, AppRoutes.profile);
+      await t.ensureVisible(find.byKey(const ValueKey('profile-plan-event')));
+      await pumpFrames(t, frames: 3);
+    },
+  ),
+  _Shot(
+    'profile_loading',
+    overrides: [
+      myEventsProvider.overrideWith((ref) => StreamController<Never>().stream),
+    ],
+    open: (t) => _push(t, AppRoutes.profile),
+  ),
+  _Shot(
+    'profile_error',
+    overrides: [
+      myEventsProvider.overrideWith((ref) => Stream.error(Exception('x'))),
+    ],
+    open: (t) => _push(t, AppRoutes.profile),
+  ),
+  _Shot(
+    'profile_supabase_flags',
+    overrides: [
+      capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
+    ],
+    open: (t) => _push(t, AppRoutes.profile),
+  ),
+  _Shot(
+    'profile_supabase_flags_end',
+    overrides: [
+      capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
+    ],
+    open: _profileEnd,
+  ),
+  _Shot(
+    'profile_sign_out',
+    open: (t) async {
+      await _push(t, AppRoutes.profile);
+      await _tap(t, find.byKey(const ValueKey('profile-sign-out')));
+    },
+  ),
+  _Shot(
+    'profile_code_sheet',
+    open: (t) async {
+      await _push(t, AppRoutes.profile);
+      await _tap(t, find.byKey(const ValueKey('profile-tile-code')));
+    },
+  ),
+  _Shot('edit_profile', open: (t) => _push(t, AppRoutes.editProfile)),
+  _Shot(
+    'edit_profile_photo',
+    setup: _photoSetup,
+    open: (t) => _push(t, AppRoutes.editProfile),
+  ),
+  _Shot(
+    'edit_profile_error',
+    open: (t) async {
+      await _push(t, AppRoutes.editProfile);
+      await t.enterText(find.byKey(const ValueKey('edit-name')), 'a' * 130);
+      await pumpFrames(t, frames: 3);
+    },
+  ),
+  _Shot(
+    'edit_profile_supabase_flags',
+    overrides: [
+      capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
+    ],
+    open: (t) => _push(t, AppRoutes.editProfile),
+  ),
+  _Shot('change_password', open: (t) => _push(t, AppRoutes.changePassword)),
+  _Shot(
+    'change_password_errors',
+    open: (t) async {
+      await _push(t, AppRoutes.changePassword);
+      await _tap(t, find.byKey(const ValueKey('password-save')));
+    },
+  ),
+  _Shot('about', open: (t) => _push(t, AppRoutes.about)),
+  _Shot(
+    'create_header',
+    open: (t) => _tap(t, find.text(HomeStrings.navCreate)),
+  ),
+  _Shot(
+    'messages_header',
+    open: (t) => _tap(t, find.text(HomeStrings.navMessages)),
   ),
 
-  // Events.
   _Shot('events', open: (t) => _tap(t, find.text(HomeStrings.navEvents))),
   _Shot(
     'events_loading',
@@ -313,7 +437,6 @@ final _shots = <_Shot>[
   ),
   _Shot('join', open: (t) => _push(t, AppRoutes.joinEvent)),
 
-  // Event detail and its pages.
   _Shot('event_detail', open: (t) => _push(t, AppRoutes.event('event-1'))),
   _Shot(
     'event_detail_end',
@@ -396,7 +519,6 @@ final _shots = <_Shot>[
     open: (t) => _push(t, AppRoutes.eventMemoryStories('event-1')),
   ),
   _Shot('memories', open: (t) => _push(t, AppRoutes.memories)),
-  // Step 8k: load failures with "Tekrar dene".
   _Shot(
     'viewer_error',
     overrides: [
@@ -416,7 +538,6 @@ final _shots = <_Shot>[
     open: (t) => _push(t, AppRoutes.eventSummary('event-5')),
   ),
 
-  // Create.
   _Shot(
     'create',
     open: (t) => _tap(t, find.byTooltip(HomeStrings.createEvent)),
@@ -449,7 +570,6 @@ final _shots = <_Shot>[
     'event_edit_form',
     open: (t) => _push(t, AppRoutes.editEvent('event-1')),
   ),
-  // The create wizard (step 8d): each step, a few states.
   _Shot('wizard_type', open: (t) => _push(t, AppRoutes.createEvent)),
   for (final step in WizardStep.values.skip(1))
     _Shot(
@@ -511,7 +631,6 @@ final _shots = <_Shot>[
     },
   ),
 
-  // Friends and messages.
   _Shot('friends', open: (t) => _tap(t, find.text(HomeStrings.navFriends))),
   _Shot(
     'friends_requests',
@@ -521,7 +640,6 @@ final _shots = <_Shot>[
     },
   ),
   _Shot('friend_detail', open: (t) => _push(t, AppRoutes.friend('user-2'))),
-  // Step 8f: the friends hub.
   _Shot(
     'friends_section_requests',
     open: (t) async {
@@ -629,7 +747,6 @@ final _shots = <_Shot>[
     open: (t) =>
         _push(t, AppRoutes.chat(Conversation.idFor('user-1', 'user-2'))),
   ),
-  // Step 8l: both sides of one shared conversation.
   _Shot(
     'chat_sent',
     setup: (b) => b.messages.send(
@@ -662,7 +779,6 @@ final _shots = <_Shot>[
     open: (t) => _push(t, AppRoutes.messages),
   ),
 
-  // Notifications and search.
   _Shot('notifications', open: (t) => _push(t, AppRoutes.notifications)),
   _Shot(
     'notifications_empty',
@@ -695,7 +811,6 @@ final _shots = <_Shot>[
     },
   ),
 
-  // Step 8j: "Öne Çıkanlar" and its screens.
   _Shot(
     'home_highlights',
     open: (t) async {
@@ -765,7 +880,6 @@ final _shots = <_Shot>[
 
 Future<void> _capture(WidgetTester tester, String fileName) async {
   final view = tester.binding.renderViews.first;
-  // The root layer draws in physical pixels.
   final layer = view.debugLayer! as OffsetLayer;
   final physical = tester.view.physicalSize;
   await tester.runAsync(() async {
@@ -793,8 +907,6 @@ void main() {
       if (only.isEmpty || only.any(shot.name.contains)) shot,
   ];
 
-  // One test per configuration, so the default run shows only three
-  // skipped entries.
   for (final config in layoutConfigs) {
     final suffix = config.name.replaceAll(' @', '_x').replaceAll('.', '');
     testWidgets('screenshots $suffix', (tester) async {
@@ -823,7 +935,6 @@ void main() {
           // ignore: avoid_print
           print('FAILED $name: $error');
         }
-        // Layout errors are part of what this tool shows: report them.
         for (
           Object? e = tester.takeException();
           e != null;
@@ -832,7 +943,6 @@ void main() {
           // ignore: avoid_print
           print('LAYOUT $name: ${e.toString().split('\n').first}');
         }
-        // A fresh tree per shot; running timers end here.
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 6));
       }

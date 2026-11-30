@@ -1,4 +1,3 @@
-/// Static legal texts shown from the sign-up screen.
 abstract final class LegalTexts {
   static const termsOfUse = '''
 CrewUp, arkadaş grupları için etkinlik planlama amacıyla geliştirilmiş bir ders projesidir.

@@ -4,9 +4,6 @@ import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../core_strings.dart';
 
-/// The app icon (rounded square) with the app name next to it: on two lines
-/// (auth screens) or, with [singleLine], on one line with an ellipsis
-/// (the home header, where actions need the room).
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 56, this.singleLine = false});
 
@@ -29,7 +26,6 @@ class AppLogo extends StatelessWidget {
               'assets/images/app_logo.png',
               width: size,
               height: size,
-              // The name next to it already says what this is.
               excludeFromSemantics: true,
               filterQuality: FilterQuality.medium,
             ),
@@ -49,8 +45,6 @@ class AppLogo extends StatelessWidget {
   }
 }
 
-/// The app name on one line: 17 pt when it fits, otherwise as large as
-/// fits down to 13 pt, and only below that cut with an ellipsis.
 class _OneLineName extends StatelessWidget {
   const _OneLineName();
 

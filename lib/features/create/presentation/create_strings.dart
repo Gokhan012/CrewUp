@@ -2,9 +2,7 @@ import '../../../core/formatters.dart';
 import '../domain/create_template.dart';
 import '../domain/create_wizard.dart';
 
-/// All user-visible strings of the "Oluştur" tab and the create wizard.
 abstract final class CreateStrings {
-  // Hub.
   static const title = 'Oluştur';
   static const planNew = 'Yeni etkinlik planla';
   static const planNewBody =
@@ -42,7 +40,6 @@ abstract final class CreateStrings {
         'hazır olur.',
   ];
 
-  // "Taslağım" card.
   static const draft = 'Taslağım';
   static const untitled = 'İsimsiz etkinlik';
   static String draftStep(WizardStep step) =>
@@ -57,7 +54,6 @@ abstract final class CreateStrings {
   static const replace = 'Yeni başlat';
   static const keep = 'Vazgeç';
 
-  // Template cards.
   static String perPerson(String amount) => 'Kişi başı ~$amount';
   static String taskCount(int n) => '$n görev';
   static String duration(Duration d) =>
@@ -73,17 +69,14 @@ abstract final class CreateStrings {
     DateTime.sunday: 'pazar',
   };
 
-  /// "Bu cumartesi 19:00", "Gelecek cuma 20:00".
   static String slotLabel(SlotRule rule) {
     final time =
         '${rule.hour.toString().padLeft(2, '0')}:${rule.minute.toString().padLeft(2, '0')}';
     return '${rule.nextWeek ? 'Gelecek' : 'Bu'} ${_days[rule.weekday]} $time';
   }
 
-  /// "29 Kas" for the date under a slot label.
   static String slotDate(DateTime at) => formatShortDate(at);
 
-  // Wizard frame.
   static const wizardTitle = 'Yeni etkinlik';
   static const close = 'Kapat';
   static const back = 'Geri';
@@ -133,7 +126,6 @@ abstract final class CreateStrings {
       'Bütçeyi geçerli bir tutar olarak yaz (örn. 250 veya 1.250,50).',
   };
 
-  // Step 1: Tür.
   static const blankStart = 'Boş başla';
   static const blankStartBody = 'Bir tür seç; sonraki adımları kendin doldur.';
   static const templateStart = 'Şablonla başla';
@@ -141,7 +133,6 @@ abstract final class CreateStrings {
       'Şablon seçmek detayları, saat önerilerini, görevleri ve bütçeyi doldurur.';
   static const selected = 'Seçili';
 
-  // Step 2: Detaylar.
   static const titleLabel = 'Etkinlik adı';
   static const titleHint = 'Örn. Hafta sonu pikniği';
   static const descriptionLabel = 'Açıklama (isteğe bağlı)';
@@ -157,7 +148,6 @@ abstract final class CreateStrings {
   ];
   static const preview = 'Önizleme';
 
-  // Step 3: Zaman.
   static const pollSwitch = 'Birden fazla saat öner ve oylatalım';
   static const pollExplain =
       'Eklediğin saatler oylamaya girer. Katılımcılar uyan saatleri '
@@ -173,7 +163,6 @@ abstract final class CreateStrings {
   static const noOptions = 'Henüz saat eklemedin.';
   static const removeOption = 'Saati kaldır';
 
-  // Step 4: Katılımcılar.
   static const inviteCodeTitle = 'Davet kodu';
   static const inviteCodeBody =
       'Etkinlik oluşunca 6 karakterli bir davet kodu üretilecek; '
@@ -191,7 +180,6 @@ abstract final class CreateStrings {
   static const more = 'Bir kişi artır';
   static String people(int n) => '$n kişi';
 
-  // Step 5: Görevler ve bütçe.
   static const tasksTitle = 'Kim ne getiriyor?';
   static const tasksBody =
       'Görevler etkinlik oluşunca listeye eklenir; herkes üstlenebilir.';
@@ -212,7 +200,6 @@ abstract final class CreateStrings {
       'Tahmini toplam: $total ($perPerson × $people kişi)';
   static const noEstimate = 'Bütçe yazarsan toplam tahmin burada görünür.';
 
-  // Step 6: Özet.
   static const summaryDetails = 'Detaylar';
   static const summaryTime = 'Zaman';
   static const summaryPeople = 'Davetliler';
@@ -226,7 +213,6 @@ abstract final class CreateStrings {
   static const tasksUnavailable = 'Görevler bu modda eklenemiyor.';
   static String andMore(int n) => '+$n daha';
 
-  // Create results.
   static const extrasFailed = 'Etkinlik oluşturuldu, ancak şunlar eklenemedi: ';
   static String failedTasks(int n) => '$n görev';
   static String failedSlots(int n) => '$n saat seçeneği';

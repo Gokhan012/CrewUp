@@ -6,11 +6,6 @@ import 'error_state.dart';
 import 'fade_switcher.dart';
 import 'skeleton.dart';
 
-/// Shows [value]: [data] once loaded, a skeleton list while loading and an
-/// [ErrorState] on failure. Unlike `AsyncValue.when`, an error stays
-/// visible while Riverpod retries in the background (a retry is a loading
-/// state that still carries the error), so a failing backend doesn't look
-/// like an endless spinner. States cross-fade.
 class AsyncValueView<T> extends StatelessWidget {
   const AsyncValueView({
     super.key,
@@ -27,7 +22,6 @@ class AsyncValueView<T> extends StatelessWidget {
   final String errorMessage;
   final VoidCallback? onRetry;
 
-  /// Defaults to a [SkeletonList].
   final Widget? loading;
   final EdgeInsetsGeometry errorPadding;
 

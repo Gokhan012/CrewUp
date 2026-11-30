@@ -12,8 +12,6 @@ import 'friend_widgets.dart';
 import 'friends_providers.dart';
 import 'friends_strings.dart';
 
-/// "Engellenenler": the people I blocked, each with "Engeli kaldır"
-/// (confirmation). Unblocking does not bring a friendship back.
 class BlockedScreen extends ConsumerWidget {
   const BlockedScreen({super.key});
 

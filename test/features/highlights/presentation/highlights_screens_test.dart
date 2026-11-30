@@ -23,12 +23,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
 
-// Seeded data for Ece (user-1), clock Monday 23 Nov 2026 10:00:
-// event-1 (hers) on 27 Nov 11:00, event-3 on 3 Dec 19:30, event-2 (pending
-// invite) and event-4 still voting, event-5 finished. Her tasks: task-1-1
-// (open) and task-1-5 (done) in event-1, task-3-2 and task-3-3 in event-3,
-// task-5-1 (done) in event-5.
-
 Finder _tile(String id) => find.byKey(ValueKey('highlight-$id'));
 
 ProviderContainer _container(WidgetTester t) =>
@@ -50,7 +44,6 @@ void main() {
       expect(find.byType(type), findsOneWidget, reason: id);
       expect(find.byType(ComingSoonScreen), findsNothing, reason: id);
       expect(find.text(CoreStrings.comingSoon), findsNothing, reason: id);
-      // Opened inside the tabs: the bottom navigation stays.
       expect(
         find.byKey(const ValueKey('bottom-nav')),
         findsOneWidget,
@@ -71,11 +64,9 @@ void main() {
         capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
       ],
     );
-    // Events, poll and tasks are on Supabase.
     for (final id in ['calendar', 'tasks', 'polls']) {
       expect(_tile(id), findsOneWidget, reason: id);
     }
-    // Expenses, album and memory stories are not yet: hidden, no "Yakında".
     for (final id in ['balances', 'memories']) {
       expect(_tile(id), findsNothing, reason: id);
     }
@@ -124,7 +115,6 @@ void main() {
       expect(find.byKey(ValueKey('my-tasks-$id')), findsOneWidget);
     }
     expect(find.byKey(const ValueKey('my-tasks-event-2')), findsNothing);
-    // Mert's task in event-1 is not listed.
     expect(find.byKey(const ValueKey('my-task-task-1-7')), findsNothing);
 
     await tapVisible(tester, find.byKey(const ValueKey('my-task-task-1-1')));
@@ -185,7 +175,6 @@ void main() {
   testWidgets('polls: only open polls without my vote', (tester) async {
     await pumpTestApp(tester, signedInAs: 'ece@ornek.com');
     await tapVisible(tester, _tile('polls'));
-    // event-4: Ece already voted; event-1 and event-3 are decided.
     expect(find.byKey(const ValueKey('pending-poll-event-2')), findsOneWidget);
     expect(find.byKey(const ValueKey('pending-poll-event-4')), findsNothing);
     await tapVisible(
@@ -225,7 +214,6 @@ void main() {
       signedInAs: 'ece@ornek.com',
       overrides: [
         capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
-        // The screen never reads expenses then.
         myEventsProvider.overrideWith((ref) => Stream.value(const [])),
       ],
     );

@@ -25,7 +25,6 @@ import '../../profile/presentation/widgets/profile_action.dart';
 import 'messages_providers.dart';
 import 'messages_strings.dart';
 
-/// "13:05" today, "Dün", otherwise "12 Kas".
 String conversationTime(DateTime at, DateTime now) {
   final day = DateTime(at.year, at.month, at.day);
   final today = DateTime(now.year, now.month, now.day);
@@ -35,10 +34,8 @@ String conversationTime(DateTime at, DateTime now) {
   return formatShortDate(at);
 }
 
-/// True while [openChatWith] runs: a double tap opens the chat once.
 bool _openingChat = false;
 
-/// Opens (or creates) the conversation with [otherId] and shows it.
 Future<void> openChatWith(
   BuildContext context,
   WidgetRef ref,
@@ -62,8 +59,6 @@ Future<void> openChatWith(
   }
 }
 
-/// My conversations: last message, time and unread count; search by the
-/// friend's name and an "Okunmamış" filter.
 class ConversationsScreen extends ConsumerStatefulWidget {
   const ConversationsScreen({super.key});
 
@@ -125,7 +120,6 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
     }
   }
 
-  /// [list] for the search text and the unread filter.
   List<ConversationPreview> _filtered(List<ConversationPreview> list) {
     final q = turkishLowerCase(_search.text.trim());
     return [
@@ -172,7 +166,6 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
     final conversations = ref.watch(conversationsProvider);
     final me = ref.watch(currentUserProvider.select((user) => user?.id)) ?? '';
     final now = ref.watch(clockProvider)();
-    // Kept alive for the "Yeni mesaj" sheet.
     ref.watch(friendsOverviewProvider);
 
     return Scaffold(

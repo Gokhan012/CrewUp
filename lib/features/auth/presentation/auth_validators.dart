@@ -1,7 +1,6 @@
 import '../domain/auth_failure.dart';
 import 'auth_strings.dart';
 
-/// Form validators. Each returns a Turkish error message, or null when valid.
 abstract final class AuthValidators {
   static final _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
@@ -15,11 +14,9 @@ abstract final class AuthValidators {
     return null;
   }
 
-  /// Login: the password only has to be filled in.
   static String? loginPassword(String? value) =>
       (value ?? '').isEmpty ? AuthStrings.passwordRequired : null;
 
-  /// Sign-up: a new password must be long enough.
   static String? newPassword(String? value) {
     final password = value ?? '';
     if (password.isEmpty) return AuthStrings.passwordRequired;

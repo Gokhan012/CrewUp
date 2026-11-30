@@ -2,8 +2,6 @@ import '../../memory_stories/presentation/memory_stories_strings.dart';
 import '../domain/app_notification.dart';
 import '../domain/notification_failure.dart';
 
-/// All user-visible strings of notifications. Sentences are suffix-free so
-/// any name or title fits.
 abstract final class NotificationStrings {
   static const title = 'Bildirimler';
   static const all = 'Tümü';
@@ -30,9 +28,6 @@ abstract final class NotificationStrings {
     NotificationDay.older => 'Daha Eski',
   };
 
-  /// "99+" above 99.
-
-  // Sentences after "<Etkinlik> · ". {actor} is bold.
   static const joined = 'etkinliğe katıldı.';
   static const saidYes = 'katılıyorum dedi.';
   static const saidMaybe = 'belki dedi.';

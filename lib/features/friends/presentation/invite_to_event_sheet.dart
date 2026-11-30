@@ -17,8 +17,6 @@ import 'friends_strings.dart';
 
 import 'friend_sheet_parts.dart';
 
-/// "Etkinliğe davet et": pick my events for [friend]; each invite is
-/// tried on its own and the result is listed per event.
 Future<void> showInviteToEventSheet(
   BuildContext context,
   PublicProfile friend,
@@ -46,7 +44,6 @@ class _InviteToEventSheetState extends ConsumerState<InviteToEventSheet> {
   final _chosen = <String>{};
   bool _busy = false;
 
-  /// After sending: (title, error text or null) per event.
   List<(String, String?)>? _results;
 
   Future<void> _invite(List<Event> events) async {
