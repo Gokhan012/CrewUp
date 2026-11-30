@@ -87,13 +87,19 @@ class SupabaseAuthRepository implements AuthRepository {
     } catch (error, stack) {
       AppLogger.error(_tag, 'auth.checkUser', error, stack);
       if (!isSessionRejected(error)) return;
-      AppLogger.warn(_tag, 'auth.session ended reason=rejected');
-      _ended.add(null);
-      try {
-        await _auth.signOut(scope: SignOutScope.local);
-      } catch (error, stack) {
-        AppLogger.error(_tag, 'auth.signOut.local', error, stack);
-      }
+      await _endSession();
+    }
+  }
+
+  /// The server no longer accepts the session: reports it and signs out
+  /// locally.
+  Future<void> _endSession() async {
+    AppLogger.warn(_tag, 'auth.session ended reason=rejected');
+    _ended.add(null);
+    try {
+      await _auth.signOut(scope: SignOutScope.local);
+    } catch (error, stack) {
+      AppLogger.error(_tag, 'auth.signOut.local', error, stack);
     }
   }
 
@@ -180,6 +186,22 @@ class SupabaseAuthRepository implements AuthRepository {
       await _auth.resetPasswordForEmail(email.trim());
     } catch (error, stack) {
       AppLogger.error(_tag, 'auth.sendPasswordReset', error, stack);
+      throw mapAuthError(error);
+    }
+  }
+
+  @override
+  Future<void> changePassword(String newPassword) async {
+    AppLogger.info(_tag, 'auth.changePassword start');
+    try {
+      await _auth.updateUser(UserAttributes(password: newPassword));
+      AppLogger.info(_tag, 'auth.changePassword ok');
+    } catch (error, stack) {
+      AppLogger.error(_tag, 'auth.changePassword', error, stack);
+      if (isSessionGone(error)) {
+        await _endSession();
+        throw const SessionEnded();
+      }
       throw mapAuthError(error);
     }
   }

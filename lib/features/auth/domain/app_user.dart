@@ -11,10 +11,21 @@ class AppUser {
   final String id;
   final String fullName;
   final String email;
+
+  /// The profile photo: a local file path in fake mode, a URL once there is
+  /// a storage bucket; null without a photo.
   final String? avatarUrl;
 
   /// First word of [fullName], used in greetings.
   String get firstName => fullName.trim().split(RegExp(r'\s+')).first;
+
+  AppUser copyWith({String? fullName, String? Function()? avatarUrl}) =>
+      AppUser(
+        id: id,
+        fullName: fullName ?? this.fullName,
+        email: email,
+        avatarUrl: avatarUrl != null ? avatarUrl() : this.avatarUrl,
+      );
 
   @override
   bool operator ==(Object other) =>

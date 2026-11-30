@@ -36,8 +36,12 @@ class FakeAuthRepository implements AuthRepository {
 
   static const _tag = 'AUTH';
 
+  /// As stored, so a profile edit shows here too.
   @override
-  AppUser? get currentUser => _currentUser;
+  AppUser? get currentUser {
+    final user = _currentUser;
+    return user == null ? null : _store.byId(user.id) ?? user;
+  }
 
   @override
   Stream<AppUser?> authStateChanges() => _changes.stream;
@@ -113,6 +117,20 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> sendPasswordReset(String email) async {
     await Future<void>.delayed(delay);
+  }
+
+  @override
+  Future<void> changePassword(String newPassword) async {
+    await Future<void>.delayed(delay);
+    final user = _currentUser;
+    final account = user == null ? null : _store.accountById(user.id);
+    if (account == null) {
+      await expireSession();
+      throw const SessionEnded();
+    }
+    if (newPassword.length < minPasswordLength) throw const WeakPassword();
+    if (newPassword == account.password) throw const SamePassword();
+    _store.update(FakeAccount(account.user, newPassword));
   }
 
   @override

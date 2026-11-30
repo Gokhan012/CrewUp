@@ -16,8 +16,11 @@ AuthFailure mapAuthError(Object error) {
     return const NetworkFailure();
   }
   if (error is AuthWeakPasswordException) return const WeakPassword();
+  if (error is AuthSessionMissingException) return const SessionEnded();
   if (error is AuthException) {
     switch (error.code) {
+      case 'same_password':
+        return const SamePassword();
       case 'invalid_credentials':
         return const InvalidCredentials();
       case 'user_already_exists' || 'email_exists':
@@ -64,6 +67,27 @@ AppUser appUserFromProfileRow(Map<String, dynamic> row, {String email = ''}) =>
       avatarUrl: row['avatar_url'] as String?,
     );
 
+/// What a profile save sends: only the name, trimmed. There is no avatar
+/// storage yet, so `avatar_url` is never written.
+Map<String, dynamic> profileUpdateRow({required String fullName}) => {
+  'full_name': fullName.trim(),
+};
+
+/// Maps an error of a profile save to an [AuthFailure].
+AuthFailure mapProfileError(Object error) {
+  if (error is PostgrestException) {
+    switch (error.code) {
+      // Expired or invalid JWT.
+      case 'PGRST301' || 'PGRST303':
+        return const SessionEnded();
+      // check_violation, not_null_violation, string too long.
+      case '23514' || '23502' || '22001':
+        return const InvalidFullName();
+    }
+  }
+  return mapAuthError(error);
+}
+
 /// The session ended without the user signing out: its refresh token was
 /// rejected (expired, invalid, user deleted) or the saved session was
 /// unusable.
@@ -79,3 +103,7 @@ bool isSessionRejected(Object error) =>
     error is AuthException &&
     error is! AuthRetryableFetchException &&
     const {'401', '403', '404'}.contains(error.statusCode);
+
+/// A call of the signed-in user failed because there is no valid session.
+bool isSessionGone(Object error) =>
+    error is AuthSessionMissingException || isSessionRejected(error);

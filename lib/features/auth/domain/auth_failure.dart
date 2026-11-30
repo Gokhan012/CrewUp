@@ -20,6 +20,21 @@ final class WeakPassword extends AuthFailure {
   const WeakPassword();
 }
 
+/// The new password is the current one.
+final class SamePassword extends AuthFailure {
+  const SamePassword();
+}
+
+/// The session is no longer valid; the user has to sign in again.
+final class SessionEnded extends AuthFailure {
+  const SessionEnded();
+}
+
+/// A full name outside the rule of the `profiles` table (`ProfileName`).
+final class InvalidFullName extends AuthFailure {
+  const InvalidFullName();
+}
+
 /// Too many attempts in a short time (server rate limit).
 final class TooManyAttempts extends AuthFailure {
   const TooManyAttempts();

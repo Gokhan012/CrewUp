@@ -1,6 +1,7 @@
 import '../domain/app_user.dart';
+import '../domain/auth_failure.dart';
 
-/// Authentication backend. Every method throws an `AuthFailure` on error.
+/// Authentication backend. Every method throws an [AuthFailure] on error.
 abstract interface class AuthRepository {
   /// The signed-in user, or null.
   AppUser? get currentUser;
@@ -33,6 +34,11 @@ abstract interface class AuthRepository {
   /// Sends a password reset e-mail. Succeeds for unknown addresses too, so
   /// nobody can find out which e-mails are registered.
   Future<void> sendPasswordReset(String email);
+
+  /// Sets a new password for the signed-in user. Throws [WeakPassword],
+  /// [SamePassword] or [SessionEnded]; in the last case the user is signed
+  /// out locally and [sessionEnded] emits.
+  Future<void> changePassword(String newPassword);
 
   /// Also forgets the saved session.
   Future<void> signOut();

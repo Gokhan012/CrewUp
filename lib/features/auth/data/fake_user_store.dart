@@ -18,13 +18,21 @@ class FakeUserStore {
     return null;
   }
 
-  /// Every account's user, in store order.
-  List<AppUser> get users => [for (final a in _accounts) a.user];
-
-  AppUser? byId(String id) {
+  FakeAccount? accountById(String id) {
     for (final account in _accounts) {
-      if (account.user.id == id) return account.user;
+      if (account.user.id == id) return account;
     }
     return null;
   }
+
+  /// Replaces the account with the same user id, keeping its place.
+  void update(FakeAccount account) {
+    final i = _accounts.indexWhere((a) => a.user.id == account.user.id);
+    if (i >= 0) _accounts[i] = account;
+  }
+
+  /// Every account's user, in store order.
+  List<AppUser> get users => [for (final a in _accounts) a.user];
+
+  AppUser? byId(String id) => accountById(id)?.user;
 }

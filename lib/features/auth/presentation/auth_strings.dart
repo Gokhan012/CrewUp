@@ -56,6 +56,8 @@ abstract final class AuthStrings {
   static const passwordRequired = 'Şifre gerekli.';
   static const passwordTooShort =
       'Şifre en az $minPasswordLength karakter olmalı.';
+  static const passwordSame = 'Yeni şifre eskisinden farklı olmalı.';
+  static const fullNameInvalid = 'Ad soyad 1-100 karakter olmalı.';
   static const passwordRepeatRequired = 'Şifreni tekrar gir.';
   static const passwordsDontMatch = 'Şifreler eşleşmiyor.';
   static const termsRequired = 'Devam etmek için koşulları kabul etmelisin.';
@@ -65,6 +67,9 @@ abstract final class AuthStrings {
     InvalidCredentials() => 'E-posta veya şifre hatalı.',
     EmailAlreadyUsed() => 'Bu e-posta adresiyle zaten bir hesap var.',
     WeakPassword() => passwordTooShort,
+    SamePassword() => passwordSame,
+    SessionEnded() => sessionExpired,
+    InvalidFullName() => fullNameInvalid,
     TooManyAttempts() =>
       'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.',
     EmailConfirmationRequired() =>
