@@ -4,14 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/capabilities.dart';
+import '../core/core_strings.dart';
 import '../core/logging/debug_log_screen.dart';
 import '../core/motion.dart';
+import '../core/widgets/app_header.dart';
 import '../core/widgets/coming_soon_screen.dart';
 import '../core/widgets/fade_through_branches.dart';
 import '../features/album/presentation/album_screen.dart';
 import '../features/album/presentation/memories.dart';
 import '../features/album/presentation/photo_viewer_screen.dart';
-import '../features/auth/domain/app_user.dart';
 import '../features/auth/presentation/auth_providers.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
@@ -41,38 +42,54 @@ import '../features/messages/presentation/chat_screen.dart';
 import '../features/messages/presentation/conversations_screen.dart';
 import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/poll/presentation/poll_screen.dart';
+import '../features/profile/presentation/about_screen.dart';
+import '../features/profile/presentation/change_password_screen.dart';
+import '../features/profile/presentation/edit_profile_screen.dart';
+import '../features/profile/presentation/profile_screen.dart';
+import '../features/profile/presentation/widgets/profile_action.dart';
 import '../features/search/presentation/search_screen.dart';
 import '../features/summary/presentation/summary_screen.dart';
 import '../features/tasks/presentation/tasks_screen.dart';
 import '../features/memory_stories/presentation/memory_stories_screen.dart';
 import 'routes.dart';
 
+/// A tab that is not built yet, with the tabs' header.
+Widget _comingSoonTab(String title) => ComingSoonScreen(
+  title: title,
+  appBar: AppHeader.title(title, actions: const [ProfileAction()]).asAppBar(),
+);
+
 final routerProvider = Provider<GoRouter>((ref) {
-  // Re-runs the redirect whenever the signed-in user changes.
-  final user = ValueNotifier<AppUser?>(ref.read(currentUserProvider));
+  // Re-runs the redirect whenever another user (or nobody) is signed in.
+  // Only the id: a refresh while the edit screen pops after saving a new
+  // name would bring that screen back.
+  final userId = ValueNotifier<String?>(ref.read(currentUserProvider)?.id);
   // ...and once the saved session is restored.
   final ready = ValueNotifier<bool>(ref.read(authReadyProvider));
   // Fixed per mode; read once.
   final capabilities = ref.read(capabilitiesProvider);
-  ref.listen(currentUserProvider, (_, next) => user.value = next);
+  ref.listen(
+    currentUserProvider.select((u) => u?.id),
+    (_, next) => userId.value = next,
+  );
   ref.listen(authReadyProvider, (_, next) => ready.value = next);
   // Created now, so it hears a session that ends at start.
   ref.listen(sessionExpiredProvider, (_, _) {});
 
   final router = GoRouter(
     initialLocation: AppRoutes.home,
-    refreshListenable: Listenable.merge([user, ready]),
+    refreshListenable: Listenable.merge([userId, ready]),
     redirect: (context, state) {
       if (state.matchedLocation == AppRoutes.debugLog) return null;
       final onSplash = state.matchedLocation == AppRoutes.splash;
       if (!ready.value) return onSplash ? null : AppRoutes.splash;
       if (onSplash) {
-        return user.value == null ? AppRoutes.login : AppRoutes.home;
+        return userId.value == null ? AppRoutes.login : AppRoutes.home;
       }
       final onSignedOutPage = AppRoutes.signedOutPaths.contains(
         state.matchedLocation,
       );
-      if (user.value == null) return onSignedOutPage ? null : AppRoutes.login;
+      if (userId.value == null) return onSignedOutPage ? null : AppRoutes.login;
       if (onSignedOutPage) return AppRoutes.home;
       return null;
     },
@@ -206,6 +223,49 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(
+        path: AppRoutes.profile,
+        pageBuilder: motionPage((_) => const ProfileScreen()),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            pageBuilder: motionPage((_) => const EditProfileScreen()),
+          ),
+          GoRoute(
+            path: 'password',
+            pageBuilder: motionPage((_) => const ChangePasswordScreen()),
+          ),
+          GoRoute(
+            path: 'about',
+            pageBuilder: motionPage((_) => const AboutScreen()),
+          ),
+          GoRoute(
+            path: 'licenses',
+            pageBuilder: motionPage(
+              (_) => const LicensePage(
+                applicationName: CoreStrings.appName,
+                applicationVersion: CoreStrings.appVersion,
+              ),
+            ),
+          ),
+          GoRoute(
+            path: 'tasks',
+            pageBuilder: motionPage(
+              (_) => capabilities.tasks
+                  ? const MyTasksScreen()
+                  : const ComingSoonScreen(title: HighlightsStrings.tasksTitle),
+            ),
+          ),
+          GoRoute(
+            path: 'blocked',
+            pageBuilder: motionPage(
+              (_) => capabilities.friends
+                  ? const BlockedScreen()
+                  : const ComingSoonScreen(title: HomeStrings.navFriends),
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
         path: '/chat/:id',
         pageBuilder: motionPage(
           (state) => capabilities.friends
@@ -318,7 +378,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 pageBuilder: motionPage(
                   (_) => capabilities.friends
                       ? const ConversationsScreen()
-                      : const ComingSoonScreen(title: HomeStrings.navMessages),
+                      : _comingSoonTab(HomeStrings.navMessages),
                   motion: PageMotion.fadeThrough,
                 ),
               ),
@@ -331,7 +391,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 pageBuilder: motionPage(
                   (_) => capabilities.friends
                       ? const FriendsScreen()
-                      : const ComingSoonScreen(title: HomeStrings.navFriends),
+                      : _comingSoonTab(HomeStrings.navFriends),
                   motion: PageMotion.fadeThrough,
                 ),
                 routes: [
@@ -365,7 +425,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   ref.onDispose(() {
     router.dispose();
-    user.dispose();
+    userId.dispose();
     ready.dispose();
   });
   return router;

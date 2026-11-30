@@ -1,20 +1,15 @@
-import '../../../core/widgets/snack.dart';
-
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/share.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/gradient_button.dart';
-import '../../../core/widgets/skeleton.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../domain/friend.dart';
-import '../domain/friend_groups.dart';
+import 'friend_code.dart';
 import 'friend_widgets.dart';
 import 'friends_providers.dart';
 import 'friends_strings.dart';
@@ -143,61 +138,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
           ),
       ],
       const FriendSheetLabel(FriendsStrings.myCode),
-      Container(
-        key: const ValueKey('my-friend-code'),
-        padding: AppSpacing.cardPadding,
-        decoration: BoxDecoration(
-          color: AppColors.accentSoft,
-          borderRadius: AppRadii.tileRadius,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: code == null
-                      ? const SkeletonBox(height: 28)
-                      : FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: SelectableText(
-                            FriendCode.display(code),
-                            style: AppTextStyles.headline.copyWith(
-                              color: AppColors.primaryBlue,
-                              letterSpacing: 2,
-                            ),
-                          ),
-                        ),
-                ),
-                IconButton(
-                  tooltip: FriendsStrings.copyCode,
-                  icon: const Icon(Icons.copy_rounded),
-                  onPressed: code == null
-                      ? null
-                      : () async {
-                          await Clipboard.setData(ClipboardData(text: code));
-                          if (context.mounted) {
-                            showMessage(context, FriendsStrings.codeCopied);
-                          }
-                        },
-                ),
-                IconButton(
-                  tooltip: FriendsStrings.shareCode,
-                  icon: const Icon(Icons.share_rounded),
-                  onPressed: code == null
-                      ? null
-                      : () => share(FriendsStrings.shareCodeText(code)),
-                ),
-              ],
-            ),
-            const Text(
-              FriendsStrings.myCodeBody,
-              style: AppTextStyles.bodySecondary,
-            ),
-          ],
-        ),
-      ),
+      const MyFriendCodeCard(),
       const FriendSheetLabel(FriendsStrings.enterCode),
       TextField(
         key: const ValueKey('friend-code-input'),

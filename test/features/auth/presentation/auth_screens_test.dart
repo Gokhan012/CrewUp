@@ -125,8 +125,7 @@ void main() {
       expect(richTextContaining('Ece!'), findsOneWidget);
       expect(find.text(HomeStrings.navHome), findsOneWidget);
 
-      await _tap(tester, find.byTooltip(HomeStrings.account));
-      await _tap(tester, find.text(HomeStrings.signOut));
+      await signOutFromProfile(tester);
       expect(_button(AuthStrings.signInButton), findsOneWidget);
     });
 

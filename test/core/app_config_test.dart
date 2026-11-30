@@ -58,6 +58,7 @@ void main() {
         can.summary,
         can.memoryStories,
         can.notifications,
+        can.avatarPhotos,
       ], everyElement(isTrue));
     });
 
@@ -70,6 +71,7 @@ void main() {
         can.summary,
         can.memoryStories,
         can.notifications,
+        can.avatarPhotos,
       ], everyElement(isFalse));
     });
   });

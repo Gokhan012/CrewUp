@@ -213,6 +213,7 @@ class _FriendPicker extends ConsumerWidget {
                 secondary: UserAvatar(
                   userId: f.profile.id,
                   name: f.profile.fullName,
+                  avatarUrl: f.profile.avatarUrl,
                   size: 36,
                 ),
                 title: Text(

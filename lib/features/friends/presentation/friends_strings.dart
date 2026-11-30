@@ -174,6 +174,7 @@ abstract final class FriendsStrings {
   static String blockedSince(String when) => '$when engellendi';
 
   static const loadError = 'Arkadaşlar yüklenemedi.';
+  static const codeLoadError = 'Arkadaş kodun yüklenemedi.';
   static const retry = 'Tekrar dene';
   static const requestSent = 'Arkadaşlık isteği gönderildi.';
   static const accepted = 'Artık arkadaşsınız.';

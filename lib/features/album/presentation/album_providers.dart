@@ -28,9 +28,9 @@ final eventPhotosProvider = StreamProvider.autoDispose
 
 /// Photos of all my events, newest first; follows user switches.
 final myPhotosProvider = StreamProvider.autoDispose<List<Photo>>((ref) {
-  final user = ref.watch(currentUserProvider);
-  if (user == null) return Stream.value(const []);
-  return ref.watch(photoRepositoryProvider).watchRecentPhotosForUser(user.id);
+  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+  if (userId == null) return Stream.value(const []);
+  return ref.watch(photoRepositoryProvider).watchRecentPhotosForUser(userId);
 });
 
 /// Story keys the current user has opened (memory only, reset on user
@@ -42,7 +42,7 @@ final seenStoriesProvider = NotifierProvider<SeenStories, Set<String>>(
 class SeenStories extends Notifier<Set<String>> {
   @override
   Set<String> build() {
-    ref.watch(currentUserProvider);
+    ref.watch(currentUserProvider.select((u) => u?.id));
     return const {};
   }
 

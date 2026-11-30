@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 abstract final class AppColors {
   static const primaryCyan = Color(0xFF00BEE5);
   static const primaryBlue = Color(0xFF0160AF);
+
+  /// [primaryCyan] darkened (same hue): white and [accentSoft] text on it
+  /// reach 4.5:1.
+  static const primaryCyanStrong = Color(0xFF00768E);
   static const accent = Color(0xFF008FFB);
   static const accentSoft = Color(0xFFE3F3FF);
 
@@ -18,6 +22,9 @@ abstract final class AppColors {
   static const textPrimary = Color(0xFF0E1B3D);
   static const textSecondary = Color(0xFF5B6B85);
   static const error = Color(0xFFE5484D);
+
+  /// [error] darkened (same hue) for text: 4.5:1 also on dialogs.
+  static const errorText = Color(0xFFC0262C);
 
   static const tileBlue = Color(0xFF0ABAF7);
   static const tilePurple = Color(0xFF743FF4);
@@ -55,6 +62,14 @@ abstract final class AppGradients {
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
     colors: [AppColors.primaryCyan, AppColors.primaryBlue],
+  );
+
+  /// [primary] with a darker cyan, for bands that carry text (the profile
+  /// header): white and accentSoft text reach 4.5:1 everywhere on it.
+  static const primaryStrong = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [AppColors.primaryCyanStrong, AppColors.primaryBlue],
   );
 
   /// Memory story card backgrounds, used in turn: blue, purple, coral, orange,

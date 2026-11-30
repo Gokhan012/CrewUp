@@ -3,6 +3,9 @@ abstract final class CoreStrings {
   static const appName = 'CrewUp';
   static const appNameTwoLines = 'CrewUp';
 
+  /// Same as `version` in pubspec.yaml (checked by a test).
+  static const appVersion = '1.0.0';
+
   static const comingSoon = 'Yakında';
   static const comingSoonBody = 'Bu bölüm üzerinde çalışıyoruz.';
 

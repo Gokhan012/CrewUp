@@ -106,7 +106,7 @@ abstract final class AppTheme {
       focusedBorder: border(AppColors.accent, 1.6),
       errorBorder: border(AppColors.error),
       focusedErrorBorder: border(AppColors.error, 1.6),
-      errorStyle: const TextStyle(color: AppColors.error, fontSize: 12),
+      errorStyle: const TextStyle(color: AppColors.errorText, fontSize: 12),
       errorMaxLines: 2,
     );
   }

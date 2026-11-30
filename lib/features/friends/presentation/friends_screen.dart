@@ -13,6 +13,7 @@ import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/count_badge.dart';
 import '../../../core/widgets/fade_through_branches.dart';
 import 'friend_sheets.dart';
+import '../../profile/presentation/widgets/profile_action.dart';
 import 'friends_providers.dart';
 import 'friends_sections.dart';
 import 'friends_strings.dart';
@@ -44,6 +45,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
             onTap: () => showAddFriendSheet(context),
           ),
           const _MenuAction(),
+          const ProfileAction(),
         ],
       ).asAppBar(),
       body: AsyncValueView(

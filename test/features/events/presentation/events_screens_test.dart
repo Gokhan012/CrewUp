@@ -173,8 +173,7 @@ void main() {
         findsOneWidget,
       );
 
-      await tapVisible(tester, find.byTooltip(HomeStrings.account));
-      await tapVisible(tester, find.text('Mert Kaya'));
+      await switchUser(tester, 'user-2');
 
       expect(richTextContaining('Mert!'), findsOneWidget);
       expect(

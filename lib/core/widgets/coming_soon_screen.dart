@@ -6,14 +6,17 @@ import '../core_strings.dart';
 
 /// Placeholder for sections that are not built yet.
 class ComingSoonScreen extends StatelessWidget {
-  const ComingSoonScreen({super.key, required this.title});
+  const ComingSoonScreen({super.key, required this.title, this.appBar});
 
   final String title;
+
+  /// Instead of a plain app bar with [title] (the tabs' header).
+  final PreferredSizeWidget? appBar;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: appBar ?? AppBar(title: Text(title)),
       body: const Center(
         child: Padding(
           padding: EdgeInsets.all(32),

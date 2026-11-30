@@ -65,7 +65,12 @@ class PersonRow extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
       child: Row(
         children: [
-          UserAvatar(userId: profile.id, name: profile.fullName, size: 44),
+          UserAvatar(
+            userId: profile.id,
+            name: profile.fullName,
+            avatarUrl: profile.avatarUrl,
+            size: 44,
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: TrailingRow(

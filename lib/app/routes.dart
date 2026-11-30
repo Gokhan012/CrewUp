@@ -21,6 +21,17 @@ abstract final class AppRoutes {
   /// "Engellenenler" (from the friends tab's menu).
   static const blockedUsers = '$friends/blocked';
   static const joinEvent = '/join';
+
+  /// The signed-in user's own profile (header avatar of every tab).
+  static const profile = '/profile';
+  static const editProfile = '$profile/edit';
+  static const changePassword = '$profile/password';
+  static const about = '$profile/about';
+  static const licenses = '$profile/licenses';
+
+  // Above the tabs, so back returns to the profile.
+  static const profileTasks = '$profile/tasks';
+  static const profileBlocked = '$profile/blocked';
   static const search = '/search';
   static const notifications = '/notifications';
 

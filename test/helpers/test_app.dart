@@ -35,6 +35,7 @@ import 'package:etkinlik_organizatoru/features/friends/presentation/friends_prov
 import 'package:etkinlik_organizatoru/features/home/presentation/home_strings.dart';
 import 'package:etkinlik_organizatoru/features/messages/data/fake_message_repository.dart';
 import 'package:etkinlik_organizatoru/features/messages/presentation/messages_providers.dart';
+import 'package:etkinlik_organizatoru/features/profile/presentation/profile_strings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -53,6 +54,7 @@ const eventsOnlyCapabilities = Capabilities(
   memoryStories: false,
   notifications: false,
   friends: false,
+  avatarPhotos: false,
 );
 
 /// Fake backends without artificial delay, sharing one user store.
@@ -142,6 +144,7 @@ class TestBackend {
   List<Override> get overrides => [
     fakeUserStoreProvider.overrideWithValue(store),
     authRepositoryProvider.overrideWithValue(auth),
+    fakeProfileDelayProvider.overrideWithValue(Duration.zero),
     fakeEventRepositoryProvider.overrideWithValue(events),
     pollRepositoryProvider.overrideWithValue(poll),
     taskRepositoryProvider.overrideWithValue(tasks),
@@ -193,6 +196,28 @@ Future<TestBackend> pumpTestApp(
   );
   if (settle) await tester.pumpAndSettle();
   return b;
+}
+
+/// Opens the profile from the header avatar of the shown tab.
+Future<void> openProfile(WidgetTester tester) =>
+    tapVisible(tester, find.byTooltip(ProfileStrings.title));
+
+/// Signs out the way a user does: profile, "Çıkış yap", confirmed.
+Future<void> signOutFromProfile(WidgetTester tester) async {
+  await openProfile(tester);
+  await tapVisible(tester, find.byKey(const ValueKey('profile-sign-out')));
+  await tapVisible(
+    tester,
+    find.widgetWithText(TextButton, ProfileStrings.signOut),
+  );
+}
+
+/// Switches to the seeded user [userId] with the debug user switcher; ends
+/// on the home screen.
+Future<void> switchUser(WidgetTester tester, String userId) async {
+  await openProfile(tester);
+  await tapVisible(tester, find.byKey(const ValueKey('profile-tile-switch')));
+  await tapVisible(tester, find.byKey(ValueKey('switch-$userId')));
 }
 
 /// Scrolls [finder] into view, taps it and settles.

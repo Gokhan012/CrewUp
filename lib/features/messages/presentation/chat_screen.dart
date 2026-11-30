@@ -115,10 +115,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final overview = ref.watch(friendsOverviewProvider).value;
     final otherId = _otherId();
     final friend = overview?.friend(otherId);
-    final name =
-        friend?.profile.fullName ??
-        ref.watch(profileProvider(otherId)).value?.fullName ??
-        '';
+    final profile = ref.watch(profileProvider(otherId)).value;
+    final name = friend?.profile.fullName ?? profile?.fullName ?? '';
+    final avatarUrl = friend?.profile.avatarUrl ?? profile?.avatarUrl;
     // Null while the friends list loads: no composer and no warning yet.
     final canSend = overview == null ? null : friend != null;
     messages.whenData(_markReadIfVisible);
@@ -132,7 +131,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               : () => context.push(AppRoutes.friend(otherId)),
           child: Row(
             children: [
-              UserAvatar(userId: otherId, name: name, size: 36),
+              UserAvatar(
+                userId: otherId,
+                name: name,
+                avatarUrl: avatarUrl,
+                size: 36,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),

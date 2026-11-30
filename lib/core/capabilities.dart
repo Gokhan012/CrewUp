@@ -16,6 +16,7 @@ class Capabilities {
     required this.memoryStories,
     required this.notifications,
     required this.friends,
+    required this.avatarPhotos,
   });
 
   /// Fake mode: every feature.
@@ -28,6 +29,7 @@ class Capabilities {
     memoryStories: true,
     notifications: true,
     friends: true,
+    avatarPhotos: true,
   );
 
   /// Supabase mode after step 7b: poll and tasks added.
@@ -40,6 +42,7 @@ class Capabilities {
     memoryStories: false,
     notifications: false,
     friends: false,
+    avatarPhotos: false,
   );
 
   final bool poll;
@@ -62,6 +65,10 @@ class Capabilities {
   /// 7e; off, the "Arkadaşlar" tab shows "Yakında" and the friends parts
   /// of "Oluştur" are hidden.
   final bool friends;
+
+  /// Picking a profile photo: off until there is a storage bucket for
+  /// avatars; initials are shown instead.
+  final bool avatarPhotos;
 }
 
 final capabilitiesProvider = Provider<Capabilities>(

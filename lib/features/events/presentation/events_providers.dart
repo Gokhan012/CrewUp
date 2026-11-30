@@ -31,9 +31,9 @@ final eventRepositoryProvider = Provider<EventRepository>(
 
 /// The signed-in user's events; follows user switches.
 final myEventsProvider = StreamProvider.autoDispose<List<MyEvent>>((ref) {
-  final user = ref.watch(currentUserProvider);
-  if (user == null) return Stream.value(const []);
-  return ref.watch(eventRepositoryProvider).watchMyEvents(user.id);
+  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+  if (userId == null) return Stream.value(const []);
+  return ref.watch(eventRepositoryProvider).watchMyEvents(userId);
 });
 
 final eventProvider = StreamProvider.autoDispose.family<Event?, String>(
@@ -45,3 +45,23 @@ final eventMembersProvider = StreamProvider.autoDispose
       (ref, eventId) =>
           ref.watch(eventRepositoryProvider).watchMembers(eventId),
     );
+
+/// The chips of the "Etkinlikler" tab.
+enum EventsFilter { all, owned, joined }
+
+/// The chosen chip; the profile stats set it before opening the tab.
+/// Reset on user switch.
+final eventsFilterProvider =
+    NotifierProvider<EventsFilterNotifier, EventsFilter>(
+      EventsFilterNotifier.new,
+    );
+
+class EventsFilterNotifier extends Notifier<EventsFilter> {
+  @override
+  EventsFilter build() {
+    ref.watch(currentUserProvider.select((u) => u?.id));
+    return EventsFilter.all;
+  }
+
+  void show(EventsFilter filter) => state = filter;
+}

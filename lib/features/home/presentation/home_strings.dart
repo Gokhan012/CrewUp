@@ -12,8 +12,6 @@ abstract final class HomeStrings {
       'Yeni etkinlikler planla, anılarını paylaş ve arkadaşlarınla daha '
       'fazlasını yaşa.';
 
-  static const signOut = 'Çıkış Yap';
-  static const account = 'Hesabım';
   static const search = 'Arama';
   static const notifications = 'Bildirimler';
 
@@ -40,6 +38,4 @@ abstract final class HomeStrings {
       'da bir davet koduyla katıl.';
 
   static const highlights = 'Öne Çıkanlar';
-
-  static const debugSwitchUser = 'Kullanıcı değiştir (debug)';
 }

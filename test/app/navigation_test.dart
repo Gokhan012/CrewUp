@@ -180,7 +180,8 @@ void main() {
 
   testWidgets('bottom sheets cover the bottom navigation', (tester) async {
     await pumpTestApp(tester, signedInAs: 'ece@ornek.com');
-    await tapVisible(tester, find.byTooltip(HomeStrings.account));
+    await _tapTab(tester, HomeStrings.navFriends);
+    await tapVisible(tester, find.byKey(const ValueKey('friends-add')));
     final sheetNavigator = Navigator.of(
       tester.element(find.byType(BottomSheet)),
     );

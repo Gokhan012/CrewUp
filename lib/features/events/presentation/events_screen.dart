@@ -14,9 +14,8 @@ import '../domain/event.dart';
 import '../domain/event_member.dart';
 import 'events_providers.dart';
 import 'events_strings.dart';
+import '../../profile/presentation/widgets/profile_action.dart';
 import 'widgets/event_widgets.dart';
-
-enum _Filter { all, owned, joined }
 
 /// "Etkinlikler" tab: all my events with filter chips.
 class EventsScreen extends ConsumerStatefulWidget {
@@ -27,12 +26,10 @@ class EventsScreen extends ConsumerStatefulWidget {
 }
 
 class _EventsScreenState extends ConsumerState<EventsScreen> {
-  _Filter _filter = _Filter.all;
-
-  static String _label(_Filter filter) => switch (filter) {
-    _Filter.all => EventsStrings.filterAll,
-    _Filter.owned => EventsStrings.filterOwned,
-    _Filter.joined => EventsStrings.filterJoined,
+  static String _label(EventsFilter filter) => switch (filter) {
+    EventsFilter.all => EventsStrings.filterAll,
+    EventsFilter.owned => EventsStrings.filterOwned,
+    EventsFilter.joined => EventsStrings.filterJoined,
   };
 
   /// Planned before finished (effective status), then upcoming order.
@@ -47,20 +44,32 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
   @override
   Widget build(BuildContext context) {
     final events = ref.watch(myEventsProvider);
+    final filter = ref.watch(eventsFilterProvider);
+    // Too narrow for the title, the button's label and the avatar.
+    final narrow =
+        MediaQuery.sizeOf(context).width /
+            MediaQuery.textScalerOf(context).scale(1) <
+        350;
     return Scaffold(
       appBar: AppHeader.title(
         EventsStrings.eventsTitle,
         actions: [
-          TextButton.icon(
-            onPressed: () => context.push(AppRoutes.joinEvent),
-            // No end padding: the label ends on the screen padding line,
-            // like the logo side.
-            style: TextButton.styleFrom(
-              padding: const EdgeInsetsDirectional.only(start: 8),
+          if (narrow)
+            HeaderAction(
+              icon: Icons.vpn_key_outlined,
+              tooltip: EventsStrings.joinTitle,
+              onTap: () => context.push(AppRoutes.joinEvent),
+            )
+          else
+            TextButton.icon(
+              onPressed: () => context.push(AppRoutes.joinEvent),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              ),
+              icon: const Icon(Icons.vpn_key_outlined),
+              label: const Text(EventsStrings.joinTitle),
             ),
-            icon: const Icon(Icons.vpn_key_outlined),
-            label: const Text(EventsStrings.joinTitle),
-          ),
+          const ProfileAction(),
         ],
       ).asAppBar(),
       body: AsyncValueView(
@@ -72,10 +81,10 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
           final shown =
               all
                   .where(
-                    (e) => switch (_filter) {
-                      _Filter.all => true,
-                      _Filter.owned => e.membership.isOwner,
-                      _Filter.joined => !e.membership.isOwner,
+                    (e) => switch (filter) {
+                      EventsFilter.all => true,
+                      EventsFilter.owned => e.membership.isOwner,
+                      EventsFilter.joined => !e.membership.isOwner,
                     },
                   )
                   .toList()
@@ -97,12 +106,13 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                   child: Wrap(
                     spacing: AppSpacing.sm,
                     children: [
-                      for (final filter in _Filter.values)
+                      for (final f in EventsFilter.values)
                         ChoiceChip(
-                          label: Text(_label(filter)),
-                          selected: _filter == filter,
+                          label: Text(_label(f)),
+                          selected: filter == f,
                           showCheckmark: false,
-                          onSelected: (_) => setState(() => _filter = filter),
+                          onSelected: (_) =>
+                              ref.read(eventsFilterProvider.notifier).show(f),
                         ),
                     ],
                   ),

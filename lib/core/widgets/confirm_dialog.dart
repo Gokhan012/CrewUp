@@ -23,7 +23,7 @@ Future<bool> showConfirmDialog(
         ),
         TextButton(
           style: destructive
-              ? TextButton.styleFrom(foregroundColor: AppColors.error)
+              ? TextButton.styleFrom(foregroundColor: AppColors.errorText)
               : null,
           onPressed: () => Navigator.pop(context, true),
           child: Text(action),

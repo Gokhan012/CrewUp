@@ -23,16 +23,16 @@ final notificationRepositoryProvider = Provider<NotificationRepository>(
 /// My notifications, newest first; follows user switches.
 final myNotificationsProvider =
     StreamProvider.autoDispose<List<AppNotification>>((ref) {
-      final user = ref.watch(currentUserProvider);
-      if (user == null) return Stream.value(const []);
+      final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+      if (userId == null) return Stream.value(const []);
       return ref
           .watch(notificationRepositoryProvider)
-          .watchMyNotifications(user.id);
+          .watchMyNotifications(userId);
     });
 
 /// Unread count for the bell; follows user switches.
 final unreadNotificationCountProvider = StreamProvider.autoDispose<int>((ref) {
-  final user = ref.watch(currentUserProvider);
-  if (user == null) return Stream.value(0);
-  return ref.watch(notificationRepositoryProvider).watchUnreadCount(user.id);
+  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+  if (userId == null) return Stream.value(0);
+  return ref.watch(notificationRepositoryProvider).watchUnreadCount(userId);
 });

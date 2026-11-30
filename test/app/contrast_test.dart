@@ -72,4 +72,40 @@ void main() {
       expect(contrast(color, Colors.white), greaterThanOrEqualTo(_aa));
     }
   });
+
+  test('text on the profile band reaches 4.5:1 everywhere', () {
+    final colors = AppGradients.primaryStrong.colors;
+    for (var i = 0; i <= 20; i++) {
+      final band = Color.lerp(colors.first, colors.last, i / 20)!;
+      // The friend code box darkens the band.
+      final box = Color.alphaBlend(Colors.black.withValues(alpha: 0.16), band);
+      for (final background in [band, box]) {
+        for (final text in const [Colors.white, AppColors.accentSoft]) {
+          expect(
+            contrast(background, text),
+            greaterThanOrEqualTo(_aa),
+            reason: '$i $text',
+          );
+        }
+      }
+    }
+    // "Profili düzenle" on its white pill.
+    expect(
+      contrast(AppColors.primaryBlue, AppColors.card),
+      greaterThanOrEqualTo(_aa),
+    );
+  });
+
+  test('error text reaches 4.5:1 on the page, on cards and on dialogs', () {
+    for (final background in [
+      AppColors.background,
+      AppColors.card,
+      AppTheme.light().colorScheme.surfaceContainerHigh,
+    ]) {
+      expect(
+        contrast(AppColors.errorText, background),
+        greaterThanOrEqualTo(_aa),
+      );
+    }
+  });
 }

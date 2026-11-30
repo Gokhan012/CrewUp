@@ -20,22 +20,22 @@ final messageRepositoryProvider = Provider<MessageRepository>((ref) {
 
 final conversationsProvider =
     StreamProvider.autoDispose<List<ConversationPreview>>((ref) {
-      final user = ref.watch(currentUserProvider);
-      if (user == null) return Stream.value(const []);
-      return ref.watch(messageRepositoryProvider).watchConversations(user.id);
+      final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+      if (userId == null) return Stream.value(const []);
+      return ref.watch(messageRepositoryProvider).watchConversations(userId);
     });
 
 final chatMessagesProvider = StreamProvider.autoDispose
     .family<List<Message>, String>((ref, conversationId) {
-      final user = ref.watch(currentUserProvider);
-      if (user == null) return Stream.value(const []);
+      final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+      if (userId == null) return Stream.value(const []);
       return ref
           .watch(messageRepositoryProvider)
-          .watchMessages(conversationId, userId: user.id);
+          .watchMessages(conversationId, userId: userId);
     });
 
 final unreadMessagesProvider = StreamProvider.autoDispose<int>((ref) {
-  final user = ref.watch(currentUserProvider);
-  if (user == null) return Stream.value(0);
-  return ref.watch(messageRepositoryProvider).watchUnreadCount(user.id);
+  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+  if (userId == null) return Stream.value(0);
+  return ref.watch(messageRepositoryProvider).watchUnreadCount(userId);
 });

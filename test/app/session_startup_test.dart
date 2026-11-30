@@ -11,7 +11,6 @@ import 'package:etkinlik_organizatoru/features/auth/presentation/splash_screen.d
 import 'package:etkinlik_organizatoru/features/create/domain/create_wizard.dart';
 import 'package:etkinlik_organizatoru/features/create/presentation/create_wizard_controller.dart';
 import 'package:etkinlik_organizatoru/features/home/presentation/home_screen.dart';
-import 'package:etkinlik_organizatoru/features/home/presentation/home_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,11 +34,6 @@ class _SlowStore extends InMemorySessionStore {
 
 ProviderContainer _container(WidgetTester t) =>
     ProviderScope.containerOf(t.element(find.byType(Navigator).first));
-
-Future<void> _signOut(WidgetTester tester) async {
-  await tapVisible(tester, find.byTooltip(HomeStrings.account));
-  await tapVisible(tester, find.text(HomeStrings.signOut));
-}
 
 void main() {
   testWidgets('splash, not login, while the saved session is unknown', (
@@ -100,7 +94,7 @@ void main() {
 
     container.read(routerProvider).pop();
     await tester.pumpAndSettle();
-    await _signOut(tester);
+    await signOutFromProfile(tester);
 
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(sessions.userId, isNull);
@@ -130,7 +124,7 @@ void main() {
     await tapVisible(tester, find.byType(GradientButton));
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(sessions.userId, 'user-1');
-    await _signOut(tester);
+    await signOutFromProfile(tester);
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.text(AuthStrings.sessionExpired), findsNothing);
   });

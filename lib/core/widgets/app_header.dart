@@ -46,7 +46,8 @@ class AppHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final endsWithRound = actions.isNotEmpty && actions.last is HeaderAction;
+    final endsWithRound =
+        actions.isNotEmpty && actions.last is RoundHeaderAction;
     return Padding(
       padding: EdgeInsets.only(
         left: AppSpacing.screen,
@@ -68,11 +69,15 @@ class AppHeader extends StatelessWidget {
   }
 }
 
+/// Marks an action that draws a [HeaderAction] (or is one): its circle
+/// lines up with the screen padding when it is the last one.
+abstract interface class RoundHeaderAction {}
+
 /// A round header action: a 40 dp white circle with a soft shadow (or
 /// [child] such as the avatar, without the circle) inside a 48 dp tap
 /// target, so neighbours have an 8 dp visual gap. The shadow and the
 /// [badge] are painted outside any clip.
-class HeaderAction extends StatelessWidget {
+class HeaderAction extends StatelessWidget implements RoundHeaderAction {
   const HeaderAction({
     super.key,
     required this.tooltip,

@@ -299,8 +299,14 @@ class MemberAvatar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final name = ref.watch(profileProvider(userId)).value?.fullName ?? '';
-    return UserAvatar(userId: userId, name: name, size: size, border: border);
+    final profile = ref.watch(profileProvider(userId)).value;
+    return UserAvatar(
+      userId: userId,
+      name: profile?.fullName ?? '',
+      avatarUrl: profile?.avatarUrl,
+      size: size,
+      border: border,
+    );
   }
 }
 

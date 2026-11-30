@@ -29,9 +29,9 @@ final friendRepositoryProvider = Provider<FriendRepository>(
 final friendsOverviewProvider = StreamProvider.autoDispose<FriendsOverview>((
   ref,
 ) {
-  final user = ref.watch(currentUserProvider);
-  if (user == null) return Stream.value(const FriendsOverview());
-  return ref.watch(friendRepositoryProvider).watchOverview(user.id);
+  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+  if (userId == null) return Stream.value(const FriendsOverview());
+  return ref.watch(friendRepositoryProvider).watchOverview(userId);
 });
 
 /// Badge of the "Arkadaşlar" tab: incoming requests.
@@ -41,7 +41,7 @@ final friendsBadgeProvider = Provider.autoDispose<int>((ref) {
 
 /// My personal friend code (fake mode: derived from my id).
 final myFriendCodeProvider = FutureProvider.autoDispose<String>((ref) {
-  final user = ref.watch(currentUserProvider);
-  if (user == null) return Future.value('');
-  return ref.watch(friendRepositoryProvider).friendCode(userId: user.id);
+  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+  if (userId == null) return Future.value('');
+  return ref.watch(friendRepositoryProvider).friendCode(userId: userId);
 });

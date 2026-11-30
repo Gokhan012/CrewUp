@@ -21,6 +21,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../friends/presentation/friend_widgets.dart';
 import '../../friends/presentation/friends_providers.dart';
 import '../domain/message.dart';
+import '../../profile/presentation/widgets/profile_action.dart';
 import 'messages_providers.dart';
 import 'messages_strings.dart';
 
@@ -183,6 +184,7 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
             icon: Icons.edit_square,
             onTap: () => _newMessage(context, ref),
           ),
+          const ProfileAction(),
         ],
       ).asAppBar(),
       body: FadeSwitcher(

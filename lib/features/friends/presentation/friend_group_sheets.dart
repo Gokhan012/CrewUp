@@ -140,6 +140,7 @@ class _GroupEditorSheetState extends ConsumerState<GroupEditorSheet> {
           secondary: UserAvatar(
             userId: f.profile.id,
             name: f.profile.fullName,
+            avatarUrl: f.profile.avatarUrl,
             size: 36,
           ),
           title: Text(

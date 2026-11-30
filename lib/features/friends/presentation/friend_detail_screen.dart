@@ -118,7 +118,12 @@ class FriendDetailScreen extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            UserAvatar(userId: p.id, name: p.fullName, size: 56),
+            UserAvatar(
+              userId: p.id,
+              name: p.fullName,
+              avatarUrl: p.avatarUrl,
+              size: 56,
+            ),
             const SizedBox(width: AppSpacing.lg),
             Expanded(child: Text(p.fullName, style: AppTextStyles.title)),
           ],
@@ -181,6 +186,7 @@ class FriendDetailScreen extends ConsumerWidget {
               child: UserAvatar(
                 userId: friend.profile.id,
                 name: friend.profile.fullName,
+                avatarUrl: friend.profile.avatarUrl,
                 size: 96,
               ),
             ),
@@ -300,6 +306,7 @@ class FriendDetailScreen extends ConsumerWidget {
                             UserAvatar(
                               userId: p.id,
                               name: p.fullName,
+                              avatarUrl: p.avatarUrl,
                               size: 48,
                             ),
                             const SizedBox(height: AppSpacing.xs),

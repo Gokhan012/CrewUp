@@ -17,7 +17,6 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/press_scale.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/skeleton.dart';
-import '../../../core/widgets/user_avatar.dart';
 import '../../album/presentation/album_strings.dart';
 import '../../album/presentation/memories.dart';
 import '../../auth/presentation/auth_providers.dart';
@@ -29,7 +28,7 @@ import '../../events/presentation/widgets/event_widgets.dart';
 import '../../memory_stories/presentation/memory_stories_ready_card.dart';
 import '../domain/day_part.dart';
 import '../../highlights/presentation/highlights_strings.dart';
-import 'account_sheet.dart';
+import '../../profile/presentation/widgets/profile_action.dart';
 import 'home_strings.dart';
 
 /// "Ana Sayfa" as in 03-ana-sayfa.png (without "Anılar" until the album).
@@ -85,18 +84,7 @@ class HomeScreen extends ConsumerWidget {
                     badge:
                         ref.watch(unreadNotificationCountProvider).value ?? 0,
                   ),
-                if (user != null)
-                  HeaderAction(
-                    key: const ValueKey('header-account'),
-                    tooltip: HomeStrings.account,
-                    onTap: () => showAccountSheet(context),
-                    child: UserAvatar(
-                      key: HomeScreen.avatarKey,
-                      userId: user.id,
-                      name: user.fullName,
-                      size: HeaderAction.visual,
-                    ),
-                  ),
+                const ProfileAction(avatarKey: HomeScreen.avatarKey),
               ],
             ),
             Padding(

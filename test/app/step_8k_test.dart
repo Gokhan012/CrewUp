@@ -31,8 +31,7 @@ void main() {
       backend: TestBackend(auth: _OfflineSignOut()),
       signedInAs: 'ece@ornek.com',
     );
-    await tapVisible(tester, find.byTooltip(HomeStrings.account));
-    await tapVisible(tester, find.text(HomeStrings.signOut));
+    await signOutFromProfile(tester);
 
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(tester.takeException(), isNull);

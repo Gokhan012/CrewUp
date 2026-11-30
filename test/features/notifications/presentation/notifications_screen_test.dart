@@ -36,11 +36,6 @@ Future<void> _goHome(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _switchTo(WidgetTester tester, String name) async {
-  await tapVisible(tester, find.byTooltip(HomeStrings.account));
-  await tapVisible(tester, find.text(name));
-}
-
 void main() {
   testWidgets('Selin claims a task, Mert sees it, opens it, reads it', (
     tester,
@@ -57,7 +52,7 @@ void main() {
     );
 
     await _goHome(tester);
-    await _switchTo(tester, 'Mert Kaya');
+    await switchUser(tester, 'user-2');
     expect(_badge('3'), findsOneWidget);
 
     await tapVisible(tester, find.byTooltip(HomeStrings.notifications));

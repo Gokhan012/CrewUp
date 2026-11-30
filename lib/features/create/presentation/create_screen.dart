@@ -30,6 +30,7 @@ import '../../tasks/presentation/tasks_providers.dart';
 import '../domain/create_prefill.dart';
 import '../domain/create_template.dart';
 import '../domain/create_wizard.dart';
+import '../../profile/presentation/widgets/profile_action.dart';
 import 'create_strings.dart';
 import 'friend_picker_sheet.dart';
 import 'create_wizard_controller.dart';
@@ -157,7 +158,10 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       category: _category,
     );
     return Scaffold(
-      appBar: AppHeader.title(CreateStrings.title).asAppBar(),
+      appBar: AppHeader.title(
+        CreateStrings.title,
+        actions: const [ProfileAction()],
+      ).asAppBar(),
       // Not a ListView: a dozen cards, all built, so every section can be
       // scrolled to directly.
       body: SingleChildScrollView(
