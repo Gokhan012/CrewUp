@@ -495,6 +495,32 @@ void main() {
       },
     ),
     (
+      'reset password, errors',
+      (t) async {
+        final auth = ProviderScope.containerOf(
+          t.element(find.byType(Navigator).first),
+        ).read(authRepositoryProvider) as FakeAuthRepository;
+        auth.openResetLink('ece@ornek.com');
+        await pumpFrames(t);
+        await _tapShown(t, find.byKey(const ValueKey('password-save')));
+        await pumpFrames(t);
+        expect(find.text(AuthStrings.passwordRequired), findsOne);
+      },
+    ),
+    (
+      'login, reset link failed',
+      (t) async {
+        final auth = ProviderScope.containerOf(
+          t.element(find.byType(Navigator).first),
+        ).read(authRepositoryProvider) as FakeAuthRepository;
+        await t.runAsync(auth.signOut);
+        await pumpFrames(t);
+        auth.openResetLink('kimse@ornek.com');
+        await pumpFrames(t);
+        expect(find.text(AuthStrings.resetLinkFailed), findsOne);
+      },
+    ),
+    (
       'home, Öne Çıkanlar',
       (t) async {
         await t.ensureVisible(find.byKey(const ValueKey('highlight-calendar')));

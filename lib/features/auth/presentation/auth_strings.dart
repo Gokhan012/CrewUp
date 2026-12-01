@@ -42,8 +42,22 @@ abstract final class AuthStrings {
   static const forgotSentTitle = 'E-postanı kontrol et';
   static const forgotSentBody =
       'Bu adres kayıtlıysa şifre sıfırlama bağlantısını gönderdik. '
-      'Gelen kutunu (ve gereksiz klasörünü) kontrol et.';
+      'Gelen kutunu (ve gereksiz klasörünü) kontrol et, bağlantıyı bu '
+      'telefonda aç.';
   static const backToLogin = 'Girişe Dön';
+
+  static const newPassword = 'Yeni şifre';
+  static const newPasswordRepeat = 'Yeni şifre (tekrar)';
+  static const resetTitle = 'Yeni Şifre Belirle';
+  static const resetBody =
+      'Yeni şifreni iki kez yaz. Güvenliğin için diğer cihazlardaki '
+      'oturumların kapatılacak.';
+  static const resetButton = 'Şifreyi Kaydet';
+  static const resetCancel = 'Vazgeç';
+  static const resetDone = 'Şifren güncellendi.';
+  static const resetLinkFailed =
+      'Sıfırlama bağlantısı geçersiz ya da süresi dolmuş. Yeni bir bağlantı '
+      'iste ve aynı telefonda aç.';
 
   static const fullNameRequired = 'Ad soyad gerekli.';
   static const emailRequired = 'E-posta gerekli.';

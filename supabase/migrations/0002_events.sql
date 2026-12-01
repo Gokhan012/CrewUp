@@ -1,49 +1,18 @@
--- 0002_events.sql
--- Purpose: events and event_members with RLS, membership helpers, the
---          invite-code generator and the functions the app calls
---          (create_event, join_event_by_code, get_event_preview_by_code,
---          leave_event); profiles become readable by co-members.
--- Depends on: 0001_profiles.sql.
--- Run order: 2 (after 0001_profiles.sql). Re-runnable.
---
--- Business failures are raised as exception messages with stable codes;
--- the Dart repositories map them to the sealed failure types
--- (lib/features/events/data/supabase_event_errors.dart):
---   NOT_AUTHENTICATED   no signed-in user
---   EVENT_NOT_FOUND     no event with this id / code (or not visible)
---   NOT_OWNER           only the owner may do this
---   NOT_MEMBER          the caller is not a member
---   OWNER_CANNOT_LEAVE  the owner can't leave (only delete)
---   INVALID_CODE        the invite code is malformed
---   IMMUTABLE_FIELD     id, owner_id, invite_code, created_at can't change
---   NON_ZERO_BALANCE    leaving with an open balance (added in 7c)
---
--- No client inserts into events or event_members: only through the
--- security definer functions below.
-
 create extension if not exists pgcrypto with schema extensions;
-
--- ---------------------------------------------------------------- tables
 
 create table if not exists public.events (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references public.profiles (id) on delete cascade,
-  -- Mirrors EventDraft: title 3-60, description <= 500, location <= 100.
   title text not null check (char_length(title) between 3 and 60),
   description text check (description is null or char_length(description) <= 500),
   location text check (location is null or char_length(location) <= 100),
-  -- Exactly the Dart EventCategory names.
   category text not null check (
     category in ('picnic', 'camp', 'birthday', 'houseParty', 'movieNight', 'other')
   ),
-  -- Same alphabet as InviteCode.alphabet in Dart (no 0 O 1 I L).
   invite_code text not null check (invite_code ~ '^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$'),
-  -- Kuruş.
   budget_per_person bigint check (budget_per_person is null or budget_per_person >= 0),
-  -- The foreign key to time_options is added in 7b.
   chosen_option_id uuid,
   chosen_time timestamptz,
-  -- Set when the owner marks the event finished, cleared on reopen.
   finished_at timestamptz,
   created_at timestamptz not null default now(),
   constraint events_chosen_together check ((chosen_option_id is null) = (chosen_time is null))
@@ -61,27 +30,19 @@ create table if not exists public.event_members (
   primary key (event_id, user_id)
 );
 
--- event_id lookups use the primary key; user_id needs its own index.
 create index if not exists event_members_user_id_idx on public.event_members (user_id);
 
 alter table public.events enable row level security;
 alter table public.event_members enable row level security;
 
--- ---------------------------------------------------------------- grants
-
 revoke all on public.events from anon, authenticated;
 grant select, delete on public.events to authenticated;
--- chosen_option_id / chosen_time are set by the poll functions (7b).
 grant update (title, description, location, category, budget_per_person, finished_at)
   on public.events to authenticated;
 
 revoke all on public.event_members from anon, authenticated;
 grant select on public.event_members to authenticated;
--- Members change only their rsvp; role, user and event are immutable.
 grant update (rsvp) on public.event_members to authenticated;
-
--- --------------------------------------------------------------- helpers
--- security definer so policies can check membership without RLS recursion.
 
 create or replace function public.is_event_member(p_event_id uuid)
 returns boolean
@@ -109,8 +70,6 @@ as $$
   );
 $$;
 
--- True when the caller and p_user_id are members of at least one common
--- event (for reading co-members' profiles).
 create or replace function public.shares_event_with(p_user_id uuid)
 returns boolean
 language sql
@@ -133,49 +92,38 @@ grant execute on function public.is_event_owner(uuid) to authenticated;
 revoke execute on function public.shares_event_with(uuid) from public, anon;
 grant execute on function public.shares_event_with(uuid) to authenticated;
 
--- -------------------------------------------------------------- policies
-
--- Events: visible to members only.
 drop policy if exists events_select_member on public.events;
 create policy events_select_member on public.events
   for select to authenticated
   using (public.is_event_member(id));
 
--- Events: only the owner edits (columns limited by the grant).
 drop policy if exists events_update_owner on public.events;
 create policy events_update_owner on public.events
   for update to authenticated
   using (owner_id = (select auth.uid()))
   with check (owner_id = (select auth.uid()));
 
--- Events: only the owner deletes (members cascade).
 drop policy if exists events_delete_owner on public.events;
 create policy events_delete_owner on public.events
   for delete to authenticated
   using (owner_id = (select auth.uid()));
 
--- Members: visible to the event's members.
 drop policy if exists event_members_select_member on public.event_members;
 create policy event_members_select_member on public.event_members
   for select to authenticated
   using (public.is_event_member(event_id));
 
--- Members: I update only my own row (only rsvp, by the grant).
 drop policy if exists event_members_update_own on public.event_members;
 create policy event_members_update_own on public.event_members
   for update to authenticated
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
 
--- Profiles: mine, or of someone I share an event with (replaces the
--- owner-only policy of 0001).
 drop policy if exists profiles_select_own on public.profiles;
 drop policy if exists profiles_select_own_or_co_member on public.profiles;
 create policy profiles_select_own_or_co_member on public.profiles
   for select to authenticated
   using (id = (select auth.uid()) or public.shares_event_with(id));
-
--- ------------------------------------------------- immutable event fields
 
 create or replace function public.events_guard_immutable()
 returns trigger
@@ -193,7 +141,6 @@ begin
 end;
 $$;
 
--- Trigger function: not callable by clients.
 revoke execute on function public.events_guard_immutable() from public, anon, authenticated;
 
 drop trigger if exists events_guard_immutable on public.events;
@@ -201,11 +148,6 @@ create trigger events_guard_immutable
   before update on public.events
   for each row execute function public.events_guard_immutable();
 
--- ---------------------------------------------------------- invite codes
-
--- 6 characters from a cryptographically secure source (pgcrypto).
--- The alphabet must equal InviteCode.alphabet in
--- lib/features/events/domain/invite_code.dart (no look-alikes 0 O 1 I L).
 create or replace function public.generate_invite_code()
 returns text
 language plpgsql
@@ -219,8 +161,6 @@ declare
 begin
   while char_length(code) < 6 loop
     b := get_byte(extensions.gen_random_bytes(1), 0);
-    -- 248 = 8 * 31: higher bytes are rejected so every character is
-    -- equally likely.
     if b < 248 then
       code := code || substr(alphabet, (b % 31) + 1, 1);
     end if;
@@ -229,13 +169,8 @@ begin
 end;
 $$;
 
--- Internal: used by create_event only.
 revoke execute on function public.generate_invite_code() from public, anon, authenticated;
 
--- ------------------------------------------------------------- functions
-
--- Creates the event and its owner member (rsvp yes) in one transaction
--- with a unique invite code (retried on collision). Returns the event.
 create or replace function public.create_event(
   p_title text,
   p_description text default null,
@@ -287,9 +222,6 @@ begin
 end;
 $$;
 
--- Joins by invite code (normalized: spaces removed, upper-cased).
--- Idempotent for existing members; new members start with rsvp pending.
--- Returns the event id.
 create or replace function public.join_event_by_code(p_code text)
 returns uuid
 language plpgsql
@@ -318,9 +250,6 @@ begin
 end;
 $$;
 
--- What a non-member may see before joining: title, category, owner name,
--- member count and whether I'm already a member. event_id is returned only
--- to members (null otherwise), so the code doesn't reveal the event's id.
 create or replace function public.get_event_preview_by_code(p_code text)
 returns table (
   event_id uuid,
@@ -365,10 +294,6 @@ begin
 end;
 $$;
 
--- Leaves an event. The owner can't leave (only delete).
--- 7c: replace this function (create or replace) and raise
--- 'NON_ZERO_BALANCE' when the caller's expense balance in the event is not
--- zero, before the delete below.
 create or replace function public.leave_event(p_event_id uuid)
 returns void
 language plpgsql
@@ -404,9 +329,6 @@ revoke execute on function public.get_event_preview_by_code(text) from public, a
 grant execute on function public.get_event_preview_by_code(text) to authenticated;
 revoke execute on function public.leave_event(uuid) from public, anon;
 grant execute on function public.leave_event(uuid) to authenticated;
-
--- -------------------------------------------------------------- realtime
--- Deletes must be streamed too (leaving, deleting an event).
 
 alter table public.events replica identity full;
 alter table public.event_members replica identity full;

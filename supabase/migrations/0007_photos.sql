@@ -1,38 +1,3 @@
--- 0007_photos.sql
--- Purpose: event albums (photos table, private "event-photos" bucket) and
---          profile photos (public "avatars" bucket) with their policies.
--- Depends on: 0001_profiles.sql, 0002_events.sql, 0005_notifications.sql.
--- Run order: 7 (after 0006_expenses.sql). Re-runnable.
---
--- Files:
---   event-photos/<event id>/<uploader id>/<32 hex>.<ext>   private, read
---                                                          with signed URLs
---   avatars/<user id>/<32 hex>.<ext>                       public, the path
---                                                          is unguessable
--- profiles.avatar_url holds the path inside "avatars", not a URL, so it
--- can never point at another server.
---
--- Upload order: check_photo_upload, the files, add_photos. Deleting a file
--- goes through the Storage API (rows of storage.objects must not be
--- deleted with SQL): after delete_photo, and before an event is deleted.
---
--- Rules mirror FakePhotoRepository / PhotoRules: members whose rsvp is not
--- "no" (the owner always) add at most 20 photos at once and 200 per event;
--- only the uploader deletes a photo.
---
--- Codes (lib/features/album/data/supabase_photo_errors.dart):
---   NOT_AUTHENTICATED   no signed-in user
---   EVENT_NOT_FOUND     no event with this id
---   PHOTO_NOT_FOUND     no photo with this id
---   NOT_MEMBER          the caller is not a member of the event
---   DECLINED_CANT_ADD   rsvp "no" members can't add photos
---   NOT_UPLOADER        only the uploader deletes
---   TOO_MANY_PHOTOS     more than 20 at once
---   ALBUM_FULL          more than 200 in the event
---   INVALID_INPUT       a path or size is malformed
-
--- ---------------------------------------------------------------- tables
-
 create table if not exists public.photos (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references public.events (id) on delete cascade,
@@ -57,9 +22,6 @@ alter table public.photos enable row level security;
 revoke all on public.photos from anon, authenticated;
 grant select on public.photos to authenticated;
 
--- --------------------------------------------------------------- helpers
-
--- One folder of a file's path as a uuid, null when it isn't one.
 create or replace function public.path_uuid(p_path text, p_part int)
 returns uuid
 language sql
@@ -73,7 +35,6 @@ as $$
   end;
 $$;
 
--- Members whose rsvp is not "no"; the owner always.
 create or replace function public.can_add_photos(p_event_id uuid)
 returns boolean
 language sql
@@ -89,8 +50,6 @@ as $$
   );
 $$;
 
--- True when p_user_id added a photo to one of my events, so the name under
--- the photo stays readable after the uploader has left.
 create or replace function public.shares_album_with(p_user_id uuid)
 returns boolean
 language sql
@@ -113,20 +72,15 @@ grant execute on function public.can_add_photos(uuid) to authenticated;
 revoke execute on function public.shares_album_with(uuid) from public, anon;
 grant execute on function public.shares_album_with(uuid) to authenticated;
 
--- -------------------------------------------------------------- policies
-
 drop policy if exists photos_select_member on public.photos;
 create policy photos_select_member on public.photos
   for select to authenticated
   using (public.is_event_member(event_id));
 
--- Added to the select policies of 0002 and 0006.
 drop policy if exists profiles_select_album on public.profiles;
 create policy profiles_select_album on public.profiles
   for select to authenticated
   using (public.shares_album_with(id));
-
--- --------------------------------------------------------------- storage
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
@@ -164,7 +118,6 @@ create policy event_photos_insert on storage.objects
     and name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}/[0-9a-f]{32}\.(jpg|jpeg|png|webp|gif|heic|heif)$'
   );
 
--- The uploader, or the owner of the event (before deleting the event).
 drop policy if exists event_photos_delete on storage.objects;
 create policy event_photos_delete on storage.objects
   for delete to authenticated
@@ -195,16 +148,12 @@ create policy avatars_delete_own on storage.objects
   for delete to authenticated
   using (bucket_id = 'avatars' and public.path_uuid(name, 1) = (select auth.uid()));
 
--- Rows from before this migration are not checked (not valid).
 alter table public.profiles drop constraint if exists profiles_avatar_path_shape;
 alter table public.profiles add constraint profiles_avatar_path_shape check (
   avatar_url is null
   or avatar_url ~ ('^' || id::text || '/[0-9a-f]{32}\.(jpg|jpeg|png|webp|gif|heic|heif)$')
 ) not valid;
 
--- ------------------------------------------------------------- functions
-
--- Raises what add_photos would raise, before anything is uploaded.
 create or replace function public.check_photo_upload(p_event_id uuid, p_count int)
 returns void
 language plpgsql
@@ -239,7 +188,6 @@ begin
 end;
 $$;
 
--- Records uploaded files as photos of the event (one notification each).
 create or replace function public.add_photos(
   p_event_id uuid,
   p_paths text[],
@@ -257,7 +205,6 @@ declare
   v_count int := coalesce(cardinality(p_paths), 0);
   v_ids uuid[];
 begin
-  -- Locked so two uploads can't exceed the album limit together.
   perform 1 from public.events e where e.id = p_event_id for update;
   perform public.check_photo_upload(p_event_id, v_count);
   if coalesce(cardinality(p_widths), 0) <> v_count
@@ -285,7 +232,6 @@ begin
 end;
 $$;
 
--- Deletes the row and returns the file's path (the client removes it).
 create or replace function public.delete_photo(p_photo_id uuid)
 returns text
 language plpgsql
@@ -317,8 +263,6 @@ revoke execute on function public.add_photos(uuid, text[], int[], int[]) from pu
 grant execute on function public.add_photos(uuid, text[], int[], int[]) to authenticated;
 revoke execute on function public.delete_photo(uuid) from public, anon;
 grant execute on function public.delete_photo(uuid) to authenticated;
-
--- -------------------------------------------------------------- realtime
 
 alter table public.photos replica identity full;
 

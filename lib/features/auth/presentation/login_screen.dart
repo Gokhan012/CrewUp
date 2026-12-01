@@ -75,7 +75,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         const SizedBox(height: 28),
         if (ref.watch(sessionExpiredProvider)) ...[
-          const _SessionExpiredNotice(),
+          const AuthNotice(
+            AuthStrings.sessionExpired,
+            key: ValueKey('session-expired'),
+            icon: Icons.lock_clock_outlined,
+          ),
+          const SizedBox(height: 14),
+        ],
+        if (ref.watch(passwordRecoveryProvider) ==
+            PasswordRecoveryStatus.linkFailed) ...[
+          const AuthNotice(
+            AuthStrings.resetLinkFailed,
+            key: ValueKey('reset-link-failed'),
+            icon: Icons.link_off_rounded,
+          ),
           const SizedBox(height: 14),
         ],
         Form(
@@ -127,34 +140,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         const SizedBox(height: 12),
       ],
-    );
-  }
-}
-
-class _SessionExpiredNotice extends StatelessWidget {
-  const _SessionExpiredNotice();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      key: const ValueKey('session-expired'),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.error.withValues(alpha: 0.08),
-        borderRadius: AppRadii.tileRadius,
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.lock_clock_outlined, color: AppColors.error),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              AuthStrings.sessionExpired,
-              style: AppTextStyles.body.copyWith(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

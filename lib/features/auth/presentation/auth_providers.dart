@@ -16,6 +16,7 @@ import '../data/supabase_auth_repository.dart';
 import '../data/supabase_profile_repository.dart';
 import '../domain/app_user.dart';
 import '../domain/auth_failure.dart';
+import '../domain/password_recovery.dart';
 
 final fakeUserStoreProvider = Provider<FakeUserStore>((ref) => FakeUserStore());
 
@@ -144,6 +145,44 @@ class SessionExpiredNotifier extends Notifier<bool> {
     });
     return false;
   }
+}
+
+enum PasswordRecoveryStatus { none, active, linkFailed }
+
+final passwordRecoveryProvider =
+    NotifierProvider<PasswordRecoveryNotifier, PasswordRecoveryStatus>(
+      PasswordRecoveryNotifier.new,
+    );
+
+class PasswordRecoveryNotifier extends Notifier<PasswordRecoveryStatus> {
+  @override
+  PasswordRecoveryStatus build() {
+    final subscription = ref
+        .watch(authRepositoryProvider)
+        .passwordRecovery()
+        .listen(_onEvent);
+    ref.onDispose(subscription.cancel);
+    ref.listen(currentUserProvider.select((u) => u?.id), (_, id) {
+      final stale = id == null
+          ? PasswordRecoveryStatus.active
+          : PasswordRecoveryStatus.linkFailed;
+      if (state == stale) done();
+    });
+    return PasswordRecoveryStatus.none;
+  }
+
+  void _onEvent(PasswordRecoveryEvent event) {
+    switch (event) {
+      case PasswordRecoveryEvent.started:
+        state = PasswordRecoveryStatus.active;
+      case PasswordRecoveryEvent.linkFailed:
+        if (ref.read(currentUserProvider) == null) {
+          state = PasswordRecoveryStatus.linkFailed;
+        }
+    }
+  }
+
+  void done() => state = PasswordRecoveryStatus.none;
 }
 
 final fakeProfileDelayProvider = Provider<Duration>(

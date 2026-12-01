@@ -1,43 +1,3 @@
--- 0008_friends.sql
--- Purpose: friendships, blocks, favorites, friend groups, hidden
---          suggestions, friend codes, user search and event invitations.
--- Depends on: 0001_profiles.sql, 0002_events.sql, 0005_notifications.sql.
--- Run order: 8 (after 0007_photos.sql). Re-runnable.
---
--- Rules mirror FriendGraph and FakeFriendRepository. Sorting by Turkish
--- names, first names and the code's shape are handled in Dart.
---
--- No client reads these tables: friends_overview returns the caller's own
--- picture, and search_users the name and photo of matching people only.
--- Every change also touches social_pulse for the people it concerns; that
--- is the one streamed table, so a deleted friendship or block never
--- reaches anyone else.
---
--- Codes (lib/features/friends/data/supabase_friend_errors.dart):
---   NOT_AUTHENTICATED       no signed-in user
---   SELF                    a request to / a block of oneself
---   USER_NOT_FOUND          no such user
---   FRIENDSHIP_EXISTS       a request is pending or they are friends
---   REQUEST_NOT_FOUND       no pending request between the two
---   NOT_ADDRESSEE           the other side must answer / withdraw it
---   NOT_FRIENDS             the two are not friends
---   FRIEND_BLOCKED          one of the two blocked the other
---   NOT_BLOCKED             the caller didn't block this person
---   NOT_EVENT_OWNER         only the owner invites
---   EVENT_FINISHED          the event is over
---   ALREADY_EVENT_MEMBER    already in the event
---   GROUP_NAME_INVALID      group name 1-30 characters
---   TOO_MANY_GROUPS         at most 10 groups
---   TOO_MANY_GROUP_MEMBERS  at most 20 people in a group
---   GROUP_MEMBER_NOT_FRIEND only friends go into groups
---   GROUP_NOT_FOUND         no such group of the caller
---   INVALID_FRIEND_CODE     the code is malformed
---   FRIEND_CODE_NOT_FOUND   nobody has this code
---   OWN_FRIEND_CODE         the caller's own code
---   ALREADY_FRIENDS         the code belongs to a friend
-
--- ---------------------------------------------------------------- tables
-
 create table if not exists public.friendships (
   id uuid primary key default gen_random_uuid(),
   requester_id uuid not null references public.profiles (id) on delete cascade,
@@ -48,7 +8,6 @@ create table if not exists public.friendships (
   constraint friendships_two_people check (requester_id <> addressee_id)
 );
 
--- One row per pair, whoever asked.
 create unique index if not exists friendships_pair_key
   on public.friendships (least(requester_id, addressee_id), greatest(requester_id, addressee_id));
 create index if not exists friendships_requester_id_idx on public.friendships (requester_id);
@@ -98,13 +57,11 @@ create table if not exists public.hidden_suggestions (
 
 create index if not exists hidden_suggestions_other_id_idx on public.hidden_suggestions (other_id);
 
--- Random, unlike the fake's code: it can't be computed from a user id.
 create table if not exists public.friend_codes (
   user_id uuid primary key references public.profiles (id) on delete cascade,
   code text not null unique check (code ~ '^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$')
 );
 
--- Changes whenever the caller's friends_overview may have changed.
 create table if not exists public.social_pulse (
   user_id uuid primary key references public.profiles (id) on delete cascade,
   changed_at timestamptz not null default now()
@@ -118,8 +75,6 @@ alter table public.friend_group_members enable row level security;
 alter table public.hidden_suggestions enable row level security;
 alter table public.friend_codes enable row level security;
 alter table public.social_pulse enable row level security;
-
--- ------------------------------------------------------ grants, policies
 
 revoke all on public.friendships from anon, authenticated;
 revoke all on public.user_blocks from anon, authenticated;
@@ -135,8 +90,6 @@ drop policy if exists social_pulse_select_own on public.social_pulse;
 create policy social_pulse_select_own on public.social_pulse
   for select to authenticated
   using (user_id = (select auth.uid()));
-
--- --------------------------------------------------------------- helpers
 
 create or replace function public.are_friends(p_a uuid, p_b uuid)
 returns boolean
@@ -179,7 +132,6 @@ as $$
   where f.status = 'accepted' and p_user_id in (f.requester_id, f.addressee_id);
 $$;
 
--- Friends and people with a pending request can read each other's profile.
 create or replace function public.is_linked_with(p_user_id uuid)
 returns boolean
 language sql
@@ -206,7 +158,6 @@ as $$
   where p.id = p_user_id;
 $$;
 
--- Like turkishLowerCase in Dart, whatever the database's locale is.
 create or replace function public.turkish_lower(p_text text)
 returns text
 language sql
@@ -230,7 +181,6 @@ as $$
   on conflict (user_id) do update set changed_at = excluded.changed_at;
 $$;
 
--- What ends with a friendship: favorites and group places, both ways.
 create or replace function public.unlink_friends(p_a uuid, p_b uuid)
 returns void
 language sql
@@ -255,16 +205,11 @@ revoke execute on function public.turkish_lower(text) from public, anon, authent
 revoke execute on function public.touch_social(uuid[]) from public, anon, authenticated;
 revoke execute on function public.unlink_friends(uuid, uuid) from public, anon, authenticated;
 
--- Added to the select policies of 0002, 0006 and 0007.
 drop policy if exists profiles_select_linked on public.profiles;
 create policy profiles_select_linked on public.profiles
   for select to authenticated
   using (public.is_linked_with(id));
 
--- --------------------------------------------------------------- reading
-
--- Everything the friends screen shows, as one object. Lists are unsorted
--- (Dart sorts by Turkish names), suggestions are the best 50.
 create or replace function public.friends_overview()
 returns jsonb
 language plpgsql
@@ -300,7 +245,6 @@ begin
       from shared s
       group by s.user_id
     ),
-    -- (person, friend of mine) pairs: that person's mutual friends.
     mutual as materialized (
       select case when f.requester_id = mf.id then f.addressee_id else f.requester_id end as person_id,
              mf.id as friend_id
@@ -417,8 +361,6 @@ begin
 end;
 $$;
 
--- People whose name contains the text (2+ characters): name and photo, the
--- number of mutual friends and the relation. At most 30.
 create or replace function public.search_users(p_query text)
 returns jsonb
 language plpgsql
@@ -468,7 +410,6 @@ begin
 end;
 $$;
 
--- The caller's own code, created on first use.
 create or replace function public.my_friend_code()
 returns text
 language plpgsql
@@ -492,20 +433,16 @@ begin
     v_code := '';
     while char_length(v_code) < 8 loop
       b := get_byte(extensions.gen_random_bytes(1), 0);
-      -- 248 = 8 * 31, see generate_invite_code.
       if b < 248 then
         v_code := v_code || substr(alphabet, (b % 31) + 1, 1);
       end if;
     end loop;
-    -- A taken code or a parallel call: nothing is inserted, look again.
     insert into public.friend_codes (user_id, code)
     values (v_uid, v_code)
     on conflict do nothing;
   end loop;
 end;
 $$;
-
--- -------------------------------------------------------------- requests
 
 create or replace function public.send_friend_request(p_to uuid)
 returns void
@@ -569,7 +506,6 @@ begin
 end;
 $$;
 
--- The pending request between the caller and someone, locked. Internal.
 create or replace function public.pending_request_with(p_other uuid)
 returns public.friendships
 language plpgsql
@@ -676,8 +612,6 @@ begin
 end;
 $$;
 
--- ---------------------------------------------------------------- blocks
-
 create or replace function public.block_user(p_other uuid)
 returns void
 language plpgsql
@@ -726,8 +660,6 @@ begin
   perform public.touch_social(array[v_uid, p_other]);
 end;
 $$;
-
--- ------------------------------------------------- favorites, suggestions
 
 create or replace function public.toggle_favorite_friend(p_friend uuid)
 returns void
@@ -793,10 +725,6 @@ begin
 end;
 $$;
 
--- ---------------------------------------------------------------- groups
-
--- Replaces the members of a group (duplicates ignored, order kept).
--- Internal: used by create_friend_group and set_friend_group_members.
 create or replace function public.fill_friend_group(p_group_id uuid, p_member_ids uuid[])
 returns void
 language plpgsql
@@ -839,7 +767,6 @@ begin
   if char_length(btrim(coalesce(p_name, ''))) not between 1 and 30 then
     raise exception 'GROUP_NAME_INVALID';
   end if;
-  -- Locked so two calls can't exceed the limit together.
   perform 1 from public.profiles p where p.id = v_uid for update;
   if (select count(*) from public.friend_groups g where g.owner_id = v_uid) >= 10 then
     raise exception 'TOO_MANY_GROUPS';
@@ -853,7 +780,6 @@ begin
 end;
 $$;
 
--- Raises unless the group is the caller's own. Internal.
 create or replace function public.check_own_group(p_group_id uuid)
 returns void
 language plpgsql
@@ -917,9 +843,6 @@ begin
 end;
 $$;
 
--- ----------------------------------------------------------- invitations
-
--- Adds friends to an event as pending members (the event's owner only).
 create or replace function public.invite_friends(p_event_id uuid, p_friend_ids uuid[])
 returns void
 language plpgsql
@@ -937,7 +860,6 @@ begin
   if not found or v_event.owner_id <> v_uid then
     raise exception 'NOT_EVENT_OWNER';
   end if;
-  -- Event.effectiveStatus in Dart.
   if v_event.finished_at is not null
      or v_event.chosen_time + interval '1 day' < now() then
     raise exception 'EVENT_FINISHED';
@@ -1003,8 +925,6 @@ revoke execute on function public.delete_friend_group(uuid) from public, anon;
 grant execute on function public.delete_friend_group(uuid) to authenticated;
 revoke execute on function public.invite_friends(uuid, uuid[]) from public, anon;
 grant execute on function public.invite_friends(uuid, uuid[]) to authenticated;
-
--- -------------------------------------------------------------- realtime
 
 do $$
 begin

@@ -3,6 +3,7 @@ import '../../../../core/widgets/snack.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_radii.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/forest_illustration.dart';
 import '../../domain/auth_failure.dart';
@@ -36,6 +37,36 @@ class AuthLayout extends StatelessWidget {
                 const Spacer(),
                 const ForestIllustration(),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class AuthNotice extends StatelessWidget {
+  const AuthNotice(this.text, {super.key, required this.icon});
+
+  final String text;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.error.withValues(alpha: 0.08),
+        borderRadius: AppRadii.tileRadius,
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: AppColors.error),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: AppTextStyles.body.copyWith(color: AppColors.error),
             ),
           ),
         ],

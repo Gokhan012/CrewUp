@@ -1,51 +1,7 @@
--- 0006_expenses.sql
--- Purpose: expenses, their shares and settlements with RLS and the
---          functions the app calls (add_expense, update_expense,
---          delete_expense, add_settlement, delete_settlement); replaces
---          leave_event so nobody leaves with an open balance.
--- Depends on: 0001_profiles.sql, 0002_events.sql, 0003_poll.sql,
---             0004_tasks.sql (leave_event), 0005_notifications.sql.
--- Run order: 6 (after 0005_notifications.sql). Re-runnable.
---
--- Rules mirror FakeExpenseRepository / ExpenseDraft (Dart checks the input
--- first; these functions are the second line of defense):
---   - amounts are kuruş; title 2-60 characters, note <= 200, amount up to
---     1.000.000 TL; payer and participants are members of the event;
---   - add: members whose rsvp is not "no" (the event owner always);
---   - edit / delete: the expense's creator, still a member;
---   - an equal split is computed here exactly like equalSplit in Dart;
---     custom shares must not be negative and must sum to the amount;
---   - settlements: recorded by one of the two parties, both members;
---     deleted by the recorder, still a member;
---   - leave_event refuses while the caller's balance is not zero.
---
--- Balances must always sum to zero, so the user columns have no cascade:
--- an account that appears in other people's expenses can't be deleted
--- until those expenses are gone.
---
--- Business failures are raised as exception messages with stable codes;
--- the Dart repository maps them to ExpenseFailure
--- (lib/features/expenses/data/supabase_expense_errors.dart):
---   NOT_AUTHENTICATED       no signed-in user
---   EVENT_NOT_FOUND         no event with this id
---   EXPENSE_NOT_FOUND       no expense with this id
---   SETTLEMENT_NOT_FOUND    no settlement with this id
---   NOT_MEMBER              the caller (or a party) is not a member
---   DECLINED_CANT_ADD       rsvp "no" members can't add expenses
---   NOT_CREATOR             edit / delete: the creator only
---   PARTIES_ONLY            a settlement is recorded by one of its parties
---   NOT_SETTLEMENT_CREATOR  only the recorder deletes a settlement
---   INVALID_SETTLEMENT      same person twice or amount not positive
---   INVALID_INPUT           any other value out of range
--- leave_event keeps the codes of 0002 and raises NON_ZERO_BALANCE.
-
--- ---------------------------------------------------------------- tables
-
 create table if not exists public.expenses (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references public.events (id) on delete cascade,
   title text not null check (char_length(title) between 2 and 60),
-  -- Kuruş, up to 1.000.000 TL.
   amount bigint not null check (amount between 1 and 100000000),
   payer_id uuid not null references public.profiles (id),
   split_type text not null check (split_type in ('equal', 'custom')),
@@ -87,16 +43,12 @@ alter table public.expenses enable row level security;
 alter table public.expense_shares enable row level security;
 alter table public.settlements enable row level security;
 
--- ---------------------------------------------------------------- grants
-
 revoke all on public.expenses from anon, authenticated;
 grant select on public.expenses to authenticated;
 revoke all on public.expense_shares from anon, authenticated;
 grant select on public.expense_shares to authenticated;
 revoke all on public.settlements from anon, authenticated;
 grant select on public.settlements to authenticated;
-
--- --------------------------------------------------------------- helpers
 
 create or replace function public.can_see_expense(p_expense_id uuid)
 returns boolean
@@ -113,9 +65,6 @@ as $$
   );
 $$;
 
--- True when p_user_id appears in the expenses of one of my events, so the
--- names in the history stay readable after someone with a zero balance
--- has left.
 create or replace function public.shares_expense_history_with(p_user_id uuid)
 returns boolean
 language sql
@@ -139,8 +88,6 @@ as $$
   );
 $$;
 
--- Balance of one user in one event, like computeBalances in Dart.
--- Internal: used by leave_event.
 create or replace function public.expense_balance(p_event_id uuid, p_user_id uuid)
 returns bigint
 language sql
@@ -170,9 +117,6 @@ as $$
   )::bigint;
 $$;
 
--- Checks an expense like ExpenseDraft.validate; raises INVALID_INPUT.
--- p_amounts (one per participant) is used by custom splits only.
--- Internal: used by add_expense and update_expense.
 create or replace function public.expense_check_input(
   p_event_id uuid,
   p_title text,
@@ -208,7 +152,6 @@ begin
   ) then
     raise exception 'INVALID_INPUT';
   end if;
-  -- Every participant is a member, and nobody is listed twice.
   if (
     select count(*) from public.event_members m
     where m.event_id = p_event_id and m.user_id = any (p_participants)
@@ -228,7 +171,6 @@ begin
 end;
 $$;
 
--- Replaces the shares of an expense. Internal.
 create or replace function public.expense_set_shares(
   p_expense_id uuid,
   p_amount bigint,
@@ -250,7 +192,6 @@ begin
     select p_expense_id, t.user_id, t.amount
     from unnest(p_participants, p_amounts) as t (user_id, amount);
   else
-    -- The first (amount mod n) people, ordered by id, pay one kuruş more.
     insert into public.expense_shares (expense_id, user_id, amount)
     select
       p_expense_id,
@@ -270,8 +211,6 @@ revoke execute on function public.expense_balance(uuid, uuid) from public, anon,
 revoke execute on function public.expense_check_input(uuid, text, bigint, uuid, text, uuid[], bigint[], text) from public, anon, authenticated;
 revoke execute on function public.expense_set_shares(uuid, bigint, text, uuid[], bigint[]) from public, anon, authenticated;
 
--- -------------------------------------------------------------- policies
-
 drop policy if exists expenses_select_member on public.expenses;
 create policy expenses_select_member on public.expenses
   for select to authenticated
@@ -287,15 +226,10 @@ create policy settlements_select_member on public.settlements
   for select to authenticated
   using (public.is_event_member(event_id));
 
--- Added to the select policy of 0002 (policies are combined with "or").
 drop policy if exists profiles_select_expense_history on public.profiles;
 create policy profiles_select_expense_history on public.profiles
   for select to authenticated
   using (public.shares_expense_history_with(id));
-
--- ------------------------------------------------------------- functions
--- Each one locks the event row: adding or changing money and leaving the
--- event can't overlap.
 
 create or replace function public.add_expense(
   p_event_id uuid,
@@ -397,7 +331,6 @@ begin
     v_expense.event_id, p_title, p_amount, p_payer_id, p_split_type,
     p_participants, p_amounts, p_note
   );
-  -- Written even when only the shares change, so realtime streams it.
   update public.expenses x
   set title = btrim(p_title),
       amount = p_amount,
@@ -543,9 +476,6 @@ grant execute on function public.add_settlement(uuid, uuid, uuid, bigint) to aut
 revoke execute on function public.delete_settlement(uuid) from public, anon;
 grant execute on function public.delete_settlement(uuid) to authenticated;
 
--- ---------------------------------------------------------- leave_event
--- Replaces the 0004 version: same checks, codes, cleanup and grants, plus
--- the balance check.
 create or replace function public.leave_event(p_event_id uuid)
 returns void
 language plpgsql
@@ -584,9 +514,6 @@ $$;
 
 revoke execute on function public.leave_event(uuid) from public, anon;
 grant execute on function public.leave_event(uuid) to authenticated;
-
--- -------------------------------------------------------------- realtime
--- Shares change only together with their expense, so they aren't streamed.
 
 alter table public.expenses replica identity full;
 alter table public.settlements replica identity full;

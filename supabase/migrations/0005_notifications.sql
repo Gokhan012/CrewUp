@@ -1,28 +1,7 @@
--- 0005_notifications.sql
--- Purpose: in-app notifications with RLS, the notify_members helper and
---          the triggers on event_members, events and tasks. Expenses (0006)
---          and photos (0007) call notify_members from their functions.
--- Depends on: 0001_profiles.sql, 0002_events.sql, 0004_tasks.sql.
--- Run order: 5 (after 0004_tasks.sql). Re-runnable.
---
--- Rules mirror NotificationRecipients and the notify calls of the fakes:
---   - only current members of the event receive, never the actor;
---   - memberJoined / rsvpChanged: the owner; timeChosen / timeCleared /
---     eventFinished: everyone but the owner; taskClaimed: the owner and
---     the task's creator;
---   - members added by an invitation (0008) don't raise memberJoined;
---   - leaving an event removes the leaver's notifications of that event.
---
--- Clients never insert. They read, mark read and delete their own rows
--- directly; a row that isn't theirs simply isn't there.
-
--- ---------------------------------------------------------------- tables
-
 create table if not exists public.notifications (
   id uuid primary key default gen_random_uuid(),
   recipient_id uuid not null references public.profiles (id) on delete cascade,
   event_id uuid not null references public.events (id) on delete cascade,
-  -- Exactly the Dart NotificationType names.
   type text not null check (
     type in (
       'memberJoined', 'rsvpChanged', 'timeChosen', 'timeCleared', 'taskClaimed',
@@ -42,13 +21,9 @@ create index if not exists notifications_actor_id_idx on public.notifications (a
 
 alter table public.notifications enable row level security;
 
--- ---------------------------------------------------------------- grants
-
 revoke all on public.notifications from anon, authenticated;
 grant select, delete on public.notifications to authenticated;
 grant update (read_at) on public.notifications to authenticated;
-
--- -------------------------------------------------------------- policies
 
 drop policy if exists notifications_select_own on public.notifications;
 create policy notifications_select_own on public.notifications
@@ -66,10 +41,6 @@ create policy notifications_delete_own on public.notifications
   for delete to authenticated
   using (recipient_id = (select auth.uid()));
 
--- --------------------------------------------------------------- helpers
-
--- One row per candidate who is a member of the event and not the actor.
--- Internal: called by triggers and by the functions of later migrations.
 create or replace function public.notify_members(
   p_type text,
   p_event_id uuid,
@@ -91,8 +62,6 @@ as $$
 $$;
 
 revoke execute on function public.notify_members(text, uuid, uuid, uuid[], jsonb) from public, anon, authenticated;
-
--- -------------------------------------------------------------- triggers
 
 create or replace function public.event_members_notify()
 returns trigger
@@ -210,8 +179,6 @@ drop trigger if exists tasks_notify on public.tasks;
 create trigger tasks_notify
   after update on public.tasks
   for each row execute function public.tasks_notify();
-
--- -------------------------------------------------------------- realtime
 
 alter table public.notifications replica identity full;
 

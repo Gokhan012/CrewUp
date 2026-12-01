@@ -11,6 +11,7 @@ import 'app/app.dart';
 import 'app/config_error_app.dart';
 import 'core/app_config.dart';
 import 'core/logging/boot_check.dart';
+import 'features/auth/domain/password_recovery.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +30,9 @@ Future<void> main() async {
     await Supabase.initialize(
       url: config.supabaseUrl,
       publishableKey: config.publishableKey,
+      authOptions: const FlutterAuthClientOptions(
+        detectSessionInUriPredicate: PasswordResetLink.accepts,
+      ),
     );
   }
   runApp(

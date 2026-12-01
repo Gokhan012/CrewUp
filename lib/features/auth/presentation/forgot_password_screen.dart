@@ -37,6 +37,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   Future<void> _submit() async {
     if (_submitting || !_formKey.currentState!.validate()) return;
+    ref.read(passwordRecoveryProvider.notifier).done();
     setState(() => _submitting = true);
     try {
       await ref
@@ -52,6 +53,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final linkFailed =
+        ref.watch(passwordRecoveryProvider) ==
+        PasswordRecoveryStatus.linkFailed;
+    ref.listen(passwordRecoveryProvider, (_, status) {
+      if (status == PasswordRecoveryStatus.linkFailed) {
+        setState(() => _sent = false);
+      }
+    });
     return AuthLayout(
       children: [
         Align(
@@ -89,6 +98,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             onPressed: _backToLogin,
           ),
         ] else ...[
+          if (linkFailed) ...[
+            const AuthNotice(
+              AuthStrings.resetLinkFailed,
+              key: ValueKey('reset-link-failed'),
+              icon: Icons.link_off_rounded,
+            ),
+            const SizedBox(height: 16),
+          ],
           const Text(AuthStrings.forgotTitle, style: AppTextStyles.headline),
           const SizedBox(height: 8),
           const Text(AuthStrings.forgotBody, style: AppTextStyles.body),

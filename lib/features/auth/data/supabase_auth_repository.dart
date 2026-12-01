@@ -6,6 +6,7 @@ import '../../../core/logging/app_logger.dart';
 
 import '../domain/app_user.dart';
 import '../domain/auth_failure.dart';
+import '../domain/password_recovery.dart';
 import 'auth_repository.dart';
 import 'supabase_auth_mapping.dart';
 
@@ -163,10 +164,40 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> sendPasswordReset(String email) async {
     try {
-      await _auth.resetPasswordForEmail(email.trim());
+      await _auth.resetPasswordForEmail(
+        email.trim(),
+        redirectTo: PasswordResetLink.url,
+      );
     } catch (error, stack) {
       AppLogger.error(_tag, 'auth.sendPasswordReset', error, stack);
       throw mapAuthError(error);
+    }
+  }
+
+  @override
+  Stream<PasswordRecoveryEvent> passwordRecovery() =>
+      _auth.onAuthStateChange.transform(
+        StreamTransformer.fromHandlers(
+          handleData: (state, sink) {
+            if (state.event != AuthChangeEvent.passwordRecovery) return;
+            AppLogger.info(_tag, 'auth.recovery started');
+            sink.add(PasswordRecoveryEvent.started);
+          },
+          handleError: (error, stack, sink) {
+            if (!isResetLinkError(error)) return;
+            AppLogger.error(_tag, 'auth.recovery.link', error, stack);
+            sink.add(PasswordRecoveryEvent.linkFailed);
+          },
+        ),
+      );
+
+  @override
+  Future<void> resetPassword(String newPassword) async {
+    await changePassword(newPassword);
+    try {
+      await _auth.signOut(scope: SignOutScope.others);
+    } catch (error, stack) {
+      AppLogger.error(_tag, 'auth.signOut.others', error, stack);
     }
   }
 

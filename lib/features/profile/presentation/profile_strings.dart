@@ -71,8 +71,6 @@ abstract final class ProfileStrings {
   static const discard = 'Kaydetmeden çık';
   static const keepEditing = 'Düzenlemeye dön';
 
-  static const newPassword = 'Yeni şifre';
-  static const newPasswordRepeat = 'Yeni şifre (tekrar)';
   static const passwordBody =
       'Yeni şifreni iki kez yaz. Bir sonraki girişinde bu şifreyi '
       'kullanacaksın.';

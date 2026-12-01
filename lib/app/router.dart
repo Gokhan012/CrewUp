@@ -16,6 +16,7 @@ import '../features/album/presentation/photo_viewer_screen.dart';
 import '../features/auth/presentation/auth_providers.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/auth/presentation/sign_up_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
 import '../features/create/presentation/create_screen.dart';
@@ -61,22 +62,33 @@ Widget _comingSoonTab(String title) => ComingSoonScreen(
 final routerProvider = Provider<GoRouter>((ref) {
   final userId = ValueNotifier<String?>(ref.read(currentUserProvider)?.id);
   final ready = ValueNotifier<bool>(ref.read(authReadyProvider));
+  final recovering = ValueNotifier<bool>(
+    ref.read(passwordRecoveryProvider) == PasswordRecoveryStatus.active,
+  );
   final capabilities = ref.read(capabilitiesProvider);
   ref.listen(
     currentUserProvider.select((u) => u?.id),
     (_, next) => userId.value = next,
   );
   ref.listen(authReadyProvider, (_, next) => ready.value = next);
+  ref.listen(
+    passwordRecoveryProvider,
+    (_, next) => recovering.value = next == PasswordRecoveryStatus.active,
+  );
   ref.listen(sessionExpiredProvider, (_, _) {});
 
   final router = GoRouter(
     initialLocation: AppRoutes.home,
-    refreshListenable: Listenable.merge([userId, ready]),
+    refreshListenable: Listenable.merge([userId, ready, recovering]),
     redirect: (context, state) {
       if (state.matchedLocation == AppRoutes.debugLog) return null;
       final onSplash = state.matchedLocation == AppRoutes.splash;
       if (!ready.value) return onSplash ? null : AppRoutes.splash;
-      if (onSplash) {
+      final onReset = state.matchedLocation == AppRoutes.resetPassword;
+      if (recovering.value && userId.value != null) {
+        return onReset ? null : AppRoutes.resetPassword;
+      }
+      if (onSplash || onReset) {
         return userId.value == null ? AppRoutes.login : AppRoutes.home;
       }
       final onSignedOutPage = AppRoutes.signedOutPaths.contains(
@@ -113,6 +125,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.forgotPassword,
         pageBuilder: motionPage((_) => const ForgotPasswordScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        pageBuilder: motionPage(
+          (_) => const ResetPasswordScreen(),
+          motion: PageMotion.fadeThrough,
+        ),
       ),
       GoRoute(
         path: AppRoutes.createEvent,

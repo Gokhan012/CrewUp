@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../core/logging/app_logger.dart';
 import '../domain/app_user.dart';
 import '../domain/auth_failure.dart';
+import '../domain/password_recovery.dart';
 import 'auth_repository.dart';
 import 'fake_auth_seed.dart';
 import 'fake_user_store.dart';
@@ -24,6 +25,7 @@ class FakeAuthRepository implements AuthRepository {
   final SessionStore? _sessions;
   final _changes = StreamController<AppUser?>.broadcast();
   final _ended = StreamController<void>.broadcast();
+  final _recovery = StreamController<PasswordRecoveryEvent>.broadcast();
   AppUser? _currentUser;
   int _nextId = 1;
   bool _restored;
@@ -112,6 +114,19 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Stream<PasswordRecoveryEvent> passwordRecovery() => _recovery.stream;
+
+  void openResetLink(String email) {
+    final account = _find(email);
+    if (account == null) return _recovery.add(PasswordRecoveryEvent.linkFailed);
+    _recovery.add(PasswordRecoveryEvent.started);
+    _setUser(account.user);
+  }
+
+  @override
+  Future<void> resetPassword(String newPassword) => changePassword(newPassword);
+
+  @override
   Future<void> changePassword(String newPassword) async {
     await Future<void>.delayed(delay);
     final user = _currentUser;
@@ -167,5 +182,6 @@ class FakeAuthRepository implements AuthRepository {
   void dispose() {
     _changes.close();
     _ended.close();
+    _recovery.close();
   }
 }

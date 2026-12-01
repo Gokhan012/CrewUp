@@ -94,5 +94,20 @@ bool isSessionRejected(Object error) =>
     error is! AuthRetryableFetchException &&
     const {'401', '403', '404'}.contains(error.statusCode);
 
+bool isResetLinkError(Object error) {
+  if (error is! AuthException) return false;
+  const codes = {
+    'access_denied',
+    'otp_expired',
+    'flow_state_expired',
+    'flow_state_not_found',
+    'bad_code_verifier',
+  };
+  return error is AuthPKCEGrantCodeExchangeError ||
+      codes.contains(error.code) ||
+      codes.contains(error.statusCode) ||
+      error.message.startsWith('Code verifier could not be found');
+}
+
 bool isSessionGone(Object error) =>
     error is AuthSessionMissingException || isSessionRejected(error);

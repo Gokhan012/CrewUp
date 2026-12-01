@@ -1,24 +1,3 @@
--- 0009_messages.sql
--- Purpose: one-to-one messages between friends with RLS and the functions
---          the app calls (open_conversation, send_message,
---          mark_conversation_read, my_conversations).
--- Depends on: 0001_profiles.sql, 0008_friends.sql.
--- Run order: 9 (after 0008_friends.sql). Re-runnable.
---
--- Rules mirror FakeMessageRepository / MessageRules: only friends write to
--- each other (1-1000 characters); a conversation stays readable after the
--- friendship ends. The conversation id is the one Conversation.idFor makes
--- in Dart: conv-<smaller user id>-<larger user id>.
---
--- Codes (lib/features/messages/data/supabase_message_errors.dart):
---   NOT_AUTHENTICATED       no signed-in user
---   CONVERSATION_NOT_FOUND  no such conversation of the caller
---   CANNOT_MESSAGE          the two are not friends, or one blocked the other
---   MESSAGE_EMPTY           nothing but spaces
---   MESSAGE_TOO_LONG        more than 1000 characters
-
--- ---------------------------------------------------------------- tables
-
 create table if not exists public.conversations (
   id text primary key,
   user_a uuid not null references public.profiles (id) on delete cascade,
@@ -33,7 +12,6 @@ create index if not exists conversations_user_b_idx on public.conversations (use
 
 create table if not exists public.messages (
   id uuid primary key default gen_random_uuid(),
-  -- The order of sending, also within the same instant.
   seq bigint generated always as identity,
   conversation_id text not null references public.conversations (id) on delete cascade,
   sender_id uuid not null references public.profiles (id) on delete cascade,
@@ -52,8 +30,6 @@ create index if not exists messages_unread_idx
 alter table public.conversations enable row level security;
 alter table public.messages enable row level security;
 
--- ------------------------------------------------------ grants, policies
-
 revoke all on public.conversations from anon, authenticated;
 grant select on public.conversations to authenticated;
 revoke all on public.messages from anon, authenticated;
@@ -68,8 +44,6 @@ drop policy if exists messages_select_own on public.messages;
 create policy messages_select_own on public.messages
   for select to authenticated
   using ((select auth.uid()) in (sender_id, recipient_id));
-
--- --------------------------------------------------------------- helpers
 
 create or replace function public.has_conversation_with(p_user_id uuid)
 returns boolean
@@ -88,14 +62,10 @@ $$;
 revoke execute on function public.has_conversation_with(uuid) from public, anon;
 grant execute on function public.has_conversation_with(uuid) to authenticated;
 
--- The name stays in the chat after the friendship ends. Added to the
--- select policies of 0002, 0006, 0007 and 0008.
 drop policy if exists profiles_select_conversation on public.profiles;
 create policy profiles_select_conversation on public.profiles
   for select to authenticated
   using (public.has_conversation_with(id));
-
--- ------------------------------------------------------------- functions
 
 create or replace function public.open_conversation(p_other uuid)
 returns text
@@ -192,7 +162,6 @@ begin
 end;
 $$;
 
--- The caller's conversations that have messages, newest first.
 create or replace function public.my_conversations()
 returns jsonb
 language plpgsql
@@ -239,8 +208,6 @@ revoke execute on function public.mark_conversation_read(text) from public, anon
 grant execute on function public.mark_conversation_read(text) to authenticated;
 revoke execute on function public.my_conversations() from public, anon;
 grant execute on function public.my_conversations() to authenticated;
-
--- -------------------------------------------------------------- realtime
 
 do $$
 begin

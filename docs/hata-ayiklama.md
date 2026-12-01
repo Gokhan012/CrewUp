@@ -74,6 +74,28 @@ Son iki durumda kullanıcı yerelde çıkış yapar ve giriş ekranında bir kez
 "Oturumun sona erdi, lütfen tekrar giriş yap" görür. Loglarda jeton ya da
 e-posta bulunmaz.
 
+## Şifre sıfırlama
+
+"Şifremi Unuttum" e-postasındaki bağlantı `crewup://reset-password` adresiyle
+uygulamayı açar ve yeni şifre ekranına götürür; şifre kaydedilene ya da
+"Vazgeç" denene kadar başka ekran açılmaz. Kaydedince diğer cihazlardaki
+oturumlar kapanır.
+
+- Dashboard → Authentication → URL Configuration → Redirect URLs listesinde
+  `crewup://reset-password` olmalı. Yoksa bağlantı Site URL'ye gider.
+- Bağlantı, istendiği telefonda (ve uygulama silinmeden) açılmalıdır: kod o
+  cihazdaki PKCE anahtarıyla değiştirilir. Bağlantı tek kullanımlıktır.
+- `access_token` taşıyan bağlantılar bilerek reddedilir
+  (`PasswordResetLink.accepts`).
+- Varsayılan Supabase e-postası yalnızca proje ekibine ve saatte birkaç adet
+  gönderir; diğer kullanıcılar için SMTP gerekir.
+
+| Logda | Anlamı |
+|---|---|
+| `auth.recovery started` | Bağlantı kabul edildi |
+| `op=auth.recovery.link` | Bağlantı geçersiz, süresi dolmuş ya da başka cihazda istenmiş |
+| `op=auth.signOut.others` | Şifre değişti ama diğer oturumlar kapatılamadı |
+
 ## Sahte modda mesajlaşma
 
 Supabase modunda mesajlar ve arkadaşlıklar veritabanındadır

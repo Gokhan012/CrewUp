@@ -1,4 +1,5 @@
 import '../domain/app_user.dart';
+import '../domain/password_recovery.dart';
 
 abstract interface class AuthRepository {
   AppUser? get currentUser;
@@ -20,6 +21,10 @@ abstract interface class AuthRepository {
   });
 
   Future<void> sendPasswordReset(String email);
+
+  Stream<PasswordRecoveryEvent> passwordRecovery();
+
+  Future<void> resetPassword(String newPassword);
 
   Future<void> changePassword(String newPassword);
 
