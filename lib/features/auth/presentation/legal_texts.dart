@@ -13,8 +13,8 @@ CrewUp, arkadaş grupları için etkinlik planlama amacıyla geliştirilmiş bir
   static const privacyPolicy = '''
 Gizliliğine önem veriyoruz.
 
-1. Topladığımız bilgiler: ad soyad, e-posta adresi ve uygulamada oluşturduğun içerikler (etkinlikler, görevler, masraflar, fotoğraflar).
-2. Bu bilgiler yalnızca uygulamanın çalışması için kullanılır ve yalnızca aynı etkinliğin üyeleriyle paylaşılır.
+1. Topladığımız bilgiler: ad soyad, e-posta adresi, profil fotoğrafın ve uygulamada oluşturduğun içerikler (etkinlikler, görevler, masraflar, fotoğraflar, mesajlar, arkadaşlıklar).
+2. Bu bilgiler yalnızca uygulamanın çalışması için kullanılır. Etkinlik içerikleri yalnızca aynı etkinliğin üyeleriyle, mesajlar yalnızca yazıştığın kişiyle paylaşılır. Adın ve profil fotoğrafın arkadaş aramasında ve önerilerde diğer kullanıcılara görünebilir.
 3. Reklam, analiz veya izleme aracı kullanmıyoruz; verilerin üçüncü taraflara satılmaz.
 4. Verilerin uygulamanın veritabanı sağlayıcısında saklanır.
 5. Hesabını ve verilerini silmek istersen bizimle iletişime geçebilirsin.

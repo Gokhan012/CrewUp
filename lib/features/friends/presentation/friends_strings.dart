@@ -206,6 +206,8 @@ abstract final class FriendsStrings {
     FriendCodeNotFound() => 'Bu koda ait bir kullanıcı yok.',
     OwnFriendCode() => 'Bu senin kendi kodun.',
     AlreadyFriends() => 'Bu kişiyle zaten arkadaşsınız.',
+    FriendNetworkFailure() =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.',
     UnknownFriendFailure() => 'Bir şeyler ters gitti. Lütfen tekrar dene.',
   };
 }

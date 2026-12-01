@@ -17,17 +17,48 @@ class PhotoImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final seed = photo.generatedSeed;
     if (seed != null) return GeneratedPhoto(seed: seed);
-    return Image.file(
-      File(photo.source),
+    if (photo.source.isEmpty) return const _PhotoPlaceholder(failed: true);
+    return Image(
+      image: photoImageProvider(photo, thumbnail: thumbnail),
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,
-      cacheWidth: thumbnail ? 400 : null,
       gaplessPlayback: true,
-      errorBuilder: (_, _, _) =>
-          GeneratedPhoto(seed: photo.source.hashCode.abs()),
+      frameBuilder: photo.isRemote
+          ? (_, child, frame, sync) =>
+                sync || frame != null ? child : const _PhotoPlaceholder()
+          : null,
+      errorBuilder: (_, _, _) => photo.isRemote
+          ? const _PhotoPlaceholder(failed: true)
+          : GeneratedPhoto(seed: photo.source.hashCode.abs()),
     );
   }
+}
+
+ImageProvider photoImageProvider(Photo photo, {bool thumbnail = false}) {
+  final ImageProvider full = photo.isRemote
+      ? NetworkImage(photo.source)
+      : FileImage(File(photo.source));
+  return ResizeImage.resizeIfNeeded(thumbnail ? 400 : null, null, full);
+}
+
+class _PhotoPlaceholder extends StatelessWidget {
+  const _PhotoPlaceholder({this.failed = false});
+
+  final bool failed;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: AppColors.accentSoft,
+    child: SizedBox.expand(
+      child: failed
+          ? const Icon(
+              Icons.broken_image_outlined,
+              color: AppColors.textSecondary,
+            )
+          : null,
+    ),
+  );
 }
 
 class GeneratedPhoto extends StatelessWidget {

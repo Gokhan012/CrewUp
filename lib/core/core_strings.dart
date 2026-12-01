@@ -19,8 +19,8 @@ abstract final class CoreStrings {
   static const configErrorTitle = 'Yapılandırma hatası';
   static const configErrorBody =
       'SUPABASE_URL ve SUPABASE_PUBLISHABLE_KEY birlikte verilmeli. '
-      'İkisini de env.json içine yaz ya da ikisini de kaldır '
-      '(sahte verilerle çalışmak için).';
+      'İkisini de env.json içine yazıp --dart-define-from-file=env.json ile '
+      'derle. Sahte verilerle yalnızca debug derlemede çalışılır.';
 
   static const debugLogTitle = 'Hata günlüğü';
   static const debugLogEmpty = 'Henüz kayıt yok.';

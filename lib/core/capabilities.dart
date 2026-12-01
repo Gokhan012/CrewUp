@@ -1,7 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'app_config.dart';
-
 class Capabilities {
   const Capabilities({
     required this.poll,
@@ -27,7 +25,7 @@ class Capabilities {
     avatarPhotos: true,
   );
 
-  static const supabase7b = Capabilities(
+  static const limited = Capabilities(
     poll: true,
     tasks: true,
     expenses: false,
@@ -56,8 +54,4 @@ class Capabilities {
   final bool avatarPhotos;
 }
 
-final capabilitiesProvider = Provider<Capabilities>(
-  (ref) => ref.watch(appConfigProvider).isSupabase
-      ? Capabilities.supabase7b
-      : Capabilities.all,
-);
+final capabilitiesProvider = Provider<Capabilities>((ref) => Capabilities.all);

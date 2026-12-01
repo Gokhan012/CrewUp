@@ -6,16 +6,27 @@ const _eventErrors = 'lib/features/events/data/supabase_event_errors.dart';
 const _pollErrors = 'lib/features/poll/data/supabase_poll_errors.dart';
 const _taskErrors = 'lib/features/tasks/data/supabase_task_errors.dart';
 
+const _expenseErrors =
+    'lib/features/expenses/data/supabase_expense_errors.dart';
+const _photoErrors = 'lib/features/album/data/supabase_photo_errors.dart';
+const _friendErrors = 'lib/features/friends/data/supabase_friend_errors.dart';
+const _messageErrors =
+    'lib/features/messages/data/supabase_message_errors.dart';
+
 const _mapperByFile = {
   '0002_events.sql': _eventErrors,
   '0003_poll.sql': _pollErrors,
   '0004_tasks.sql': _taskErrors,
+  '0006_expenses.sql': _expenseErrors,
+  '0007_photos.sql': _photoErrors,
+  '0008_friends.sql': _friendErrors,
+  '0009_messages.sql': _messageErrors,
 };
 
 const _mapperByFunction = {'leave_event': _eventErrors};
 
 const _mappedAhead = {
-  _eventErrors: {'NON_ZERO_BALANCE', 'NOT_OWNER'},
+  _eventErrors: {'NOT_OWNER'},
 };
 
 class _Function {
@@ -58,10 +69,33 @@ void main() {
         '0002_events.sql',
         '0003_poll.sql',
         '0004_tasks.sql',
+        '0005_notifications.sql',
+        '0006_expenses.sql',
+        '0007_photos.sql',
+        '0008_friends.sql',
+        '0009_messages.sql',
       ]),
     );
     expect(functions.map((f) => f.name), contains('toggle_time_vote'));
     expect(functions.map((f) => f.name), contains('claim_task'));
+  });
+
+  test('dev_reset.sql drops every table and function', () {
+    final reset = _stripComments(
+      File('supabase/dev_reset.sql').readAsStringSync(),
+    );
+    final missing = [
+      for (final MapEntry(key: file, value: sql) in sources.entries)
+        for (final t in RegExp(
+          r'create table (?:if not exists )?public\.(\w+)',
+        ).allMatches(sql))
+          if (!reset.contains('drop table if exists public.${t[1]};'))
+            '$file: ${t[1]}',
+      for (final f in functions)
+        if (!reset.contains('drop function if exists public.${f.name}('))
+          '${f.file}: ${f.name}',
+    ];
+    expect(missing, isEmpty);
   });
 
   test('every table enables row level security in its migration', () {

@@ -1,8 +1,6 @@
-import 'dart:async';
-import 'dart:io';
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/supabase_network.dart';
 import '../domain/event_failure.dart';
 import '../domain/invite_code.dart';
 
@@ -34,9 +32,6 @@ EventFailure mapEventError(Object error) {
         return const NotEventOwner();
     }
   }
-  if (error is SocketException || error is TimeoutException) {
-    return const NetworkEventFailure();
-  }
-  if (error is AuthRetryableFetchException) return const NetworkEventFailure();
+  if (isSupabaseNetworkError(error)) return const NetworkEventFailure();
   return UnknownEventFailure(error);
 }

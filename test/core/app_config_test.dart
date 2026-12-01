@@ -33,6 +33,17 @@ void main() {
       );
     });
 
+    test('a release build never runs on fake data', () {
+      const supabase = AppConfig(supabaseUrl: url, publishableKey: key);
+      const half = AppConfig(supabaseUrl: url, publishableKey: '');
+      expect(supabase.canRun(release: true), isTrue);
+      expect(supabase.canRun(release: false), isTrue);
+      expect(AppConfig.fake.canRun(release: true), isFalse);
+      expect(AppConfig.fake.canRun(release: false), isTrue);
+      expect(half.canRun(release: true), isFalse);
+      expect(half.canRun(release: false), isFalse);
+    });
+
     test('tests run without dart-defines: fake mode', () {
       expect(AppConfig.fromEnvironment().mode, AppMode.fake);
     });
@@ -61,17 +72,9 @@ void main() {
       ], everyElement(isTrue));
     });
 
-    test('Supabase mode (7b) hides what has no backend yet', () {
+    test('Supabase mode shows everything too', () {
       final can = read(const AppConfig(supabaseUrl: url, publishableKey: key));
-      expect([can.poll, can.tasks], everyElement(isTrue));
-      expect([
-        can.expenses,
-        can.album,
-        can.summary,
-        can.memoryStories,
-        can.notifications,
-        can.avatarPhotos,
-      ], everyElement(isFalse));
+      expect(can, same(Capabilities.all));
     });
   });
 }

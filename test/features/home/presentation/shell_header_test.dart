@@ -329,13 +329,11 @@ void main() {
         );
       });
 
-      testWidgets('Supabase-mode flags: no bell, no friends badge', (
-        tester,
-      ) async {
+      testWidgets('limited flags: no bell, no friends badge', (tester) async {
         await pump(
           tester,
           overrides: [
-            capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
+            capabilitiesProvider.overrideWithValue(Capabilities.limited),
           ],
         );
         expect(tester.takeException(), isNull);

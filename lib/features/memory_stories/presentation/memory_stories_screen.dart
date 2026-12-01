@@ -1,7 +1,5 @@
 import '../../../core/widgets/snack.dart';
 
-import 'dart:io';
-
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +12,7 @@ import '../../../app/theme/app_text_styles.dart';
 import '../../../core/clock.dart';
 import '../../../core/motion.dart';
 import '../../../core/widgets/story_controls.dart';
+import '../../album/presentation/photo_image.dart';
 import '../domain/memory_stories_stats.dart';
 import 'memory_stories_card_view.dart';
 import 'memory_stories_export.dart';
@@ -130,8 +129,12 @@ class _MemoryStoriesScreenState extends ConsumerState<MemoryStoriesScreen>
   Future<void> _precache(MemoryStoryCard card) async {
     if (card is! PhotoCard) return;
     for (final photo in card.collage) {
-      if (photo.isGenerated) continue;
-      await precacheImage(FileImage(File(photo.source)), context);
+      if (photo.isGenerated || photo.source.isEmpty) continue;
+      await precacheImage(
+        photoImageProvider(photo, thumbnail: true),
+        context,
+        onError: (_, _) {},
+      );
     }
   }
 

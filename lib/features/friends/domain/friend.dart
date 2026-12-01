@@ -104,6 +104,9 @@ class FriendsOverview {
 int _byName(PublicProfile a, PublicProfile b) =>
     compareTurkish(a.fullName, b.fullName);
 
+List<PublicProfile> sortProfiles(Iterable<PublicProfile> profiles) =>
+    [...profiles]..sort(_byName);
+
 List<Suggestion> rankSuggestions({
   required String me,
   required Iterable<PublicProfile> people,
@@ -141,12 +144,14 @@ List<Suggestion> rankSuggestions({
       ),
     );
   }
-  return result..sort((a, b) {
-    final byMutual = b.mutualFriends.compareTo(a.mutualFriends);
-    if (byMutual != 0) return byMutual;
-    final byShared = b.sharedEvents.compareTo(a.sharedEvents);
-    return byShared != 0 ? byShared : _byName(a.profile, b.profile);
-  });
+  return result..sort(compareSuggestions);
+}
+
+int compareSuggestions(Suggestion a, Suggestion b) {
+  final byMutual = b.mutualFriends.compareTo(a.mutualFriends);
+  if (byMutual != 0) return byMutual;
+  final byShared = b.sharedEvents.compareTo(a.sharedEvents);
+  return byShared != 0 ? byShared : _byName(a.profile, b.profile);
 }
 
 const userSearchMinLength = 2;

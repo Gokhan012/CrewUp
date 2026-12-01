@@ -37,6 +37,8 @@ abstract final class MessagesStrings {
       MessageTextError.tooLong =>
         'Mesaj en fazla ${MessageRules.maxLength} karakter olabilir.',
     },
+    MessageNetworkFailure() =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.',
     UnknownMessageFailure() => 'Bir şeyler ters gitti. Lütfen tekrar dene.',
   };
 }

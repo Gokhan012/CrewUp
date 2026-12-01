@@ -77,7 +77,7 @@ String? _previewUrl(WidgetTester t) => t
     .avatarUrl;
 
 final Override _supabase = capabilitiesProvider.overrideWithValue(
-  Capabilities.supabase7b,
+  Capabilities.limited,
 );
 
 void main() {

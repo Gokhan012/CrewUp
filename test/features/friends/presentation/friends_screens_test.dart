@@ -365,15 +365,13 @@ void main() {
     expect(find.text(CoreStrings.retry), findsOneWidget);
   });
 
-  testWidgets('Supabase mode: "Yakında", no badge, no messages', (
+  testWidgets('limited flags: "Yakında", no badge, no messages', (
     tester,
   ) async {
     await pumpTestApp(
       tester,
       signedInAs: 'ece@ornek.com',
-      overrides: [
-        capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
-      ],
+      overrides: [capabilitiesProvider.overrideWithValue(Capabilities.limited)],
     );
     expect(_key('tab-badge-${HomeStrings.navFriends}'), findsNothing);
     expect(_key('tab-badge-${HomeStrings.navMessages}'), findsNothing);

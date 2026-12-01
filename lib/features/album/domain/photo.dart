@@ -22,6 +22,8 @@ class Photo {
 
   static String generatedSource(int seed) => '$_generatedPrefix$seed';
 
+  bool get isRemote => source.isEmpty || source.startsWith('https://');
+
   bool get isGenerated => source.startsWith(_generatedPrefix);
 
   int? get generatedSeed => isGenerated

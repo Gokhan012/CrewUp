@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/app_config.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../data/fake_notification_repository.dart';
 import '../data/fake_notification_store.dart';
 import '../data/notification_repository.dart';
+import '../data/supabase_notification_repository.dart';
 import '../domain/app_notification.dart';
 
 final fakeNotificationStoreProvider = Provider<FakeNotificationStore>((ref) {
@@ -13,9 +16,11 @@ final fakeNotificationStoreProvider = Provider<FakeNotificationStore>((ref) {
 });
 
 final notificationRepositoryProvider = Provider<NotificationRepository>(
-  (ref) => FakeNotificationRepository(
-    store: ref.watch(fakeNotificationStoreProvider),
-  ),
+  (ref) => ref.watch(appConfigProvider).isSupabase
+      ? SupabaseNotificationRepository(Supabase.instance.client)
+      : FakeNotificationRepository(
+          store: ref.watch(fakeNotificationStoreProvider),
+        ),
 );
 
 final myNotificationsProvider =

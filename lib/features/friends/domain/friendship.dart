@@ -158,6 +158,10 @@ final class AlreadyFriends extends FriendFailure {
   const AlreadyFriends();
 }
 
+final class FriendNetworkFailure extends FriendFailure {
+  const FriendNetworkFailure();
+}
+
 final class UnknownFriendFailure extends FriendFailure {
   const UnknownFriendFailure([this.cause]);
 

@@ -12,6 +12,10 @@ final class NotificationRecipientOnly extends NotificationFailure {
   const NotificationRecipientOnly();
 }
 
+final class NotificationNetworkFailure extends NotificationFailure {
+  const NotificationNetworkFailure();
+}
+
 final class UnknownNotificationFailure extends NotificationFailure {
   const UnknownNotificationFailure([this.cause]);
 

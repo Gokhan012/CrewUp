@@ -63,7 +63,7 @@ void main() {
     final value = await stats(
       container(
         overrides: [
-          capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
+          capabilitiesProvider.overrideWithValue(Capabilities.limited),
           friendsOverviewProvider.overrideWith(
             (ref) => throw StateError('read'),
           ),

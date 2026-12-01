@@ -32,7 +32,7 @@ Terminal yoksa: debug derlemede giriş ekranındaki logoya **uzun basın** ya da
 
 Debug derlemede, ilk kare çizildikten sonra:
 
-- `mode=supabase` veya `mode=fake`.
+- `mode=supabase` veya `mode=fake`. Release derleme sahte modda açılmaz: `env.json` verilmemişse yapılandırma hatası ekranı görünür.
 - `host=... url_https_supabase_co=... key_nonempty=... key_sb_publishable=... key_length=...`: anahtarın kendisi asla yazılmaz.
 - `URL or key still looks like a placeholder` (WARN): env.json'daki değerler örnek gibi duruyor.
 - `<url>/auth/v1/health` için 8 saniyelik tek bir deneme. Hata olursa `op=boot.probe` satırı gelir.
@@ -76,8 +76,8 @@ e-posta bulunmaz.
 
 ## Sahte modda mesajlaşma
 
-Mesajlar ve arkadaşlıklar şimdilik yalnızca sahte modda (Supabase modunda
-"Yakında"). Sahte mesaj deposu uygulama çalıştığı sürece **herkes için
+Supabase modunda mesajlar ve arkadaşlıklar veritabanındadır
+(`0008_friends.sql`, `0009_messages.sql`). Sahte mesaj deposu ise uygulama çalıştığı sürece **herkes için
 tektir**: Ece'nin Mert'e yazdığı mesaj, debug kullanıcı değiştiriciyle (ya
 da çıkış yapıp Mert olarak girince) Mert'in gelen kutusunda okunmamış
 görünür. Uygulama kapanınca mesajlar silinir.
@@ -104,8 +104,9 @@ derleme ve sahte mod); seçince ana sayfaya döner.
 - **Ad:** Supabase oturumu yalnızca kayıttaki adı bilir; gösterilen ad
   `profiles` satırından gelir (girişten sonra yüklenir, düzenlemede hemen
   değişir). Çevrimdışıysa oturumdaki ad görünür.
-- **Fotoğraf:** yalnızca sahte modda (`Capabilities.avatarPhotos`); bellekte
-  tutulur, uygulama kapanınca silinir. Supabase'de avatar deposu yoktur.
+- **Fotoğraf:** Supabase'de `avatars` deposundadır; `profiles.avatar_url`
+  depodaki yolu tutar (URL değil). Sahte modda bellektedir, uygulama
+  kapanınca silinir.
 - **Şifre:** sahte modda yeni şifre de bellektedir; yeniden başlatınca
   `Test1234` geri gelir.
 
@@ -159,9 +160,21 @@ Fonksiyonlar iş kuralı hatalarını sabit kodlarla bildirir: `PostgrestExcepti
 | `NOT_ASSIGNEE` | 0004 | Görevi yalnızca alan kişi bırakabilir |
 | `TASK_DONE` | 0004 | Tamamlanmış görev bırakılamaz |
 | `NOT_ASSIGNEE_OR_OWNER` | 0004 | Tamamlandı işareti: görevi alan ya da etkinlik sahibi |
-| `INVALID_INPUT` | 0004 | Başlık 2–60, not en fazla 200 karakter |
+| `INVALID_INPUT` | 0004, 0006, 0007 | Girilen değer sınırların dışında |
+| `EXPENSE_NOT_FOUND`, `SETTLEMENT_NOT_FOUND` | 0006 | Masraf / ödeme yok |
+| `NOT_CREATOR`, `NOT_SETTLEMENT_CREATOR` | 0006 | Yalnızca ekleyen düzenler / siler |
+| `PARTIES_ONLY`, `INVALID_SETTLEMENT` | 0006 | Ödemeyi taraflardan biri kaydeder; tutar sıfırdan büyük |
+| `NON_ZERO_BALANCE` | 0006 | Bakiyesi sıfır olmayan üye ayrılamaz |
+| `PHOTO_NOT_FOUND`, `NOT_UPLOADER` | 0007 | Fotoğraf yok / yalnızca ekleyen siler |
+| `TOO_MANY_PHOTOS`, `ALBUM_FULL` | 0007 | Tek seferde 20, etkinlikte 200 fotoğraf |
+| `SELF`, `USER_NOT_FOUND`, `FRIENDSHIP_EXISTS`, `REQUEST_NOT_FOUND`, `NOT_ADDRESSEE`, `NOT_FRIENDS`, `ALREADY_FRIENDS` | 0008 | Arkadaşlık isteği kuralları |
+| `FRIEND_BLOCKED`, `NOT_BLOCKED` | 0008 | Engelleme |
+| `NOT_EVENT_OWNER`, `EVENT_FINISHED`, `ALREADY_EVENT_MEMBER` | 0008 | Arkadaşı etkinliğe davet |
+| `GROUP_NAME_INVALID`, `GROUP_NOT_FOUND`, `GROUP_MEMBER_NOT_FRIEND`, `TOO_MANY_GROUPS`, `TOO_MANY_GROUP_MEMBERS` | 0008 | Arkadaş grupları |
+| `INVALID_FRIEND_CODE`, `FRIEND_CODE_NOT_FOUND`, `OWN_FRIEND_CODE` | 0008 | Arkadaş kodu |
+| `CONVERSATION_NOT_FOUND`, `CANNOT_MESSAGE`, `MESSAGE_EMPTY`, `MESSAGE_TOO_LONG` | 0009 | Mesajlar |
 
-`PostgrestException code=PGRST202` (fonksiyon bulunamadı) çıkarsa ilgili migration çalıştırılmamış demektir: sırayla 0001 → 0002 → 0003 → 0004.
+`PostgrestException code=PGRST202` (fonksiyon bulunamadı) çıkarsa ilgili migration çalıştırılmamış demektir: 0001'den 0009'a kadar sırayla çalıştırın. Hepsi tekrar çalıştırılabilir.
 
 ## Supabase Dashboard'da
 

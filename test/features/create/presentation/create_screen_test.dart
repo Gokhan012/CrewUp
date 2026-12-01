@@ -409,9 +409,7 @@ void main() {
       'are created through the repositories', (tester) async {
     final b = await _openCreate(
       tester,
-      overrides: [
-        capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
-      ],
+      overrides: [capabilitiesProvider.overrideWithValue(Capabilities.limited)],
     );
     expect(_key('create-friends'), findsNothing);
 

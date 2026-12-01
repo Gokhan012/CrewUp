@@ -23,6 +23,12 @@ class AppConfig {
     return AppMode.misconfigured;
   }
 
+  bool canRun({required bool release}) => switch (mode) {
+    AppMode.supabase => true,
+    AppMode.fake => !release,
+    AppMode.misconfigured => false,
+  };
+
   bool get isSupabase => mode == AppMode.supabase;
 }
 

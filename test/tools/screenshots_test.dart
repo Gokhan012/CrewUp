@@ -277,15 +277,11 @@ final _shots = <_Shot>[
   _Shot(
     'home_supabase_flags',
     user: 'mert@ornek.com',
-    overrides: [
-      capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
-    ],
+    overrides: [capabilitiesProvider.overrideWithValue(Capabilities.limited)],
   ),
   _Shot(
     'friends_supabase_flags',
-    overrides: [
-      capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
-    ],
+    overrides: [capabilitiesProvider.overrideWithValue(Capabilities.limited)],
     open: (t) => _tap(t, find.text(HomeStrings.navFriends)),
   ),
   _Shot(
@@ -345,16 +341,12 @@ final _shots = <_Shot>[
   ),
   _Shot(
     'profile_supabase_flags',
-    overrides: [
-      capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
-    ],
+    overrides: [capabilitiesProvider.overrideWithValue(Capabilities.limited)],
     open: (t) => _push(t, AppRoutes.profile),
   ),
   _Shot(
     'profile_supabase_flags_end',
-    overrides: [
-      capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
-    ],
+    overrides: [capabilitiesProvider.overrideWithValue(Capabilities.limited)],
     open: _profileEnd,
   ),
   _Shot(
@@ -387,9 +379,7 @@ final _shots = <_Shot>[
   ),
   _Shot(
     'edit_profile_supabase_flags',
-    overrides: [
-      capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
-    ],
+    overrides: [capabilitiesProvider.overrideWithValue(Capabilities.limited)],
     open: (t) => _push(t, AppRoutes.editProfile),
   ),
   _Shot('change_password', open: (t) => _push(t, AppRoutes.changePassword)),
@@ -820,9 +810,7 @@ final _shots = <_Shot>[
   ),
   _Shot(
     'home_highlights_supabase_flags',
-    overrides: [
-      capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
-    ],
+    overrides: [capabilitiesProvider.overrideWithValue(Capabilities.limited)],
     open: (t) async {
       await t.ensureVisible(find.byKey(const ValueKey('highlight-calendar')));
       await pumpFrames(t, frames: 3);

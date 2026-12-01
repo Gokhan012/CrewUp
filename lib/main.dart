@@ -21,17 +21,15 @@ Future<void> main() async {
   await initializeDateFormatting('tr_TR');
 
   final config = AppConfig.fromEnvironment();
-  switch (config.mode) {
-    case AppMode.misconfigured:
-      runApp(const ConfigErrorApp());
-      return;
-    case AppMode.supabase:
-      await Supabase.initialize(
-        url: config.supabaseUrl,
-        publishableKey: config.publishableKey,
-      );
-    case AppMode.fake:
-      break;
+  if (!config.canRun(release: kReleaseMode)) {
+    runApp(const ConfigErrorApp());
+    return;
+  }
+  if (config.isSupabase) {
+    await Supabase.initialize(
+      url: config.supabaseUrl,
+      publishableKey: config.publishableKey,
+    );
   }
   runApp(
     ProviderScope(

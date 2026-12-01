@@ -47,6 +47,8 @@ abstract final class NotificationStrings {
   static String failure(NotificationFailure failure) => switch (failure) {
     NotificationNotFound() => 'Bildirim bulunamadı.',
     NotificationRecipientOnly() => 'Bu bildirim sana ait değil.',
+    NotificationNetworkFailure() =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.',
     UnknownNotificationFailure() =>
       'Bir şeyler ters gitti. Lütfen tekrar dene.',
   };

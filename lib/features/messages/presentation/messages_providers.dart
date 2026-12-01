@@ -1,12 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/app_config.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../friends/presentation/friends_providers.dart';
 import '../data/fake_message_repository.dart';
 import '../data/message_repository.dart';
+import '../data/supabase_message_repository.dart';
 import '../domain/message.dart';
 
 final messageRepositoryProvider = Provider<MessageRepository>((ref) {
+  if (ref.watch(appConfigProvider).isSupabase) {
+    return SupabaseMessageRepository(Supabase.instance.client);
+  }
   final repository = FakeMessageRepository(
     social: ref.watch(fakeSocialStoreProvider),
     users: ref.watch(fakeUserStoreProvider),

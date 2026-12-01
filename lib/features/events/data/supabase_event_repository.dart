@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/logging/app_logger.dart';
 import '../../../core/supabase_realtime.dart';
+import '../../album/data/supabase_photo_repository.dart';
 import '../domain/event.dart';
 import '../domain/event_draft.dart';
 import '../domain/event_failure.dart';
@@ -156,6 +157,7 @@ class SupabaseEventRepository implements EventRepository {
   Future<void> deleteEvent(String eventId, {required String userId}) =>
       _guard('events.delete', () async {
         await _ownedEvent(eventId, userId);
+        await removeEventPhotoFiles(_client, eventId);
         await _client.from('events').delete().eq('id', eventId);
       });
 

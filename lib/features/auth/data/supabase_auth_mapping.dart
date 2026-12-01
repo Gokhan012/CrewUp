@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/supabase_network.dart';
 import '../domain/app_user.dart';
 import '../domain/auth_failure.dart';
 
@@ -60,11 +61,18 @@ AppUser appUserFromProfileRow(Map<String, dynamic> row, {String email = ''}) =>
       avatarUrl: row['avatar_url'] as String?,
     );
 
-Map<String, dynamic> profileUpdateRow({required String fullName}) => {
+Map<String, dynamic> profileUpdateRow({
+  required String fullName,
+  String? Function()? avatarPath,
+}) => {
   'full_name': fullName.trim(),
+  if (avatarPath != null) 'avatar_url': avatarPath(),
 };
 
 AuthFailure mapProfileError(Object error) {
+  if (error is StorageException && isSupabaseNetworkError(error)) {
+    return const NetworkFailure();
+  }
   if (error is PostgrestException) {
     switch (error.code) {
       case 'PGRST301' || 'PGRST303':

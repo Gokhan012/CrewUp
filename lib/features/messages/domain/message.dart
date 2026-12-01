@@ -83,6 +83,10 @@ final class InvalidMessage extends MessageFailure {
   final MessageTextError error;
 }
 
+final class MessageNetworkFailure extends MessageFailure {
+  const MessageNetworkFailure();
+}
+
 final class UnknownMessageFailure extends MessageFailure {
   const UnknownMessageFailure([this.cause]);
 

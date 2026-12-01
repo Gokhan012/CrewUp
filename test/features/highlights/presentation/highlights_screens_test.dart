@@ -60,9 +60,7 @@ void main() {
     await pumpTestApp(
       tester,
       signedInAs: 'ece@ornek.com',
-      overrides: [
-        capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
-      ],
+      overrides: [capabilitiesProvider.overrideWithValue(Capabilities.limited)],
     );
     for (final id in ['calendar', 'tasks', 'polls']) {
       expect(_tile(id), findsOneWidget, reason: id);
@@ -213,7 +211,7 @@ void main() {
       tester,
       signedInAs: 'ece@ornek.com',
       overrides: [
-        capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
+        capabilitiesProvider.overrideWithValue(Capabilities.limited),
         myEventsProvider.overrideWith((ref) => Stream.value(const [])),
       ],
     );

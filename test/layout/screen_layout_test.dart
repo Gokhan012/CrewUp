@@ -538,7 +538,7 @@ void main() {
                 : 'ece@ornek.com',
             overrides: [
               if (name.contains('Supabase'))
-                capabilitiesProvider.overrideWithValue(Capabilities.supabase7b),
+                capabilitiesProvider.overrideWithValue(Capabilities.limited),
               if (name.contains('no events'))
                 myEventsProvider.overrideWith((ref) => Stream.value(const [])),
               if (name.contains('failed'))

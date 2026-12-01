@@ -32,7 +32,7 @@ void main() {
     });
 
     test('Supabase mode: no friends', () {
-      expect(visibleProfileStats(Capabilities.supabase7b), [
+      expect(visibleProfileStats(Capabilities.limited), [
         ProfileStat.events,
         ProfileStat.owned,
         ProfileStat.doneTasks,

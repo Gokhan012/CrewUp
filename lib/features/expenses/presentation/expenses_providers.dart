@@ -1,13 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/app_config.dart';
 import '../../../core/money.dart';
 import '../../events/presentation/events_providers.dart';
 import '../data/expense_repository.dart';
 import '../data/fake_expense_repository.dart';
+import '../data/supabase_expense_repository.dart';
 import '../domain/expense.dart';
 import '../domain/settle_up.dart';
 
 final expenseRepositoryProvider = Provider<ExpenseRepository>((ref) {
+  if (ref.watch(appConfigProvider).isSupabase) {
+    return SupabaseExpenseRepository(Supabase.instance.client);
+  }
   final repository = FakeExpenseRepository(
     events: ref.watch(fakeEventRepositoryProvider),
   );
