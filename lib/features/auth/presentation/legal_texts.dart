@@ -17,6 +17,7 @@ Gizliliğine önem veriyoruz.
 2. Bu bilgiler yalnızca uygulamanın çalışması için kullanılır. Etkinlik içerikleri yalnızca aynı etkinliğin üyeleriyle, mesajlar yalnızca yazıştığın kişiyle paylaşılır. Adın ve profil fotoğrafın arkadaş aramasında ve önerilerde diğer kullanıcılara görünebilir.
 3. Reklam, analiz veya izleme aracı kullanmıyoruz; verilerin üçüncü taraflara satılmaz.
 4. Verilerin uygulamanın veritabanı sağlayıcısında saklanır.
-5. Hesabını ve verilerini silmek istersen bizimle iletişime geçebilirsin.
+5. "Fişten doldur" özelliğini kullanırsan fişin fotoğrafı okunması için Google'ın Gemini servisine gönderilir. Google bu içeriği kendi ürünlerini geliştirmek için kullanabilir ve inceleyebilir. Fotoğraf bizim tarafımızda saklanmaz. Bunu istemiyorsan tutarı elle girebilirsin.
+6. Hesabını ve verilerini silmek istersen bizimle iletişime geçebilirsin.
 ''';
 }

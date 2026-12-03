@@ -9,15 +9,20 @@ import '../../../core/widgets/message_scaffold.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/money.dart';
+import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/gradient_button.dart';
+import '../../../core/widgets/snack.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../events/domain/event_member.dart';
 import '../../events/presentation/events_providers.dart';
 import '../../events/presentation/events_strings.dart';
 import '../../events/presentation/widgets/event_widgets.dart';
+import '../data/receipt_scanner.dart';
 import '../domain/expense.dart';
 import '../domain/expense_draft.dart';
+import '../domain/receipt_scan.dart';
 import '../domain/settle_up.dart';
 import 'expense_sheets.dart';
 import 'expenses_providers.dart';
@@ -123,6 +128,7 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
       ),
   };
   bool _saving = false;
+  bool _scanning = false;
 
   @override
   void initState() {
@@ -224,6 +230,49 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
     }
   }
 
+  Future<void> _scanReceipt(ReceiptScanner scanner) async {
+    final source = await showAppSheet<ReceiptSource>(
+      context: context,
+      builder: (_) => const _ReceiptSourceSheet(),
+    );
+    if (source == null || !mounted) return;
+    setState(() => _scanning = true);
+    try {
+      final scan = await scanner.scan(source);
+      if (scan != null && mounted) _applyScan(scan);
+    } catch (error, stack) {
+      AppLogger.error('EXPENSES', 'expense.scanReceipt', error, stack);
+      if (mounted) {
+        showMessage(
+          context,
+          ExpensesStrings.scanError(switch (error) {
+            ReceiptScanException(:final error) => error,
+            _ => ReceiptScanError.failed,
+          }),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
+
+  void _applyScan(ReceiptScan scan) {
+    final merchant = scan.merchant;
+    if (merchant != null && _title.text.trim().isEmpty) {
+      _title.text = merchant;
+    }
+    final total = scan.total;
+    if (total != null) _amount.text = total.toInput();
+    showMessage(
+      context,
+      total != null
+          ? ExpensesStrings.scanFilled(total)
+          : merchant != null
+          ? ExpensesStrings.scanNoTotal
+          : ExpensesStrings.scanNothing,
+    );
+  }
+
   String? get _listError {
     for (final error in _errors) {
       switch (error) {
@@ -246,6 +295,9 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
         ? equalSplit(amount, _participants)
         : const <String, Money>{};
     final remaining = _remaining;
+    final scanner = widget.initial == null
+        ? ref.watch(receiptScannerProvider)
+        : null;
     String name(String id) =>
         ref.watch(profileProvider(id)).value?.firstName ?? '';
 
@@ -263,6 +315,26 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (scanner != null) ...[
+                OutlinedButton.icon(
+                  key: const Key('scan-receipt'),
+                  onPressed: _scanning || _saving
+                      ? null
+                      : () => _scanReceipt(scanner),
+                  icon: _scanning
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.document_scanner_outlined),
+                  label: Text(
+                    _scanning
+                        ? ExpensesStrings.scanning
+                        : ExpensesStrings.scanReceipt,
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               TextFormField(
                 controller: _title,
                 textCapitalization: TextCapitalization.sentences,
@@ -442,6 +514,36 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ReceiptSourceSheet extends StatelessWidget {
+  const _ReceiptSourceSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tile(IconData icon, String label, ReceiptSource source) => ListTile(
+      leading: Icon(icon),
+      title: Text(label),
+      onTap: () => Navigator.pop(context, source),
+    );
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          tile(
+            Icons.photo_camera_outlined,
+            ExpensesStrings.fromCamera,
+            ReceiptSource.camera,
+          ),
+          tile(
+            Icons.photo_library_outlined,
+            ExpensesStrings.fromGallery,
+            ReceiptSource.gallery,
+          ),
+        ],
       ),
     );
   }

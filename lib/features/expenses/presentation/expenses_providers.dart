@@ -6,6 +6,7 @@ import '../../../core/money.dart';
 import '../../events/presentation/events_providers.dart';
 import '../data/expense_repository.dart';
 import '../data/fake_expense_repository.dart';
+import '../data/receipt_scanner.dart';
 import '../data/supabase_expense_repository.dart';
 import '../domain/expense.dart';
 import '../domain/settle_up.dart';
@@ -20,6 +21,12 @@ final expenseRepositoryProvider = Provider<ExpenseRepository>((ref) {
   ref.onDispose(repository.dispose);
   return repository;
 });
+
+final receiptScannerProvider = Provider<ReceiptScanner?>(
+  (ref) => ref.watch(appConfigProvider).isSupabase
+      ? CloudReceiptScanner(Supabase.instance.client)
+      : null,
+);
 
 final expensesProvider = StreamProvider.autoDispose
     .family<List<ExpenseWithShares>, String>(

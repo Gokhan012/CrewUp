@@ -1,6 +1,7 @@
 import '../../../core/money.dart';
 import '../domain/expense_draft.dart';
 import '../domain/expense_failure.dart';
+import '../domain/receipt_scan.dart';
 
 abstract final class ExpensesStrings {
   static String money(Money amount) => amount.format(alwaysCents: true);
@@ -45,6 +46,23 @@ abstract final class ExpensesStrings {
   static const add = 'Ekle';
   static const amountInvalid =
       'Geçerli bir tutar gir (örn. 450 veya 1.234,50).';
+
+  static const scanReceipt = 'Fişten doldur';
+  static const scanning = 'Fiş okunuyor…';
+  static const fromCamera = 'Fişin fotoğrafını çek';
+  static const fromGallery = 'Galeriden seç';
+  static String scanFilled(Money total) =>
+      'Fişten okundu: ${money(total)}. Kontrol edip kaydet.';
+  static const scanNoTotal = 'Fişte toplam tutarı bulamadım, tutarı elle gir.';
+  static const scanNothing =
+      'Fiş okunamadı. Fişi düz tutup daha net bir fotoğrafla tekrar dene.';
+  static String scanError(ReceiptScanError error) => switch (error) {
+    ReceiptScanError.quota =>
+      'Bugünkü fiş okuma hakkı doldu. Tutarı elle girebilirsin.',
+    ReceiptScanError.busy => 'Fiş okuma servisi şu an çok yoğun. Birkaç dakika sonra tekrar dene ya da tutarı elle gir.',
+    ReceiptScanError.network => 'Fiş okunamadı: bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.',
+    ReceiptScanError.failed => 'Fiş okunurken bir sorun oldu. Tekrar dene.',
+  };
 
   static const edit = 'Düzenle';
   static const delete = 'Sil';
