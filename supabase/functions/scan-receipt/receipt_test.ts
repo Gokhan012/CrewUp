@@ -1,8 +1,10 @@
 import { assertEquals, assertThrows } from "jsr:@std/assert@1";
 import {
   attemptPlan,
+  type Budget,
   buildRequest,
   callWithFallback,
+  type Clock,
   outputText,
   parseResult,
   RETRY_DELAY_MS,
@@ -84,49 +86,100 @@ Deno.test("long names are cut to the title limit", () => {
   );
 });
 
-Deno.test("plan retries the main model once, then the fallback", () => {
+Deno.test("plan tries the fallback before retrying the main model", () => {
   assertEquals(attemptPlan("main", "lite"), [
     { model: "main", delayMs: 0 },
-    { model: "main", delayMs: RETRY_DELAY_MS },
     { model: "lite", delayMs: 0 },
+    { model: "main", delayMs: RETRY_DELAY_MS },
   ]);
   assertEquals(attemptPlan("main", "main").length, 2);
   assertEquals(attemptPlan("main", "").length, 2);
 });
 
-function fakeGemini(statuses: Record<string, number[]>) {
+function fakeGemini(statuses: Record<string, (number | "hang")[]>) {
   const calls: string[] = [];
-  const call = (model: string) => {
+  const call = (model: string, signal: AbortSignal) => {
     calls.push(model);
     const status = statuses[model].shift()!;
+    if (status === "hang") {
+      return new Promise<Response>((_, reject) =>
+        signal.addEventListener("abort", () => reject(signal.reason))
+      );
+    }
     return Promise.resolve(new Response("{}", { status }));
   };
   return { calls, call };
 }
 
-const noSleep = () => Promise.resolve();
+function fakeClock(stepMs = 0): Clock {
+  let t = 0;
+  return {
+    now: () => (t += stepMs),
+    sleep: () => Promise.resolve(),
+  };
+}
+
+const fast: Budget = { attemptMs: 20, totalMs: 25_000 };
 
 Deno.test("busy main model falls back to the lite model", async () => {
-  const gemini = fakeGemini({ main: [503, 503], lite: [200] });
+  const gemini = fakeGemini({ main: [503], lite: [200] });
   const { model, response } = await callWithFallback(
     attemptPlan("main", "lite"),
     gemini.call,
-    noSleep,
+    fakeClock(),
+    fast,
   );
-  assertEquals(gemini.calls, ["main", "main", "lite"]);
+  assertEquals(gemini.calls, ["main", "lite"]);
   assertEquals(model, "lite");
   assertEquals(response.status, 200);
 });
 
-Deno.test("a successful retry does not touch the fallback", async () => {
-  const gemini = fakeGemini({ main: [503, 200], lite: [] });
-  const { model } = await callWithFallback(
+Deno.test("a model that hangs is abandoned for the next one", async () => {
+  const gemini = fakeGemini({ main: ["hang"], lite: [200] });
+  const { model, response } = await callWithFallback(
     attemptPlan("main", "lite"),
     gemini.call,
-    noSleep,
+    fakeClock(),
+    fast,
   );
-  assertEquals(gemini.calls, ["main", "main"]);
-  assertEquals(model, "main");
+  assertEquals(gemini.calls, ["main", "lite"]);
+  assertEquals(model, "lite");
+  assertEquals(response.status, 200);
+});
+
+Deno.test("when every model hangs the answer is a timeout", async () => {
+  const gemini = fakeGemini({ main: ["hang", "hang"], lite: ["hang"] });
+  const { response } = await callWithFallback(
+    attemptPlan("main", "lite"),
+    gemini.call,
+    fakeClock(),
+    fast,
+  );
+  assertEquals(gemini.calls, ["main", "lite", "main"]);
+  assertEquals(response.status, 504);
+});
+
+Deno.test("no new attempt starts once the time budget is spent", async () => {
+  const gemini = fakeGemini({ main: [503, 200], lite: [503] });
+  const { response } = await callWithFallback(
+    attemptPlan("main", "lite"),
+    gemini.call,
+    fakeClock(9_000),
+    fast,
+  );
+  assertEquals(gemini.calls, ["main", "lite"]);
+  assertEquals(response.status, 503);
+});
+
+Deno.test("a successful fallback does not retry the main model", async () => {
+  const gemini = fakeGemini({ main: [503], lite: [200] });
+  await callWithFallback(
+    attemptPlan("main", "lite"),
+    gemini.call,
+    fakeClock(),
+    fast,
+  );
+  assertEquals(gemini.calls, ["main", "lite"]);
 });
 
 Deno.test("quota and bad requests are not retried", async () => {
@@ -135,7 +188,8 @@ Deno.test("quota and bad requests are not retried", async () => {
     const { response } = await callWithFallback(
       attemptPlan("main", "lite"),
       gemini.call,
-      noSleep,
+      fakeClock(),
+      fast,
     );
     assertEquals(gemini.calls, ["main"]);
     assertEquals(response.status, status);
@@ -147,8 +201,9 @@ Deno.test("when every model is busy the last answer is returned", async () => {
   const { model, response } = await callWithFallback(
     attemptPlan("main", "lite"),
     gemini.call,
-    noSleep,
+    fakeClock(),
+    fast,
   );
-  assertEquals(model, "lite");
-  assertEquals(response.status, 503);
+  assertEquals(model, "main");
+  assertEquals(response.status, 500);
 });

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -24,7 +25,7 @@ class CloudReceiptScanner implements ReceiptScanner {
   final ReceiptImagePicker _pick;
 
   static const functionName = 'scan-receipt';
-  static const timeout = Duration(seconds: 30);
+  static const timeout = Duration(seconds: 40);
 
   @override
   Future<ReceiptScan?> scan(ReceiptSource source) async {
@@ -46,7 +47,8 @@ class CloudReceiptScanner implements ReceiptScanner {
 
   static ReceiptScanError errorOf(Object error) => switch (error) {
     FunctionException(status: 429) => ReceiptScanError.quota,
-    FunctionException(status: 503) => ReceiptScanError.busy,
+    FunctionException(status: 503) ||
+    TimeoutException() => ReceiptScanError.busy,
     FunctionException() || FormatException() => ReceiptScanError.failed,
     _ => ReceiptScanError.network,
   };

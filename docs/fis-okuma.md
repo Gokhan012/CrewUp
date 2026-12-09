@@ -28,15 +28,15 @@ Uygulama sahte veri modunda (Supabase ayarı yokken) çalışıyorsa buton gör�
 
    `<PROJE_REF>`, Supabase panelindeki proje adresindeki koddur (`https://<PROJE_REF>.supabase.co`).
    Anahtarı repoya, `env.json`'a ya da uygulamanın içine koyma. Sadece Supabase'de gizli değişken olarak durmalı.
-3. İsteğe bağlı: başka bir model denemek için `GEMINI_MODEL` değişkenini ayarla. Varsayılan `gemini-3.8-flash`.
+3. İsteğe bağlı: başka bir model denemek için `GEMINI_MODEL` değişkenini ayarla. Varsayılan `gemini-3.5-flash-lite`.
 
    ```sh
-   npx supabase secrets set GEMINI_MODEL=gemini-3.5-flash-lite --project-ref <PROJE_REF>
+   npx supabase secrets set GEMINI_MODEL=gemini-3.8-flash --project-ref <PROJE_REF>
    ```
 
-## Gemini yoğun olduğunda
+## Gemini yoğun ya da yavaş olduğunda
 
-Gemini bazen `503` ("high demand") döner. Fonksiyon bu durumda ana modeli 1 saniye sonra bir kez daha dener, yine olmazsa yedek modele (`gemini-3.5-flash-lite`) geçer. Hepsi yoğunsa uygulama "Fiş okuma servisi şu an çok yoğun" der. Yedek modeli değiştirmek için:
+Gemini bazen `503` ("high demand") döner, bazen de dakikalarca cevap vermez. Fonksiyon her denemede en fazla 10 saniye bekler. Ana model yoğunsa ya da bu sürede cevap vermezse hemen yedek modele (`gemini-3.1-flash-lite`) geçer, o da olmazsa ana modeli 1 saniye sonra bir kez daha dener. Toplam süre 25 saniyeyi geçmez, uygulama da 40 saniye bekler. Böylece fonksiyon her zaman uygulama vazgeçmeden cevap verir. Hepsi yoğunsa uygulama "Fiş okuma servisi şu an çok yoğun" der. Yedek modeli değiştirmek için:
 
 ```sh
 npx supabase secrets set GEMINI_FALLBACK_MODEL=<MODEL> --project-ref <PROJE_REF>

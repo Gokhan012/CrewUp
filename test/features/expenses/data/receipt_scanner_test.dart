@@ -66,11 +66,14 @@ void main() {
       );
     });
 
-    test('timeouts and socket errors are connection problems', () {
+    test('a timeout means the service was too slow', () {
       expect(
         CloudReceiptScanner.errorOf(TimeoutException('slow')),
-        ReceiptScanError.network,
+        ReceiptScanError.busy,
       );
+    });
+
+    test('socket errors are connection problems', () {
       expect(
         CloudReceiptScanner.errorOf(const SocketException('offline')),
         ReceiptScanError.network,

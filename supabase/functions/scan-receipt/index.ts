@@ -9,8 +9,8 @@ import {
 } from "./receipt.ts";
 
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
-const DEFAULT_MODEL = "gemini-3.8-flash";
-const DEFAULT_FALLBACK_MODEL = "gemini-3.5-flash-lite";
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const DEFAULT_FALLBACK_MODEL = "gemini-3.1-flash-lite";
 const MAX_IMAGE_BASE64_LENGTH = 8 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -57,9 +57,10 @@ Deno.serve(async (req) => {
   );
   const { model, response: gemini } = await callWithFallback(
     plan,
-    (model) =>
+    (model, signal) =>
       fetch(GEMINI_URL, {
         method: "POST",
+        signal,
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": apiKey,

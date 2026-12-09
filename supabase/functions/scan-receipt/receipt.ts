@@ -42,6 +42,9 @@ export function buildRequest(
 
 export const BUSY_STATUSES = new Set([500, 503, 504]);
 export const RETRY_DELAY_MS = 1000;
+export const ATTEMPT_TIMEOUT_MS = 10_000;
+export const TOTAL_BUDGET_MS = 25_000;
+export const MIN_ATTEMPT_MS = 3_000;
 
 export interface Attempt {
   model: string;
@@ -49,36 +52,84 @@ export interface Attempt {
 }
 
 export function attemptPlan(primary: string, fallback: string): Attempt[] {
-  const plan = [
+  if (!fallback || fallback === primary) {
+    return [
+      { model: primary, delayMs: 0 },
+      { model: primary, delayMs: RETRY_DELAY_MS },
+    ];
+  }
+  return [
     { model: primary, delayMs: 0 },
+    { model: fallback, delayMs: 0 },
     { model: primary, delayMs: RETRY_DELAY_MS },
   ];
-  if (fallback && fallback !== primary) plan.push({ model: fallback, delayMs: 0 });
-  return plan;
 }
+
+export interface Budget {
+  attemptMs: number;
+  totalMs: number;
+}
+
+export interface Clock {
+  now(): number;
+  sleep(ms: number): Promise<void>;
+}
+
+const realClock: Clock = {
+  now: () => Date.now(),
+  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+};
 
 export async function callWithFallback(
   plan: Attempt[],
-  call: (model: string) => Promise<Response>,
-  sleep: (ms: number) => Promise<void> = (ms) =>
-    new Promise((resolve) => setTimeout(resolve, ms)),
+  call: (model: string, signal: AbortSignal) => Promise<Response>,
+  clock: Clock = realClock,
+  budget: Budget = { attemptMs: ATTEMPT_TIMEOUT_MS, totalMs: TOTAL_BUDGET_MS },
 ): Promise<{ model: string; response: Response }> {
-  for (let i = 0; ; i++) {
-    const { model, delayMs } = plan[i];
-    if (delayMs > 0) await sleep(delayMs);
-    const response = await call(model);
-    if (
-      response.ok || !BUSY_STATUSES.has(response.status) ||
-      i === plan.length - 1
-    ) {
-      return { model, response };
-    }
+  const deadline = clock.now() + budget.totalMs;
+  let last: { model: string; response: Response } | undefined;
+  for (const { model, delayMs } of plan) {
+    if (last && delayMs > 0) await clock.sleep(delayMs);
+    const remaining = deadline - clock.now();
+    if (last && remaining < MIN_ATTEMPT_MS) break;
+    const response = await attempt(
+      call,
+      model,
+      Math.min(budget.attemptMs, Math.max(remaining, 0)),
+    );
+    last = { model, response };
+    if (response.ok || !BUSY_STATUSES.has(response.status)) return last;
     console.error(
       "gemini busy",
       model,
       response.status,
-      (await response.text()).slice(0, 300),
+      (await response.clone().text()).slice(0, 300),
     );
+  }
+  return last!;
+}
+
+async function attempt(
+  call: (model: string, signal: AbortSignal) => Promise<Response>,
+  model: string,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await call(model, controller.signal);
+    const body = await response.arrayBuffer();
+    return new Response(body, {
+      status: response.status,
+      headers: response.headers,
+    });
+  } catch (error) {
+    const reason = controller.signal.aborted
+      ? `timeout after ${timeoutMs} ms`
+      : String(error);
+    return new Response(JSON.stringify({ error: reason }), { status: 504 });
+  } finally {
+    clearTimeout(timer);
   }
 }
 
