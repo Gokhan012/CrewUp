@@ -35,6 +35,5 @@ app.*.map.json
 
 .widget_preview/
 
-env.json
 
 supabase/.temp/
