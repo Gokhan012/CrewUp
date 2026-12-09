@@ -13,7 +13,7 @@ import '../../../helpers/test_app.dart';
 class _FakeScanner implements ReceiptScanner {
   _FakeScanner(this.result);
 
-  final Object? result;
+  Object? result;
   final sources = <ReceiptSource>[];
 
   @override
@@ -88,6 +88,41 @@ void main() {
 
     expect(_text(tester, ExpensesStrings.titleHint), 'Kahvaltılık');
     expect(_text(tester, ExpensesStrings.amountHint), '50');
+  });
+
+  testWidgets('a second receipt replaces the name the first one filled', (
+    tester,
+  ) async {
+    final scanner = await _openForm(
+      tester,
+      const ReceiptScan(merchant: 'Şok Market', total: Money(42742)),
+    );
+    await _scan(tester, ExpensesStrings.fromGallery);
+    expect(_text(tester, ExpensesStrings.titleHint), 'Şok Market');
+
+    scanner.result = const ReceiptScan(merchant: 'Migros', total: Money(63151));
+    await _scan(tester, ExpensesStrings.fromGallery);
+    expect(_text(tester, ExpensesStrings.titleHint), 'Migros');
+    expect(_text(tester, ExpensesStrings.amountHint), '631,51');
+
+    scanner.result = const ReceiptScan(total: Money(21649));
+    await _scan(tester, ExpensesStrings.fromGallery);
+    expect(_text(tester, ExpensesStrings.titleHint), '');
+    expect(_text(tester, ExpensesStrings.amountHint), '216,49');
+  });
+
+  testWidgets('a name the user edited after a scan is kept', (tester) async {
+    final scanner = await _openForm(
+      tester,
+      const ReceiptScan(merchant: 'Şok Market', total: Money(42742)),
+    );
+    await _scan(tester, ExpensesStrings.fromGallery);
+    await tester.enterText(_field(ExpensesStrings.titleHint), 'Şok alışverişi');
+
+    scanner.result = const ReceiptScan(merchant: 'Migros', total: Money(63151));
+    await _scan(tester, ExpensesStrings.fromGallery);
+    expect(_text(tester, ExpensesStrings.titleHint), 'Şok alışverişi');
+    expect(_text(tester, ExpensesStrings.amountHint), '631,51');
   });
 
   testWidgets('no total found asks for the amount by hand', (tester) async {

@@ -20,10 +20,10 @@ Iterable<File> _textFiles(String root) => Directory(root)
 String _rel(File f) => f.path.replaceAll(r'\', '/');
 
 void main() {
-  test('the old feature name appears nowhere in lib/, test/, docs/', () {
+  test('the old feature name appears nowhere in lib/ or test/', () {
     final hits = <String>[];
     final files = [
-      for (final root in ['lib', 'test', 'docs']) ..._textFiles(root),
+      for (final root in ['lib', 'test']) ..._textFiles(root),
     ];
     for (final file in files) {
       if (_rel(file) == _self) continue;

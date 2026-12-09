@@ -256,10 +256,14 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
     }
   }
 
+  String? _scannedTitle;
+
   void _applyScan(ReceiptScan scan) {
     final merchant = scan.merchant;
-    if (merchant != null && _title.text.trim().isEmpty) {
-      _title.text = merchant;
+    final title = _title.text.trim();
+    if (title.isEmpty || title == _scannedTitle) {
+      _title.text = merchant ?? '';
+      _scannedTitle = merchant;
     }
     final total = scan.total;
     if (total != null) _amount.text = total.toInput();
