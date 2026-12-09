@@ -21,13 +21,13 @@ Mobil Uygulama Geliştirme dersi dönem projesidir.
 
 ## Çalıştırma
 
-**Hazır APK:** [Releases](https://github.com/Gokhan012/Event_Organization_APP_V2.0/releases/latest) sayfasındaki `CrewUp.apk` dosyasını Android telefona indirip kurabilirsiniz.
+**Hazır APK:** [Releases](https://github.com/Gokhan012/CrewUp/releases/latest) sayfasındaki `CrewUp.apk` dosyasını Android telefona indirip kurabilirsiniz.
 
 **Koddan çalıştırma** (Flutter 3.47 veya üstü):
 
 ```bash
-git clone https://github.com/Gokhan012/Event_Organization_APP_V2.0.git
-cd Event_Organization_APP_V2.0
+git clone https://github.com/Gokhan012/CrewUp.git
+cd CrewUp
 flutter pub get
 flutter run --dart-define-from-file=env.json
 ```
